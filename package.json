@@ -9,7 +9,7 @@
     "ng": "nx",
     "start": "nx serve docs",
     "build": "nx run-many --target build --all",
-    "test": "nx run-many --target test",
+    "test": "nx run-many --target test --parallel=1",
     "preview:static": "node apps/docs/scripts/preview-static.mjs",
     "verify:urls": "node apps/docs/scripts/verify-url-contract.mjs --static",
     "lint": "oxlint .",
