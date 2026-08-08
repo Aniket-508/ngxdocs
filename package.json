@@ -17,8 +17,9 @@
     "fmt:check": "oxfmt --check .",
     "check": "pnpm fmt:check && pnpm lint && pnpm build && pnpm verify:urls && pnpm test",
     "tegami": "node scripts/tegami.mts",
-    "release:pretrust": "pnpm tegami npm pretrust",
-    "release:pretrust:dry-run": "pnpm tegami npm pretrust --dry-run",
+    "release:bootstrap": "fledgling add --repo tarkaworks/ngxdocs --yes",
+    "release:bootstrap:dry-run": "fledgling add --repo tarkaworks/ngxdocs --dry-run",
+    "release:trust:sync": "fledgling sync --repo tarkaworks/ngxdocs",
     "ultracite": "ultracite"
   },
   "dependencies": {
@@ -62,10 +63,12 @@
     "@types/mdast": "^4.0.4",
     "@types/node": "^26.2.0",
     "chokidar": "^5.0.0",
+    "fledgling": "1.2.0",
     "graphql": "^16.14.2",
     "jsdom": "^30.0.1",
     "marked-shiki": "^1.2.1",
     "ng-packagr": "^22.1.1",
+    "npm": "11.18.0",
     "nx": "23.0.1",
     "oxc-parser": "^0.121.0",
     "oxfmt": "^0.62.0",
@@ -88,5 +91,10 @@
   "engines": {
     "node": ">=24.0.0"
   },
-  "packageManager": "pnpm@10.32.0"
+  "packageManager": "pnpm@10.32.0",
+  "fledgling": {
+    "provider": "github",
+    "workflow": "publish.yml",
+    "permissions": "publish"
+  }
 }

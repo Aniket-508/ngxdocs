@@ -2,6 +2,12 @@
   "name": "ngxdocs-epub",
   "version": "0.1.0",
   "description": "Standards-compliant EPUB 3 export for ngxdocs documentation.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

@@ -2,6 +2,12 @@
   "name": "create-ngxdocs-app",
   "version": "0.1.0",
   "description": "Interactive Analog and Angular project creator for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "bin": {
     "create-ngxdocs-app": "bin.mjs"
   },

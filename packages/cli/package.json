@@ -2,6 +2,12 @@
   "name": "@ngxdocs/cli",
   "version": "0.1.0",
   "description": "Project and component scaffolding CLI for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "bin": {
     "ngxdocs": "./bin/ngxdocs.mjs"
   },

@@ -2,6 +2,12 @@
   "name": "ngxdocs-twoslash",
   "version": "0.1.0",
   "description": "TypeScript Twoslash analysis, cache, Shiki transformer, and Angular popup UI for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": [
     "./twoslash.css"

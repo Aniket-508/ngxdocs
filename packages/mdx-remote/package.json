@@ -2,6 +2,12 @@
   "name": "@ngxdocs/mdx-remote",
   "version": "0.1.0",
   "description": "Remote Markdown/MDX fetch, compile, cache, and Angular render adapter for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "publishConfig": {

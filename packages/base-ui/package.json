@@ -2,6 +2,12 @@
   "name": "@ngxdocs/base-ui",
   "version": "0.1.0",
   "description": "Unstyled, accessible Angular documentation layouts and primitives with named customization slots.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": [
     "./style.css",

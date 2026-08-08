@@ -2,6 +2,12 @@
   "name": "@ngxdocs/local-md",
   "version": "0.1.0",
   "description": "Standalone cached local Markdown and MDX content source for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "bin": {
     "ngxdocs-local-md": "bin.mjs"
   },

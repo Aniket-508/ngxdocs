@@ -2,6 +2,12 @@
   "name": "@ngxdocs/tsconfig",
   "version": "0.1.0",
   "description": "Strict shared TypeScript configurations for Angular libraries and Analog applications.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "files": [
     "base.json",
     "analog.json",
