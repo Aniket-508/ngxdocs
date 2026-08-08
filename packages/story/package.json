@@ -2,6 +2,12 @@
   "name": "@ngxdocs/story",
   "version": "0.1.0",
   "description": "Interactive Angular component stories and TypeScript type-tree controls for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": [
     "./css/**/*.css"

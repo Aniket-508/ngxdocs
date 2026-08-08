@@ -2,6 +2,12 @@
   "name": "@ngxdocs/satteri",
   "version": "0.1.0",
   "description": "Sätteri-compatible Markdown plugin preset for ngxdocs and Analog.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

@@ -2,6 +2,12 @@
   "name": "@ngxdocs/tailwind",
   "version": "0.1.0",
   "description": "Reusable Tailwind CSS typography and semantic theme utilities for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

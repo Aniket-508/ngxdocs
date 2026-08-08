@@ -2,6 +2,12 @@
   "name": "ngxdocs-preview",
   "version": "0.1.0",
   "description": "Instant local content preview server and Vite integration for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "bin": {
     "ngxdocs-preview": "bin.mjs"
   },

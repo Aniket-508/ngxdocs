@@ -2,6 +2,12 @@
   "name": "ngxdocs-typescript",
   "version": "0.1.0",
   "description": "TypeScript program analysis, API documentation generation, caching, and Angular type tables for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "publishConfig": {

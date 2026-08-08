@@ -2,6 +2,12 @@
   "name": "ngxdocs-python",
   "version": "0.1.0",
   "description": "Python module introspection, Angular reference rendering, and Markdown generation for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": [
     "./preset.css"

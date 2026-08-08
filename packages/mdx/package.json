@@ -2,6 +2,12 @@
   "name": "ngxdocs-mdx",
   "version": "0.1.0",
   "description": "Marked extensions and build-time Markdown utilities for ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

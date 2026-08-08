@@ -2,6 +2,12 @@
   "name": "@ngxdocs/vite",
   "version": "0.1.0",
   "description": "Dependency-aware Vite configuration and documentation build plugins for Analog and ngxdocs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

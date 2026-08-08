@@ -2,6 +2,12 @@
   "name": "@ngxdocs/content-collections",
   "version": "0.1.0",
   "description": "Content Collections adapter for ngxdocs source and page-tree APIs.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {
