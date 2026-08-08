@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "workspaceLayout": { "libsDir": "packages" },
+  "cli": { "packageManager": "pnpm" },
+  "targetDefaults": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["production", "^production"]
+    },
+    "test": { "dependsOn": ["^build"], "cache": true },
+    "serve": { "dependsOn": ["^build"] }
+  },
+  "generators": {
+    "@nx/angular:application": {
+      "style": "css",
+      "unitTestRunner": "vitest"
+    },
+    "@nx/angular:library": {
+      "unitTestRunner": "vitest"
+    },
+    "@nx/angular:component": { "style": "css" }
+  },
+  "defaultBase": "main",
+  "defaultProject": "docs",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "sharedGlobals", "projectSpecificFiles"],
+    "sharedGlobals": [],
+    "production": [
+      "default",
+      "!{projectRoot}/src/test-setup.[jt]s",
+      "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
+      "!{projectRoot}/tsconfig.spec.json",
+      "!{projectRoot}/**/*.stories.@(js|jsx|ts|tsx|mdx)",
+      "!{projectRoot}/.storybook/**/*",
+      "!{projectRoot}/tsconfig.storybook.json"
+    ],
+    "projectSpecificFiles": []
+  },
+  "analytics": false
+}

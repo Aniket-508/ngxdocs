@@ -1,0 +1,10 @@
+{
+  "name": "docs",
+  "version": "0.0.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "front-matter": "^4.0.2",
+    "tailwindcss": "^4.2.2"
+  }
+}

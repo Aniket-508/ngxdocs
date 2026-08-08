@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "rules": {
+    "correctness": "error",
+    "suspicious": "warn",
+    "style": "warn",
+    "pedantic": "off",
+    "perf": "warn"
+  },
+  "ignore": [
+    "node_modules",
+    "dist",
+    ".nx",
+    "*.d.ts"
+  ]
+}
