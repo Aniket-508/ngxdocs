@@ -1,0 +1,29 @@
+:where(ngxdocs-base-layout) {
+  display: block;
+  min-height: 100dvh;
+}
+:where(ngxdocs-base-layout [data-slot="container"]) {
+  display: grid;
+  grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) minmax(0, 14rem);
+}
+:where(ngxdocs-base-page) {
+  display: block;
+  min-width: 0;
+}
+:where(ngxdocs-base-callout) {
+  display: block;
+  border-inline-start: 0.25rem solid currentColor;
+  padding: 1rem;
+}
+:where(ngxdocs-base-code-block pre) {
+  overflow: auto;
+}
+:where(ngxdocs-base-search-dialog [role="listbox"]) {
+  max-height: min(60vh, 32rem);
+  overflow: auto;
+}
+@media (max-width: 64rem) {
+  :where(ngxdocs-base-layout [data-slot="container"]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

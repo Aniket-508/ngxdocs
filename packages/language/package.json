@@ -1,0 +1,18 @@
+{
+  "name": "@ngxdocs/language",
+  "version": "0.1.0",
+  "description": "Shared runtime language packs for ngxdocs packages.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./zh-cn": "./zh-cn/src/index.ts",
+    "./zh-tw": "./zh-tw/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "ngxdocs-core": "0.1.0"
+  }
+}

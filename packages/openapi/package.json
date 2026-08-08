@@ -1,0 +1,42 @@
+{
+  "name": "ngxdocs-openapi",
+  "version": "0.1.0",
+  "description": "OpenAPI page generation, request samples, and Angular reference UI for ngxdocs.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./css/*": "./css/*",
+    "./i18n": "./i18n/src/index.ts",
+    "./package.json": "./package.json",
+    "./playground/client": "./playground/client/src/index.ts",
+    "./requests/generators": "./requests/generators/src/index.ts",
+    "./requests/generators/all": "./requests/generators/all/src/index.ts",
+    "./requests/generators/csharp": "./requests/generators/csharp/src/index.ts",
+    "./requests/generators/curl": "./requests/generators/curl/src/index.ts",
+    "./requests/generators/go": "./requests/generators/go/src/index.ts",
+    "./requests/generators/java": "./requests/generators/java/src/index.ts",
+    "./requests/generators/javascript": "./requests/generators/javascript/src/index.ts",
+    "./requests/generators/python": "./requests/generators/python/src/index.ts",
+    "./requests/generators/rust": "./requests/generators/rust/src/index.ts",
+    "./scalar": "./scalar/src/index.ts",
+    "./server": "./server/src/index.ts",
+    "./ui": "./ui/src/index.ts",
+    "./ui/base": "./ui/base/src/index.ts",
+    "./ui/create-client": "./ui/create-client/src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/api-docs": "0.1.0",
+    "ngxdocs-core": "0.1.0",
+    "yaml": "^2.9.0"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0"
+  }
+}

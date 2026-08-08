@@ -1,0 +1,23 @@
+{
+  "name": "@ngxdocs/tsconfig",
+  "version": "0.1.0",
+  "description": "Strict shared TypeScript configurations for Angular libraries and Analog applications.",
+  "files": [
+    "base.json",
+    "analog.json",
+    "angular-library.json",
+    "node.json"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./base.json": "./base.json",
+    "./analog.json": "./analog.json",
+    "./angular-library.json": "./angular-library.json",
+    "./node.json": "./node.json",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

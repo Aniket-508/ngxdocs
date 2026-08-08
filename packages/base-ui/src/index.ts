@@ -1,0 +1,292 @@
+import { NgTemplateOutlet } from "@angular/common";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  Directive,
+  TemplateRef,
+  computed,
+  contentChildren,
+  inject,
+  input,
+  output,
+  signal,
+} from "@angular/core";
+import type { DocsTocItem, SidebarNode } from "ngxdocs-core";
+
+export type BaseLayoutVariant = "docs" | "home" | "notebook" | "glass" | "flux";
+
+@Directive({ selector: "ng-template[ngxdocsSlot]" })
+export class NgxdocsSlot {
+  readonly name = input.required<string>({ alias: "ngxdocsSlot" });
+  readonly template = inject(TemplateRef<unknown>);
+}
+
+@Component({
+  selector: "ngxdocs-base-layout",
+  imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { "[attr.data-layout]": "variant()" },
+  template: `
+    @if (slot("banner"); as banner) {
+      <aside data-slot="banner"><ng-container [ngTemplateOutlet]="banner.template" /></aside>
+    }
+    <header data-slot="header">
+      @if (slot("header"); as header) {
+        <ng-container [ngTemplateOutlet]="header.template" />
+      }
+    </header>
+    <div data-slot="container">
+      <aside data-slot="sidebar">
+        @if (slot("sidebar"); as sidebar) {
+          <ng-container [ngTemplateOutlet]="sidebar.template" />
+        }
+      </aside>
+      <main data-slot="main"><ng-content /></main>
+      <aside data-slot="aside">
+        @if (slot("aside"); as aside) {
+          <ng-container [ngTemplateOutlet]="aside.template" />
+        }
+      </aside>
+    </div>
+    <footer data-slot="footer">
+      @if (slot("footer"); as footer) {
+        <ng-container [ngTemplateOutlet]="footer.template" />
+      }
+    </footer>
+  `,
+})
+export class BaseLayout {
+  readonly variant = input<BaseLayoutVariant>("docs");
+  readonly slots = contentChildren(NgxdocsSlot);
+  readonly slot = (name: string): NgxdocsSlot | undefined =>
+    this.slots().find((candidate) => candidate.name() === name);
+}
+
+@Component({
+  selector: "ngxdocs-base-page",
+  imports: [NgTemplateOutlet],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { "[attr.data-full]": "full() || null" },
+  template: `
+    <nav aria-label="Breadcrumb" data-slot="breadcrumb">
+      @if (slot("breadcrumb"); as breadcrumb) {
+        <ng-container [ngTemplateOutlet]="breadcrumb.template" />
+      }
+    </nav>
+    <article data-slot="article"><ng-content /></article>
+    @if (toc().length) {
+      <nav aria-label="Table of contents" data-slot="toc">
+        <ol>
+          @for (item of toc(); track item.id) {
+            <li [attr.data-depth]="item.level">
+              <a [href]="'#' + item.id">{{ item.text }}</a>
+            </li>
+          }
+        </ol>
+      </nav>
+    }
+    <nav aria-label="Pagination" data-slot="pagination">
+      @if (slot("pagination"); as pagination) {
+        <ng-container [ngTemplateOutlet]="pagination.template" />
+      }
+    </nav>
+  `,
+})
+export class BasePage {
+  readonly toc = input<readonly DocsTocItem[]>([]);
+  readonly full = input(false);
+  readonly slots = contentChildren(NgxdocsSlot);
+  readonly slot = (name: string): NgxdocsSlot | undefined =>
+    this.slots().find((candidate) => candidate.name() === name);
+}
+
+@Component({
+  selector: "ngxdocs-base-sidebar",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <nav [attr.aria-label]="label()">
+      <ng-container
+        *ngTemplateOutlet="tree; context: { $implicit: items(), depth: 0 }"
+      ></ng-container>
+    </nav>
+    <ng-template #tree let-nodes let-depth="depth">
+      <ul>
+        @for (node of nodes; track trackNode(node)) {
+          <li [attr.data-kind]="node.kind" [attr.data-depth]="depth">
+            @if (node.kind === "doc") {
+              <a [href]="basePath() + '/' + node.id">{{ node.label }}</a>
+            } @else if (node.kind === "category") {
+              <details [open]="node.defaultOpen">
+                <summary>{{ node.label }}</summary>
+                <ng-container
+                  *ngTemplateOutlet="tree; context: { $implicit: node.items, depth: depth + 1 }"
+                ></ng-container>
+              </details>
+            } @else if (node.kind === "separator") {
+              <span>{{ node.label }}</span>
+            } @else {
+              <hr />
+            }
+          </li>
+        }
+      </ul>
+    </ng-template>
+  `,
+  imports: [NgTemplateOutlet],
+})
+export class BaseSidebar {
+  readonly items = input.required<readonly SidebarNode[]>();
+  readonly basePath = input("/docs");
+  readonly label = input("Documentation");
+  readonly trackNode = (node: SidebarNode): string =>
+    node.kind === "doc"
+      ? `doc:${node.id}`
+      : `${node.kind}:${"label" in node ? node.label : "break"}`;
+}
+
+export interface BaseTabItem {
+  id: string;
+  label: string;
+  panel: string;
+  disabled?: boolean;
+}
+
+@Component({
+  selector: "ngxdocs-base-tabs",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div role="tablist" [attr.aria-label]="label()">
+      @for (item of items(); track item.id) {
+        <button
+          type="button"
+          role="tab"
+          [disabled]="item.disabled"
+          [attr.aria-selected]="active() === item.id"
+          [attr.aria-controls]="item.id + '-panel'"
+          (click)="select(item.id)"
+        >
+          {{ item.label }}
+        </button>
+      }
+    </div>
+    @if (activeItem(); as item) {
+      <section role="tabpanel" [id]="item.id + '-panel'">{{ item.panel }}</section>
+    }
+  `,
+})
+export class BaseTabs {
+  readonly items = input.required<readonly BaseTabItem[]>();
+  readonly value = input<string>();
+  readonly label = input("Tabs");
+  readonly valueChange = output<string>();
+  private readonly internal = signal("");
+  readonly active = computed(() => this.value() || this.internal() || this.items()[0]?.id || "");
+  readonly activeItem = computed(() => this.items().find((item) => item.id === this.active()));
+
+  select(id: string): void {
+    const item = this.items().find((candidate) => candidate.id === id);
+    if (!item || item.disabled) return;
+    this.internal.set(id);
+    this.valueChange.emit(id);
+  }
+}
+
+@Component({
+  selector: "ngxdocs-base-callout",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: "note", "[attr.data-type]": "type()" },
+  template: `
+    @if (title()) {
+      <strong>{{ title() }}</strong>
+    }
+    <ng-content />
+  `,
+})
+export class BaseCallout {
+  readonly type = input<"info" | "note" | "tip" | "warning" | "danger">("info");
+  readonly title = input("");
+}
+
+@Component({
+  selector: "ngxdocs-base-code-block",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <figure>
+      @if (title()) {
+        <figcaption>{{ title() }}</figcaption>
+      }
+      <pre><code [attr.data-language]="language()">{{ code() }}</code></pre>
+      <button type="button" (click)="copy()">{{ copied() ? "Copied" : "Copy" }}</button>
+    </figure>
+  `,
+})
+export class BaseCodeBlock {
+  readonly code = input.required<string>();
+  readonly language = input("text");
+  readonly title = input("");
+  readonly copied = signal(false);
+
+  async copy(): Promise<void> {
+    await globalThis.navigator?.clipboard?.writeText(this.code());
+    this.copied.set(true);
+  }
+}
+
+@Component({
+  selector: "ngxdocs-base-accordion",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<details [open]="open()">
+    <summary>{{ title() }}</summary>
+    <ng-content />
+  </details>`,
+})
+export class BaseAccordion {
+  readonly title = input.required<string>();
+  readonly open = input(false);
+}
+
+@Component({
+  selector: "ngxdocs-base-card",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<article>
+    <header><ng-content select="[card-title]" /></header>
+    <ng-content />
+  </article>`,
+})
+export class BaseCard {}
+
+@Component({
+  selector: "ngxdocs-base-steps",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: "list" },
+  template: `<ng-content />`,
+})
+export class BaseSteps {}
+
+@Component({
+  selector: "ngxdocs-base-step",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { role: "listitem" },
+  template: `<section>
+    <h3>{{ title() }}</h3>
+    <ng-content />
+  </section>`,
+})
+export class BaseStep {
+  readonly title = input.required<string>();
+}
+
+export const BASE_UI_COMPONENTS = [
+  BaseLayout,
+  BasePage,
+  BaseSidebar,
+  BaseTabs,
+  BaseCallout,
+  BaseCodeBlock,
+  BaseAccordion,
+  BaseCard,
+  BaseSteps,
+  BaseStep,
+] as const;
+
+export * from "./compat";

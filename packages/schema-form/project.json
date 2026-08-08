@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-schema-form",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/schema-form/src",
+  "tags": ["scope:ngxdocs", "type:ui"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/schema-form"],
+      "options": {
+        "command": "ng-packagr -p packages/schema-form/ng-package.json -c packages/schema-form/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/schema-form/vitest.config.ts" }
+    }
+  }
+}

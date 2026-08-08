@@ -15,7 +15,754 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
-    "paths": {}
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "ngxdocs-core": ["packages/core/src/index.ts"],
+      "ngxdocs-core/breadcrumb": ["packages/core/breadcrumb/src/index.ts"],
+      "ngxdocs-core/content/github": ["packages/core/content/github/src/index.ts"],
+      "ngxdocs-core/content/md": ["packages/core/content/md/src/index.ts"],
+      "ngxdocs-core/content/md/frontmatter": ["packages/core/content/md/frontmatter/src/index.ts"],
+      "ngxdocs-core/content/mdx/preset-bundler": [
+        "packages/core/content/mdx/preset-bundler/src/index.ts"
+      ],
+      "ngxdocs-core/content/mdx/preset-runtime": [
+        "packages/core/content/mdx/preset-runtime/src/index.ts"
+      ],
+      "ngxdocs-core/content/toc": ["packages/core/content/toc/src/index.ts"],
+      "ngxdocs-core/dynamic-link": ["packages/core/dynamic-link/src/index.ts"],
+      "ngxdocs-core/framework": ["packages/core/framework/src/index.ts"],
+      "ngxdocs-core/framework/astro": ["packages/core/framework/astro/src/index.ts"],
+      "ngxdocs-core/framework/next": ["packages/core/framework/next/src/index.ts"],
+      "ngxdocs-core/framework/react-router": ["packages/core/framework/react-router/src/index.ts"],
+      "ngxdocs-core/framework/tanstack": ["packages/core/framework/tanstack/src/index.ts"],
+      "ngxdocs-core/framework/waku": ["packages/core/framework/waku/src/index.ts"],
+      "ngxdocs-core/highlight": ["packages/core/highlight/src/index.ts"],
+      "ngxdocs-core/highlight/client": ["packages/core/highlight/client/src/index.ts"],
+      "ngxdocs-core/highlight/shiki": ["packages/core/highlight/shiki/src/index.ts"],
+      "ngxdocs-core/highlight/shiki/full": ["packages/core/highlight/shiki/full/src/index.ts"],
+      "ngxdocs-core/highlight/shiki/react": ["packages/core/highlight/shiki/react/src/index.ts"],
+      "ngxdocs-core/i18n": ["packages/core/i18n/src/index.ts"],
+      "ngxdocs-core/i18n/middleware": ["packages/core/i18n/middleware/src/index.ts"],
+      "ngxdocs-core/link": ["packages/core/link/src/index.ts"],
+      "ngxdocs-core/mdx-plugins": ["packages/core/mdx-plugins/src/index.ts"],
+      "ngxdocs-core/mdx-plugins/codeblock-utils": [
+        "packages/core/mdx-plugins/codeblock-utils/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/rehype-code": [
+        "packages/core/mdx-plugins/rehype-code/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/rehype-code.core": [
+        "packages/core/mdx-plugins/rehype-code.core/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/rehype-toc": ["packages/core/mdx-plugins/rehype-toc/src/index.ts"],
+      "ngxdocs-core/mdx-plugins/remark-admonition": [
+        "packages/core/mdx-plugins/remark-admonition/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-block-id": [
+        "packages/core/mdx-plugins/remark-block-id/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-code-tab": [
+        "packages/core/mdx-plugins/remark-code-tab/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-directive-admonition": [
+        "packages/core/mdx-plugins/remark-directive-admonition/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-feedback-block": [
+        "packages/core/mdx-plugins/remark-feedback-block/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-gfm": ["packages/core/mdx-plugins/remark-gfm/src/index.ts"],
+      "ngxdocs-core/mdx-plugins/remark-heading": [
+        "packages/core/mdx-plugins/remark-heading/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-image": [
+        "packages/core/mdx-plugins/remark-image/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-llms": [
+        "packages/core/mdx-plugins/remark-llms/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-llms.runtime": [
+        "packages/core/mdx-plugins/remark-llms.runtime/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-mdx-files": [
+        "packages/core/mdx-plugins/remark-mdx-files/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-mdx-mermaid": [
+        "packages/core/mdx-plugins/remark-mdx-mermaid/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-npm": ["packages/core/mdx-plugins/remark-npm/src/index.ts"],
+      "ngxdocs-core/mdx-plugins/remark-steps": [
+        "packages/core/mdx-plugins/remark-steps/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/remark-structure": [
+        "packages/core/mdx-plugins/remark-structure/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/stringifier": [
+        "packages/core/mdx-plugins/stringifier/src/index.ts"
+      ],
+      "ngxdocs-core/mdx-plugins/transformer-icon": [
+        "packages/core/mdx-plugins/transformer-icon/src/index.ts"
+      ],
+      "ngxdocs-core/negotiation": ["packages/core/negotiation/src/index.ts"],
+      "ngxdocs-core/page-tree": ["packages/core/page-tree/src/index.ts"],
+      "ngxdocs-core/search": ["packages/core/search/src/index.ts"],
+      "ngxdocs-core/search/algolia": ["packages/core/search/algolia/src/index.ts"],
+      "ngxdocs-core/search/client": ["packages/core/search/client/src/index.ts"],
+      "ngxdocs-core/search/client/algolia": ["packages/core/search/client/algolia/src/index.ts"],
+      "ngxdocs-core/search/client/fetch": ["packages/core/search/client/fetch/src/index.ts"],
+      "ngxdocs-core/search/client/flexsearch-static": [
+        "packages/core/search/client/flexsearch-static/src/index.ts"
+      ],
+      "ngxdocs-core/search/client/mixedbread": [
+        "packages/core/search/client/mixedbread/src/index.ts"
+      ],
+      "ngxdocs-core/search/client/orama-cloud": [
+        "packages/core/search/client/orama-cloud/src/index.ts"
+      ],
+      "ngxdocs-core/search/client/orama-cloud-legacy": [
+        "packages/core/search/client/orama-cloud-legacy/src/index.ts"
+      ],
+      "ngxdocs-core/search/client/orama-static": [
+        "packages/core/search/client/orama-static/src/index.ts"
+      ],
+      "ngxdocs-core/search/flexsearch": ["packages/core/search/flexsearch/src/index.ts"],
+      "ngxdocs-core/search/mixedbread": ["packages/core/search/mixedbread/src/index.ts"],
+      "ngxdocs-core/search/orama-cloud": ["packages/core/search/orama-cloud/src/index.ts"],
+      "ngxdocs-core/search/orama-cloud-legacy": [
+        "packages/core/search/orama-cloud-legacy/src/index.ts"
+      ],
+      "ngxdocs-core/search/server": ["packages/core/search/server/src/index.ts"],
+      "ngxdocs-core/source": ["packages/core/source/src/index.ts"],
+      "ngxdocs-core/source/client": ["packages/core/source/client/src/index.ts"],
+      "ngxdocs-core/source/dynamic": ["packages/core/source/dynamic/src/index.ts"],
+      "ngxdocs-core/source/llms": ["packages/core/source/llms/src/index.ts"],
+      "ngxdocs-core/source/plugins/lucide-icons": [
+        "packages/core/source/plugins/lucide-icons/src/index.ts"
+      ],
+      "ngxdocs-core/source/plugins/slugs": ["packages/core/source/plugins/slugs/src/index.ts"],
+      "ngxdocs-core/source/plugins/status-badges": [
+        "packages/core/source/plugins/status-badges/src/index.ts"
+      ],
+      "ngxdocs-core/source/schema": ["packages/core/source/schema/src/index.ts"],
+      "ngxdocs-core/toc": ["packages/core/toc/src/index.ts"],
+      "ngxdocs-core/utils/use-media-query": ["packages/core/utils/use-media-query/src/index.ts"],
+      "ngxdocs-core/utils/use-on-change": ["packages/core/utils/use-on-change/src/index.ts"],
+      "@ngxdocs/api-docs": ["packages/api-docs/src/index.ts"],
+      "@ngxdocs/api-docs/auto-anchor": ["packages/api-docs/auto-anchor/src/index.ts"],
+      "@ngxdocs/api-docs/auto-anchor/client": ["packages/api-docs/auto-anchor/client/src/index.ts"],
+      "@ngxdocs/api-docs/codegen": ["packages/api-docs/codegen/src/index.ts"],
+      "@ngxdocs/api-docs/components/accordion": [
+        "packages/api-docs/components/accordion/src/index.ts"
+      ],
+      "@ngxdocs/api-docs/components/collapsible": [
+        "packages/api-docs/components/collapsible/src/index.ts"
+      ],
+      "@ngxdocs/api-docs/components/dialog": ["packages/api-docs/components/dialog/src/index.ts"],
+      "@ngxdocs/api-docs/components/input": ["packages/api-docs/components/input/src/index.ts"],
+      "@ngxdocs/api-docs/components/playground/inputs": [
+        "packages/api-docs/components/playground/inputs/src/index.ts"
+      ],
+      "@ngxdocs/api-docs/components/playground/schema": [
+        "packages/api-docs/components/playground/schema/src/index.ts"
+      ],
+      "@ngxdocs/api-docs/components/popover": ["packages/api-docs/components/popover/src/index.ts"],
+      "@ngxdocs/api-docs/components/schema": ["packages/api-docs/components/schema/src/index.ts"],
+      "@ngxdocs/api-docs/components/schema/client": [
+        "packages/api-docs/components/schema/client/src/index.ts"
+      ],
+      "@ngxdocs/api-docs/components/select": ["packages/api-docs/components/select/src/index.ts"],
+      "@ngxdocs/api-docs/components/select-tab": [
+        "packages/api-docs/components/select-tab/src/index.ts"
+      ],
+      "@ngxdocs/api-docs/components/spinner": ["packages/api-docs/components/spinner/src/index.ts"],
+      "@ngxdocs/api-docs/i18n": ["packages/api-docs/i18n/src/index.ts"],
+      "@ngxdocs/api-docs/schema": ["packages/api-docs/schema/src/index.ts"],
+      "@ngxdocs/api-docs/schema/bundle": ["packages/api-docs/schema/bundle/src/index.ts"],
+      "@ngxdocs/api-docs/schema/dereference": ["packages/api-docs/schema/dereference/src/index.ts"],
+      "@ngxdocs/api-docs/schema/match": ["packages/api-docs/schema/match/src/index.ts"],
+      "@ngxdocs/api-docs/schema/merge": ["packages/api-docs/schema/merge/src/index.ts"],
+      "@ngxdocs/api-docs/schema/sample": ["packages/api-docs/schema/sample/src/index.ts"],
+      "@ngxdocs/api-docs/schema/to-string": ["packages/api-docs/schema/to-string/src/index.ts"],
+      "@ngxdocs/api-docs/utils/id-to-title": ["packages/api-docs/utils/id-to-title/src/index.ts"],
+      "@ngxdocs/api-docs/utils/url": ["packages/api-docs/utils/url/src/index.ts"],
+      "@ngxdocs/asyncapi": ["packages/asyncapi/src/index.ts"],
+      "@ngxdocs/asyncapi/i18n": ["packages/asyncapi/i18n/src/index.ts"],
+      "@ngxdocs/asyncapi/server": ["packages/asyncapi/server/src/index.ts"],
+      "@ngxdocs/asyncapi/ui": ["packages/asyncapi/ui/src/index.ts"],
+      "@ngxdocs/base-ui": ["packages/base-ui/src/index.ts"],
+      "@ngxdocs/base-ui/components/accordion": [
+        "packages/base-ui/components/accordion/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/banner": ["packages/base-ui/components/banner/src/index.ts"],
+      "@ngxdocs/base-ui/components/callout": ["packages/base-ui/components/callout/src/index.ts"],
+      "@ngxdocs/base-ui/components/card": ["packages/base-ui/components/card/src/index.ts"],
+      "@ngxdocs/base-ui/components/codeblock": [
+        "packages/base-ui/components/codeblock/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/codeblock.rsc": [
+        "packages/base-ui/components/codeblock.rsc/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/dialog/search": [
+        "packages/base-ui/components/dialog/search/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/dialog/search-algolia": [
+        "packages/base-ui/components/dialog/search-algolia/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/dialog/search-default": [
+        "packages/base-ui/components/dialog/search-default/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/dialog/search-orama": [
+        "packages/base-ui/components/dialog/search-orama/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/dynamic-codeblock": [
+        "packages/base-ui/components/dynamic-codeblock/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/dynamic-codeblock.core": [
+        "packages/base-ui/components/dynamic-codeblock.core/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/files": ["packages/base-ui/components/files/src/index.ts"],
+      "@ngxdocs/base-ui/components/github-info": [
+        "packages/base-ui/components/github-info/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/heading": ["packages/base-ui/components/heading/src/index.ts"],
+      "@ngxdocs/base-ui/components/image-zoom": [
+        "packages/base-ui/components/image-zoom/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/inline-toc": [
+        "packages/base-ui/components/inline-toc/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/sidebar/base": [
+        "packages/base-ui/components/sidebar/base/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/sidebar/link-item": [
+        "packages/base-ui/components/sidebar/link-item/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/sidebar/page-tree": [
+        "packages/base-ui/components/sidebar/page-tree/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/sidebar/tabs": [
+        "packages/base-ui/components/sidebar/tabs/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/sidebar/tabs/dropdown": [
+        "packages/base-ui/components/sidebar/tabs/dropdown/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/steps": ["packages/base-ui/components/steps/src/index.ts"],
+      "@ngxdocs/base-ui/components/tabs": ["packages/base-ui/components/tabs/src/index.ts"],
+      "@ngxdocs/base-ui/components/toc": ["packages/base-ui/components/toc/src/index.ts"],
+      "@ngxdocs/base-ui/components/toc/clerk": [
+        "packages/base-ui/components/toc/clerk/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/toc/default": [
+        "packages/base-ui/components/toc/default/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/type-table": [
+        "packages/base-ui/components/type-table/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/ui/accordion": [
+        "packages/base-ui/components/ui/accordion/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/ui/button": [
+        "packages/base-ui/components/ui/button/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/ui/collapsible": [
+        "packages/base-ui/components/ui/collapsible/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/ui/popover": [
+        "packages/base-ui/components/ui/popover/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/ui/scroll-area": [
+        "packages/base-ui/components/ui/scroll-area/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/components/ui/tabs": ["packages/base-ui/components/ui/tabs/src/index.ts"],
+      "@ngxdocs/base-ui/contexts/i18n": ["packages/base-ui/contexts/i18n/src/index.ts"],
+      "@ngxdocs/base-ui/contexts/search": ["packages/base-ui/contexts/search/src/index.ts"],
+      "@ngxdocs/base-ui/contexts/tree": ["packages/base-ui/contexts/tree/src/index.ts"],
+      "@ngxdocs/base-ui/i18n": ["packages/base-ui/i18n/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/docs": ["packages/base-ui/layouts/docs/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/docs/page": ["packages/base-ui/layouts/docs/page/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/docs/page/slots/breadcrumb": [
+        "packages/base-ui/layouts/docs/page/slots/breadcrumb/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/docs/page/slots/container": [
+        "packages/base-ui/layouts/docs/page/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/docs/page/slots/footer": [
+        "packages/base-ui/layouts/docs/page/slots/footer/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/docs/page/slots/toc": [
+        "packages/base-ui/layouts/docs/page/slots/toc/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/docs/slots/container": [
+        "packages/base-ui/layouts/docs/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/docs/slots/header": [
+        "packages/base-ui/layouts/docs/slots/header/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/docs/slots/sidebar": [
+        "packages/base-ui/layouts/docs/slots/sidebar/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux": ["packages/base-ui/layouts/flux/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/flux/page": ["packages/base-ui/layouts/flux/page/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/flux/page/slots/breadcrumb": [
+        "packages/base-ui/layouts/flux/page/slots/breadcrumb/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux/page/slots/container": [
+        "packages/base-ui/layouts/flux/page/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux/page/slots/footer": [
+        "packages/base-ui/layouts/flux/page/slots/footer/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux/page/slots/toc": [
+        "packages/base-ui/layouts/flux/page/slots/toc/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux/slots/container": [
+        "packages/base-ui/layouts/flux/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux/slots/sidebar": [
+        "packages/base-ui/layouts/flux/slots/sidebar/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/flux/slots/tab-dropdown": [
+        "packages/base-ui/layouts/flux/slots/tab-dropdown/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/glass": ["packages/base-ui/layouts/glass/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/glass/page": ["packages/base-ui/layouts/glass/page/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/glass/page/slots/breadcrumb": [
+        "packages/base-ui/layouts/glass/page/slots/breadcrumb/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/glass/page/slots/footer": [
+        "packages/base-ui/layouts/glass/page/slots/footer/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/glass/page/slots/toc": [
+        "packages/base-ui/layouts/glass/page/slots/toc/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/glass/slots/header": [
+        "packages/base-ui/layouts/glass/slots/header/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/glass/slots/sidebar": [
+        "packages/base-ui/layouts/glass/slots/sidebar/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/home": ["packages/base-ui/layouts/home/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/home/navbar": ["packages/base-ui/layouts/home/navbar/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/home/not-found": [
+        "packages/base-ui/layouts/home/not-found/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/home/slots/container": [
+        "packages/base-ui/layouts/home/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/home/slots/header": [
+        "packages/base-ui/layouts/home/slots/header/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook": ["packages/base-ui/layouts/notebook/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/notebook/page": [
+        "packages/base-ui/layouts/notebook/page/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/page/slots/breadcrumb": [
+        "packages/base-ui/layouts/notebook/page/slots/breadcrumb/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/page/slots/container": [
+        "packages/base-ui/layouts/notebook/page/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/page/slots/footer": [
+        "packages/base-ui/layouts/notebook/page/slots/footer/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/page/slots/toc": [
+        "packages/base-ui/layouts/notebook/page/slots/toc/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/slots/container": [
+        "packages/base-ui/layouts/notebook/slots/container/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/slots/header": [
+        "packages/base-ui/layouts/notebook/slots/header/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/notebook/slots/sidebar": [
+        "packages/base-ui/layouts/notebook/slots/sidebar/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/shared": ["packages/base-ui/layouts/shared/src/index.ts"],
+      "@ngxdocs/base-ui/layouts/shared/slots/language-select": [
+        "packages/base-ui/layouts/shared/slots/language-select/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/shared/slots/search-trigger": [
+        "packages/base-ui/layouts/shared/slots/search-trigger/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/layouts/shared/slots/theme-switch": [
+        "packages/base-ui/layouts/shared/slots/theme-switch/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/mdx": ["packages/base-ui/mdx/src/index.ts"],
+      "@ngxdocs/base-ui/og": ["packages/base-ui/og/src/index.ts"],
+      "@ngxdocs/base-ui/og/takumi": ["packages/base-ui/og/takumi/src/index.ts"],
+      "@ngxdocs/base-ui/page": ["packages/base-ui/page/src/index.ts"],
+      "@ngxdocs/base-ui/provider/astro": ["packages/base-ui/provider/astro/src/index.ts"],
+      "@ngxdocs/base-ui/provider/base": ["packages/base-ui/provider/base/src/index.ts"],
+      "@ngxdocs/base-ui/provider/next": ["packages/base-ui/provider/next/src/index.ts"],
+      "@ngxdocs/base-ui/provider/react-router": [
+        "packages/base-ui/provider/react-router/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/provider/tanstack": ["packages/base-ui/provider/tanstack/src/index.ts"],
+      "@ngxdocs/base-ui/provider/waku": ["packages/base-ui/provider/waku/src/index.ts"],
+      "@ngxdocs/base-ui/utils/use-copy-button": [
+        "packages/base-ui/utils/use-copy-button/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/utils/use-footer-items": [
+        "packages/base-ui/utils/use-footer-items/src/index.ts"
+      ],
+      "@ngxdocs/base-ui/utils/use-is-scroll-top": [
+        "packages/base-ui/utils/use-is-scroll-top/src/index.ts"
+      ],
+      "@ngxdocs/basehub": ["packages/basehub/src/index.ts"],
+      "@ngxdocs/content": ["packages/content/src/index.ts"],
+      "@ngxdocs/content/runtime": ["packages/content/runtime/src/index.ts"],
+      "@ngxdocs/content-collections": ["packages/content-collections/src/index.ts"],
+      "@ngxdocs/content-collections/configuration": [
+        "packages/content-collections/configuration/src/index.ts"
+      ],
+      "@ngxdocs/graphql": ["packages/graphql/src/index.ts"],
+      "@ngxdocs/graphql/i18n": ["packages/graphql/i18n/src/index.ts"],
+      "@ngxdocs/graphql/server": ["packages/graphql/server/src/index.ts"],
+      "@ngxdocs/graphql/ui": ["packages/graphql/ui/src/index.ts"],
+      "@ngxdocs/language": ["packages/language/src/index.ts"],
+      "@ngxdocs/language/zh-cn": ["packages/language/zh-cn/src/index.ts"],
+      "@ngxdocs/language/zh-tw": ["packages/language/zh-tw/src/index.ts"],
+      "@ngxdocs/local-content": ["packages/local-content/src/index.ts"],
+      "@ngxdocs/local-content/dev/vite": ["packages/local-content/dev/vite/src/index.ts"],
+      "@ngxdocs/local-content/dev/ws": ["packages/local-content/dev/ws/src/index.ts"],
+      "@ngxdocs/local-content/dev/ws/react": ["packages/local-content/dev/ws/react/src/index.ts"],
+      "@ngxdocs/local-content/dev/ws/server": ["packages/local-content/dev/ws/server/src/index.ts"],
+      "@ngxdocs/local-md": ["packages/local-md/src/index.ts"],
+      "@ngxdocs/local-md/client": ["packages/local-md/client/src/index.ts"],
+      "@ngxdocs/local-md/dev/react-client": ["packages/local-md/dev/react-client/src/index.ts"],
+      "@ngxdocs/local-md/dev/vite": ["packages/local-md/dev/vite/src/index.ts"],
+      "@ngxdocs/local-md/dev/ws": ["packages/local-md/dev/ws/src/index.ts"],
+      "@ngxdocs/local-md/js/executor": ["packages/local-md/js/executor/src/index.ts"],
+      "@ngxdocs/local-md/js/executor-native": ["packages/local-md/js/executor-native/src/index.ts"],
+      "@ngxdocs/local-md/js/executor-virtual": [
+        "packages/local-md/js/executor-virtual/src/index.ts"
+      ],
+      "@ngxdocs/mdx-remote": ["packages/mdx-remote/src/index.ts"],
+      "@ngxdocs/mdx-remote/client": ["packages/mdx-remote/client/src/index.ts"],
+      "@ngxdocs/notion": ["packages/notion/src/index.ts"],
+      "@ngxdocs/notion/source": ["packages/notion/source/src/index.ts"],
+      "@ngxdocs/notion/renderer": ["packages/notion/renderer/src/index.ts"],
+      "@ngxdocs/notion/file": ["packages/notion/file/src/index.ts"],
+      "@ngxdocs/sanity": ["packages/sanity/src/index.ts"],
+      "@ngxdocs/sanity/client": ["packages/sanity/client/src/index.ts"],
+      "@ngxdocs/shared": ["packages/shared/src/index.ts"],
+      "@ngxdocs/schema-form": ["packages/schema-form/src/index.ts"],
+      "@ngxdocs/schema-form/lib/utils": ["packages/schema-form/lib/utils/src/index.ts"],
+      "@ngxdocs/satteri": ["packages/satteri/src/index.ts"],
+      "@ngxdocs/satteri/compile": ["packages/satteri/compile/src/index.ts"],
+      "@ngxdocs/satteri/local-md": ["packages/satteri/local-md/src/index.ts"],
+      "@ngxdocs/satteri/local-md/client": ["packages/satteri/local-md/client/src/index.ts"],
+      "@ngxdocs/satteri/local-md/dev/react-client": [
+        "packages/satteri/local-md/dev/react-client/src/index.ts"
+      ],
+      "@ngxdocs/satteri/local-md/dev/vite": ["packages/satteri/local-md/dev/vite/src/index.ts"],
+      "@ngxdocs/satteri/local-md/dev/ws": ["packages/satteri/local-md/dev/ws/src/index.ts"],
+      "@ngxdocs/satteri/preset": ["packages/satteri/preset/src/index.ts"],
+      "@ngxdocs/satteri/rehype-code": ["packages/satteri/rehype-code/src/index.ts"],
+      "@ngxdocs/satteri/rehype-katex": ["packages/satteri/rehype-katex/src/index.ts"],
+      "@ngxdocs/satteri/rehype-toc": ["packages/satteri/rehype-toc/src/index.ts"],
+      "@ngxdocs/satteri/remark-admonition": ["packages/satteri/remark-admonition/src/index.ts"],
+      "@ngxdocs/satteri/remark-auto-type-table": [
+        "packages/satteri/remark-auto-type-table/src/index.ts"
+      ],
+      "@ngxdocs/satteri/remark-block-id": ["packages/satteri/remark-block-id/src/index.ts"],
+      "@ngxdocs/satteri/remark-code-tab": ["packages/satteri/remark-code-tab/src/index.ts"],
+      "@ngxdocs/satteri/remark-directive-admonition": [
+        "packages/satteri/remark-directive-admonition/src/index.ts"
+      ],
+      "@ngxdocs/satteri/remark-feedback-block": [
+        "packages/satteri/remark-feedback-block/src/index.ts"
+      ],
+      "@ngxdocs/satteri/remark-heading": ["packages/satteri/remark-heading/src/index.ts"],
+      "@ngxdocs/satteri/remark-image": ["packages/satteri/remark-image/src/index.ts"],
+      "@ngxdocs/satteri/remark-include": ["packages/satteri/remark-include/src/index.ts"],
+      "@ngxdocs/satteri/remark-llms": ["packages/satteri/remark-llms/src/index.ts"],
+      "@ngxdocs/satteri/remark-mdx-mermaid": ["packages/satteri/remark-mdx-mermaid/src/index.ts"],
+      "@ngxdocs/satteri/remark-npm": ["packages/satteri/remark-npm/src/index.ts"],
+      "@ngxdocs/satteri/remark-steps": ["packages/satteri/remark-steps/src/index.ts"],
+      "@ngxdocs/satteri/remark-structure": ["packages/satteri/remark-structure/src/index.ts"],
+      "@ngxdocs/satteri/remark-ts2js": ["packages/satteri/remark-ts2js/src/index.ts"],
+      "@ngxdocs/shadcn": ["packages/shadcn/src/index.ts"],
+      "@ngxdocs/shadcn/commands": ["packages/shadcn/commands/src/index.ts"],
+      "@ngxdocs/shadcn/rsc": ["packages/shadcn/rsc/src/index.ts"],
+      "@ngxdocs/tailwind": ["packages/tailwind/src/index.ts"],
+      "@ngxdocs/tailwind/typography": ["packages/tailwind/typography/src/index.ts"],
+      "@ngxdocs/story": ["packages/story/src/index.ts"],
+      "@ngxdocs/story/i18n": ["packages/story/i18n/src/index.ts"],
+      "@ngxdocs/story/next": ["packages/story/next/src/index.ts"],
+      "@ngxdocs/story/next/client": ["packages/story/next/client/src/index.ts"],
+      "@ngxdocs/story/type-tree": ["packages/story/type-tree/src/index.ts"],
+      "@ngxdocs/story/vite": ["packages/story/vite/src/index.ts"],
+      "@ngxdocs/story/vite/client": ["packages/story/vite/client/src/index.ts"],
+      "@ngxdocs/story/webpack/story": ["packages/story/webpack/story/src/index.ts"],
+      "@ngxdocs/vite": ["packages/vite/src/index.ts"],
+      "@ngxdocs/vite-data": ["packages/vite-data/src/index.ts"],
+      "ngxdocs-ui": ["packages/ui/src/index.ts"],
+      "ngxdocs-ui/components/accordion": ["packages/ui/components/accordion/src/index.ts"],
+      "ngxdocs-ui/components/banner": ["packages/ui/components/banner/src/index.ts"],
+      "ngxdocs-ui/components/callout": ["packages/ui/components/callout/src/index.ts"],
+      "ngxdocs-ui/components/card": ["packages/ui/components/card/src/index.ts"],
+      "ngxdocs-ui/components/codeblock": ["packages/ui/components/codeblock/src/index.ts"],
+      "ngxdocs-ui/components/codeblock.rsc": ["packages/ui/components/codeblock.rsc/src/index.ts"],
+      "ngxdocs-ui/components/dialog/search": ["packages/ui/components/dialog/search/src/index.ts"],
+      "ngxdocs-ui/components/dialog/search-algolia": [
+        "packages/ui/components/dialog/search-algolia/src/index.ts"
+      ],
+      "ngxdocs-ui/components/dialog/search-default": [
+        "packages/ui/components/dialog/search-default/src/index.ts"
+      ],
+      "ngxdocs-ui/components/dialog/search-orama": [
+        "packages/ui/components/dialog/search-orama/src/index.ts"
+      ],
+      "ngxdocs-ui/components/dynamic-codeblock": [
+        "packages/ui/components/dynamic-codeblock/src/index.ts"
+      ],
+      "ngxdocs-ui/components/dynamic-codeblock.core": [
+        "packages/ui/components/dynamic-codeblock.core/src/index.ts"
+      ],
+      "ngxdocs-ui/components/files": ["packages/ui/components/files/src/index.ts"],
+      "ngxdocs-ui/components/github-info": ["packages/ui/components/github-info/src/index.ts"],
+      "ngxdocs-ui/components/heading": ["packages/ui/components/heading/src/index.ts"],
+      "ngxdocs-ui/components/image-zoom": ["packages/ui/components/image-zoom/src/index.ts"],
+      "ngxdocs-ui/components/inline-toc": ["packages/ui/components/inline-toc/src/index.ts"],
+      "ngxdocs-ui/components/sidebar/base": ["packages/ui/components/sidebar/base/src/index.ts"],
+      "ngxdocs-ui/components/sidebar/link-item": [
+        "packages/ui/components/sidebar/link-item/src/index.ts"
+      ],
+      "ngxdocs-ui/components/sidebar/page-tree": [
+        "packages/ui/components/sidebar/page-tree/src/index.ts"
+      ],
+      "ngxdocs-ui/components/sidebar/tabs": ["packages/ui/components/sidebar/tabs/src/index.ts"],
+      "ngxdocs-ui/components/sidebar/tabs/dropdown": [
+        "packages/ui/components/sidebar/tabs/dropdown/src/index.ts"
+      ],
+      "ngxdocs-ui/components/steps": ["packages/ui/components/steps/src/index.ts"],
+      "ngxdocs-ui/components/tabs": ["packages/ui/components/tabs/src/index.ts"],
+      "ngxdocs-ui/components/tabs.unstyled": ["packages/ui/components/tabs.unstyled/src/index.ts"],
+      "ngxdocs-ui/components/toc": ["packages/ui/components/toc/src/index.ts"],
+      "ngxdocs-ui/components/toc/clerk": ["packages/ui/components/toc/clerk/src/index.ts"],
+      "ngxdocs-ui/components/toc/default": ["packages/ui/components/toc/default/src/index.ts"],
+      "ngxdocs-ui/components/type-table": ["packages/ui/components/type-table/src/index.ts"],
+      "ngxdocs-ui/components/ui/accordion": ["packages/ui/components/ui/accordion/src/index.ts"],
+      "ngxdocs-ui/components/ui/button": ["packages/ui/components/ui/button/src/index.ts"],
+      "ngxdocs-ui/components/ui/collapsible": [
+        "packages/ui/components/ui/collapsible/src/index.ts"
+      ],
+      "ngxdocs-ui/components/ui/navigation-menu": [
+        "packages/ui/components/ui/navigation-menu/src/index.ts"
+      ],
+      "ngxdocs-ui/components/ui/popover": ["packages/ui/components/ui/popover/src/index.ts"],
+      "ngxdocs-ui/components/ui/scroll-area": [
+        "packages/ui/components/ui/scroll-area/src/index.ts"
+      ],
+      "ngxdocs-ui/components/ui/tabs": ["packages/ui/components/ui/tabs/src/index.ts"],
+      "ngxdocs-ui/contexts/i18n": ["packages/ui/contexts/i18n/src/index.ts"],
+      "ngxdocs-ui/contexts/search": ["packages/ui/contexts/search/src/index.ts"],
+      "ngxdocs-ui/contexts/tree": ["packages/ui/contexts/tree/src/index.ts"],
+      "ngxdocs-ui/i18n": ["packages/ui/i18n/src/index.ts"],
+      "ngxdocs-ui/layouts/docs": ["packages/ui/layouts/docs/src/index.ts"],
+      "ngxdocs-ui/layouts/docs/page": ["packages/ui/layouts/docs/page/src/index.ts"],
+      "ngxdocs-ui/layouts/docs/page/slots/breadcrumb": [
+        "packages/ui/layouts/docs/page/slots/breadcrumb/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/docs/page/slots/container": [
+        "packages/ui/layouts/docs/page/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/docs/page/slots/footer": [
+        "packages/ui/layouts/docs/page/slots/footer/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/docs/page/slots/toc": [
+        "packages/ui/layouts/docs/page/slots/toc/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/docs/slots/container": [
+        "packages/ui/layouts/docs/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/docs/slots/header": [
+        "packages/ui/layouts/docs/slots/header/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/docs/slots/sidebar": [
+        "packages/ui/layouts/docs/slots/sidebar/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux": ["packages/ui/layouts/flux/src/index.ts"],
+      "ngxdocs-ui/layouts/flux/page": ["packages/ui/layouts/flux/page/src/index.ts"],
+      "ngxdocs-ui/layouts/flux/page/slots/breadcrumb": [
+        "packages/ui/layouts/flux/page/slots/breadcrumb/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux/page/slots/container": [
+        "packages/ui/layouts/flux/page/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux/page/slots/footer": [
+        "packages/ui/layouts/flux/page/slots/footer/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux/page/slots/toc": [
+        "packages/ui/layouts/flux/page/slots/toc/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux/slots/container": [
+        "packages/ui/layouts/flux/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux/slots/sidebar": [
+        "packages/ui/layouts/flux/slots/sidebar/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/flux/slots/tab-dropdown": [
+        "packages/ui/layouts/flux/slots/tab-dropdown/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/glass": ["packages/ui/layouts/glass/src/index.ts"],
+      "ngxdocs-ui/layouts/glass/page": ["packages/ui/layouts/glass/page/src/index.ts"],
+      "ngxdocs-ui/layouts/glass/page/slots/breadcrumb": [
+        "packages/ui/layouts/glass/page/slots/breadcrumb/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/glass/page/slots/footer": [
+        "packages/ui/layouts/glass/page/slots/footer/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/glass/page/slots/toc": [
+        "packages/ui/layouts/glass/page/slots/toc/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/glass/slots/header": [
+        "packages/ui/layouts/glass/slots/header/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/glass/slots/sidebar": [
+        "packages/ui/layouts/glass/slots/sidebar/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/home": ["packages/ui/layouts/home/src/index.ts"],
+      "ngxdocs-ui/layouts/home/navbar": ["packages/ui/layouts/home/navbar/src/index.ts"],
+      "ngxdocs-ui/layouts/home/not-found": ["packages/ui/layouts/home/not-found/src/index.ts"],
+      "ngxdocs-ui/layouts/home/slots/container": [
+        "packages/ui/layouts/home/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/home/slots/header": [
+        "packages/ui/layouts/home/slots/header/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook": ["packages/ui/layouts/notebook/src/index.ts"],
+      "ngxdocs-ui/layouts/notebook/page": ["packages/ui/layouts/notebook/page/src/index.ts"],
+      "ngxdocs-ui/layouts/notebook/page/slots/breadcrumb": [
+        "packages/ui/layouts/notebook/page/slots/breadcrumb/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook/page/slots/container": [
+        "packages/ui/layouts/notebook/page/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook/page/slots/footer": [
+        "packages/ui/layouts/notebook/page/slots/footer/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook/page/slots/toc": [
+        "packages/ui/layouts/notebook/page/slots/toc/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook/slots/container": [
+        "packages/ui/layouts/notebook/slots/container/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook/slots/header": [
+        "packages/ui/layouts/notebook/slots/header/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/notebook/slots/sidebar": [
+        "packages/ui/layouts/notebook/slots/sidebar/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/shared": ["packages/ui/layouts/shared/src/index.ts"],
+      "ngxdocs-ui/layouts/shared/slots/language-select": [
+        "packages/ui/layouts/shared/slots/language-select/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/shared/slots/search-trigger": [
+        "packages/ui/layouts/shared/slots/search-trigger/src/index.ts"
+      ],
+      "ngxdocs-ui/layouts/shared/slots/theme-switch": [
+        "packages/ui/layouts/shared/slots/theme-switch/src/index.ts"
+      ],
+      "ngxdocs-ui/legacy/layout": ["packages/ui/legacy/layout/src/index.ts"],
+      "ngxdocs-ui/legacy/sidebar": ["packages/ui/legacy/sidebar/src/index.ts"],
+      "ngxdocs-ui/mdx": ["packages/ui/mdx/src/index.ts"],
+      "ngxdocs-ui/og": ["packages/ui/og/src/index.ts"],
+      "ngxdocs-ui/og/takumi": ["packages/ui/og/takumi/src/index.ts"],
+      "ngxdocs-ui/page": ["packages/ui/page/src/index.ts"],
+      "ngxdocs-ui/provider/astro": ["packages/ui/provider/astro/src/index.ts"],
+      "ngxdocs-ui/provider/base": ["packages/ui/provider/base/src/index.ts"],
+      "ngxdocs-ui/provider/next": ["packages/ui/provider/next/src/index.ts"],
+      "ngxdocs-ui/provider/react-router": ["packages/ui/provider/react-router/src/index.ts"],
+      "ngxdocs-ui/provider/tanstack": ["packages/ui/provider/tanstack/src/index.ts"],
+      "ngxdocs-ui/provider/waku": ["packages/ui/provider/waku/src/index.ts"],
+      "ngxdocs-ui/utils/get-sidebar-tabs": ["packages/ui/utils/get-sidebar-tabs/src/index.ts"],
+      "ngxdocs-ui/utils/use-copy-button": ["packages/ui/utils/use-copy-button/src/index.ts"],
+      "ngxdocs-ui/utils/use-footer-items": ["packages/ui/utils/use-footer-items/src/index.ts"],
+      "ngxdocs-ui/utils/use-is-scroll-top": ["packages/ui/utils/use-is-scroll-top/src/index.ts"],
+      "ngxdocs-search": ["packages/search/src/index.ts"],
+      "ngxdocs-mdx": ["packages/mdx/src/index.ts"],
+      "ngxdocs-mdx/bin": ["packages/mdx/bin/src/index.ts"],
+      "ngxdocs-mdx/bun": ["packages/mdx/bun/src/index.ts"],
+      "ngxdocs-mdx/config": ["packages/mdx/config/src/index.ts"],
+      "ngxdocs-mdx/macro": ["packages/mdx/macro/src/index.ts"],
+      "ngxdocs-mdx/next": ["packages/mdx/next/src/index.ts"],
+      "ngxdocs-mdx/node": ["packages/mdx/node/src/index.ts"],
+      "ngxdocs-mdx/node/_loader": ["packages/mdx/node/_loader/src/index.ts"],
+      "ngxdocs-mdx/node/loader": ["packages/mdx/node/loader/src/index.ts"],
+      "ngxdocs-mdx/plugins/index-file": ["packages/mdx/plugins/index-file/src/index.ts"],
+      "ngxdocs-mdx/plugins/json-schema": ["packages/mdx/plugins/json-schema/src/index.ts"],
+      "ngxdocs-mdx/plugins/last-modified": ["packages/mdx/plugins/last-modified/src/index.ts"],
+      "ngxdocs-mdx/rolldown": ["packages/mdx/rolldown/src/index.ts"],
+      "ngxdocs-mdx/runtime/browser": ["packages/mdx/runtime/browser/src/index.ts"],
+      "ngxdocs-mdx/runtime/dynamic": ["packages/mdx/runtime/dynamic/src/index.ts"],
+      "ngxdocs-mdx/runtime/macro": ["packages/mdx/runtime/macro/src/index.ts"],
+      "ngxdocs-mdx/runtime/server": ["packages/mdx/runtime/server/src/index.ts"],
+      "ngxdocs-mdx/runtime/types": ["packages/mdx/runtime/types/src/index.ts"],
+      "ngxdocs-mdx/vite": ["packages/mdx/vite/src/index.ts"],
+      "ngxdocs-mdx/webpack/macro": ["packages/mdx/webpack/macro/src/index.ts"],
+      "ngxdocs-mdx/webpack/mdx": ["packages/mdx/webpack/mdx/src/index.ts"],
+      "ngxdocs-mdx/webpack/meta": ["packages/mdx/webpack/meta/src/index.ts"],
+      "ngxdocs-openapi": ["packages/openapi/src/index.ts"],
+      "ngxdocs-openapi/i18n": ["packages/openapi/i18n/src/index.ts"],
+      "ngxdocs-openapi/playground/client": ["packages/openapi/playground/client/src/index.ts"],
+      "ngxdocs-openapi/requests/generators": ["packages/openapi/requests/generators/src/index.ts"],
+      "ngxdocs-openapi/requests/generators/all": [
+        "packages/openapi/requests/generators/all/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/csharp": [
+        "packages/openapi/requests/generators/csharp/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/curl": [
+        "packages/openapi/requests/generators/curl/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/go": [
+        "packages/openapi/requests/generators/go/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/java": [
+        "packages/openapi/requests/generators/java/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/javascript": [
+        "packages/openapi/requests/generators/javascript/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/python": [
+        "packages/openapi/requests/generators/python/src/index.ts"
+      ],
+      "ngxdocs-openapi/requests/generators/rust": [
+        "packages/openapi/requests/generators/rust/src/index.ts"
+      ],
+      "ngxdocs-openapi/scalar": ["packages/openapi/scalar/src/index.ts"],
+      "ngxdocs-openapi/server": ["packages/openapi/server/src/index.ts"],
+      "ngxdocs-openapi/ui": ["packages/openapi/ui/src/index.ts"],
+      "ngxdocs-openapi/ui/base": ["packages/openapi/ui/base/src/index.ts"],
+      "ngxdocs-openapi/ui/create-client": ["packages/openapi/ui/create-client/src/index.ts"],
+      "ngxdocs-obsidian": ["packages/obsidian/src/index.ts"],
+      "ngxdocs-obsidian/client": ["packages/obsidian/client/src/index.ts"],
+      "ngxdocs-obsidian/dev/vite": ["packages/obsidian/dev/vite/src/index.ts"],
+      "ngxdocs-obsidian/dev/ws": ["packages/obsidian/dev/ws/src/index.ts"],
+      "ngxdocs-obsidian/ui": ["packages/obsidian/ui/src/index.ts"],
+      "ngxdocs-obsidian/transform": ["packages/obsidian/transform/src/index.ts"],
+      "ngxdocs-preview": ["packages/preview/src/index.ts"],
+      "ngxdocs-preview/config": ["packages/preview/config/src/index.ts"],
+      "ngxdocs-python": ["packages/python/src/index.ts"],
+      "ngxdocs-python/components": ["packages/python/components/src/index.ts"],
+      "ngxdocs-python/convert": ["packages/python/convert/src/index.ts"],
+      "ngxdocs-epub": ["packages/epub/src/index.ts"],
+      "ngxdocs-epub/plan": ["packages/epub/plan/src/index.ts"],
+      "ngxdocs-twoslash": ["packages/twoslash/src/index.ts"],
+      "ngxdocs-twoslash/ui": ["packages/twoslash/ui/src/index.ts"],
+      "ngxdocs-twoslash/cache-fs": ["packages/twoslash/cache-fs/src/index.ts"],
+      "ngxdocs-docgen": ["packages/docgen/src/index.ts"],
+      "ngxdocs-docgen/remark-ts2js": ["packages/docgen/remark-ts2js/src/index.ts"],
+      "ngxdocs-typescript": ["packages/typescript/src/index.ts"],
+      "ngxdocs-typescript/ui": ["packages/typescript/ui/src/index.ts"],
+      "create-ngxdocs-versions": ["packages/create-app-versions/src/index.ts"],
+      "create-ngxdocs-app": ["packages/create-app/src/index.ts"],
+      "create-ngxdocs-app/plan": ["packages/create-app/plan/src/index.ts"],
+      "@ngxdocs/cli": ["packages/cli/src/index.ts"],
+      "@ngxdocs/cli/config": ["packages/cli/config/src/index.ts"],
+      "@ngxdocs/cli/registry/installer": ["packages/cli/registry/installer/src/index.ts"]
+    }
   },
   "exclude": ["node_modules", "tmp"]
 }

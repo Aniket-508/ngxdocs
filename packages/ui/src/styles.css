@@ -1,0 +1,294 @@
+:root {
+  --ngxdocs-radius: 0.75rem;
+  --ngxdocs-border: var(--border, #e5e7eb);
+  --ngxdocs-surface: var(--bg-elevated, #fff);
+  --ngxdocs-muted: var(--fg-muted, #667085);
+  --ngxdocs-brand: var(--brand, #c30f2e);
+}
+
+.ngxdocs-callout,
+.ngxdocs-card,
+.ngxdocs-accordion,
+.ngxdocs-code-block {
+  display: block;
+  border: 1px solid var(--ngxdocs-border);
+  border-radius: var(--ngxdocs-radius);
+  background: var(--ngxdocs-surface);
+}
+
+.ngxdocs-callout {
+  padding: 1rem 1.125rem;
+  border-left-width: 4px;
+}
+.ngxdocs-callout[data-type="tip"] {
+  border-left-color: #10b981;
+}
+.ngxdocs-callout[data-type="warning"],
+.ngxdocs-callout[data-type="caution"] {
+  border-left-color: #f59e0b;
+}
+.ngxdocs-callout-title {
+  display: block;
+  margin-bottom: 0.35rem;
+}
+
+.ngxdocs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+.ngxdocs-card {
+  padding: 1rem;
+}
+.ngxdocs-card-link {
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+.ngxdocs-card-title {
+  font-weight: 650;
+}
+.ngxdocs-card-description {
+  color: var(--ngxdocs-muted);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}
+
+.ngxdocs-steps {
+  display: block;
+  counter-reset: ngxdocs-step;
+}
+.ngxdocs-step {
+  display: block;
+  position: relative;
+  margin-left: 1rem;
+  padding: 0 0 1.5rem 2rem;
+  border-left: 1px solid var(--ngxdocs-border);
+}
+.ngxdocs-step::before {
+  counter-increment: ngxdocs-step;
+  content: counter(ngxdocs-step);
+  position: absolute;
+  left: -0.9rem;
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--ngxdocs-brand);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.ngxdocs-tab-list {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--ngxdocs-border);
+}
+.ngxdocs-tab-list button {
+  padding: 0.6rem 0.8rem;
+  color: var(--ngxdocs-muted);
+}
+.ngxdocs-tab-list button[data-active="true"] {
+  color: var(--ngxdocs-brand);
+  border-bottom: 2px solid currentColor;
+}
+.ngxdocs-tab-content {
+  padding-top: 1rem;
+}
+.ngxdocs-tab-panel[hidden] {
+  display: none;
+}
+
+.ngxdocs-accordion summary {
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  font-weight: 600;
+}
+.ngxdocs-accordion-content {
+  padding: 0 1rem 1rem;
+}
+.ngxdocs-files {
+  display: block;
+  border: 1px solid var(--ngxdocs-border);
+  border-radius: var(--ngxdocs-radius);
+  overflow: hidden;
+}
+.ngxdocs-file {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.55rem 0.8rem;
+  border-bottom: 1px solid var(--ngxdocs-border);
+}
+.ngxdocs-file:last-child {
+  border-bottom: 0;
+}
+.ngxdocs-table-scroll {
+  overflow-x: auto;
+}
+.ngxdocs-type-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ngxdocs-type-table th,
+.ngxdocs-type-table td {
+  padding: 0.65rem;
+  border: 1px solid var(--ngxdocs-border);
+  text-align: left;
+}
+.ngxdocs-banner {
+  display: block;
+  padding: 0.6rem 1rem;
+  background: var(--ngxdocs-brand);
+  color: #fff;
+  text-align: center;
+}
+.ngxdocs-code-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--ngxdocs-border);
+  color: var(--ngxdocs-muted);
+  font-size: 0.75rem;
+}
+.ngxdocs-code-block pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+.ngxdocs-layout[data-layout="flux"] {
+  max-width: 100%;
+}
+.ngxdocs-layout[data-layout="glass"] {
+  margin-top: 1rem;
+  border: 1px solid var(--ngxdocs-border);
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--ngxdocs-surface) 85%, transparent);
+  backdrop-filter: blur(18px);
+}
+.ngxdocs-layout[data-layout="notebook"] {
+  max-width: 78rem;
+}
+
+.ngxdocs-dynamic-code-block,
+.ngxdocs-github-info,
+.ngxdocs-inline-toc,
+.ngxdocs-navigation-menu,
+.ngxdocs-page-actions,
+.ngxdocs-popover,
+.ngxdocs-collapsible {
+  display: block;
+}
+.ngxdocs-github-info a,
+.ngxdocs-navigation-menu a {
+  display: grid;
+  gap: 0.25rem;
+  border: 1px solid var(--ngxdocs-border);
+  border-radius: var(--ngxdocs-radius);
+  padding: 0.85rem;
+  color: inherit;
+  text-decoration: none;
+}
+.ngxdocs-github-info small,
+.ngxdocs-navigation-menu small {
+  color: var(--ngxdocs-muted);
+}
+.ngxdocs-heading a {
+  opacity: 0;
+  color: var(--ngxdocs-brand);
+  text-decoration: none;
+  transition: opacity 160ms ease-out;
+}
+.ngxdocs-heading :is(h1, h2, h3, h4, h5, h6):hover a,
+.ngxdocs-heading a:focus-visible {
+  opacity: 1;
+}
+.ngxdocs-image-zoom-trigger {
+  cursor: zoom-in;
+}
+.ngxdocs-image-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background: color-mix(in srgb, #000 78%, transparent);
+  animation: ngxdocs-fade-in 180ms ease-out;
+}
+.ngxdocs-image-zoom-backdrop img {
+  max-width: min(96vw, 1200px);
+  max-height: 92vh;
+  object-fit: contain;
+  animation: ngxdocs-zoom-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ngxdocs-image-zoom-backdrop button {
+  position: absolute;
+  inset-block-start: 1rem;
+  inset-inline-end: 1rem;
+  color: white;
+  font-size: 2rem;
+}
+.ngxdocs-inline-toc li {
+  margin-inline-start: calc(var(--toc-depth) * 1rem);
+}
+.ngxdocs-navigation-menu nav,
+.ngxdocs-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.ngxdocs-page-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  grid-template-areas: "breadcrumb toc" "header toc" "content toc" "footer toc";
+  gap: 1rem 2rem;
+}
+.ngxdocs-page-breadcrumb {
+  grid-area: breadcrumb;
+}
+.ngxdocs-page-header {
+  grid-area: header;
+}
+.ngxdocs-page-content {
+  grid-area: content;
+  min-width: 0;
+}
+.ngxdocs-page-toc {
+  grid-area: toc;
+}
+.ngxdocs-page-footer {
+  grid-area: footer;
+}
+.ngxdocs-scroll-area {
+  display: block;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+@keyframes ngxdocs-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ngxdocs-zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@media (max-width: 900px) {
+  .ngxdocs-page-shell {
+    grid-template-columns: 1fr;
+    grid-template-areas: "breadcrumb" "header" "content" "toc" "footer";
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ngxdocs-heading a,
+  .ngxdocs-image-zoom-backdrop,
+  .ngxdocs-image-zoom-backdrop img {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-epub",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/epub/src",
+  "tags": ["scope:ngxdocs", "type:export"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/epub"],
+      "options": {
+        "command": "ng-packagr -p packages/epub/ng-package.json -c packages/epub/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/epub/vitest.config.ts" }
+    }
+  }
+}

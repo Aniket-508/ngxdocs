@@ -1,0 +1,14 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/packages/typescript",
+  "lib": { "entryFile": "src/index.ts" },
+  "allowedNonPeerDependencies": [
+    "remark",
+    "remark-gfm",
+    "remark-rehype",
+    "shiki",
+    "ts-morph",
+    "unified",
+    "unist-util-visit"
+  ]
+}

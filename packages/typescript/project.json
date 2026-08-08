@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-typescript",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/typescript/src",
+  "tags": ["scope:ngxdocs", "type:tooling", "type:ui"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/typescript"],
+      "options": {
+        "command": "ng-packagr -p packages/typescript/ng-package.json -c packages/typescript/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/typescript/vitest.config.ts" }
+    }
+  }
+}

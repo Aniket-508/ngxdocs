@@ -1,0 +1,20 @@
+{
+  "name": "@ngxdocs/mdx-remote",
+  "version": "0.1.0",
+  "description": "Remote Markdown/MDX fetch, compile, cache, and Angular render adapter for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/local-md": "0.1.0",
+    "ngxdocs-core": "0.1.0",
+    "ngxdocs-mdx": "0.1.0"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0"
+  }
+}

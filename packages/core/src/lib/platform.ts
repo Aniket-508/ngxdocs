@@ -1,0 +1,244 @@
+import FlexSearch from "flexsearch";
+
+export interface FlexSearchRecord {
+  readonly id: string;
+  readonly title: string;
+  readonly description?: string;
+  readonly content: string;
+  readonly url: string;
+  readonly locale?: string;
+  readonly tags?: readonly string[];
+}
+
+export interface FlexSearchHit extends FlexSearchRecord {
+  readonly score: number;
+}
+
+export interface SerializedFlexSearchIndex {
+  readonly version: 1;
+  readonly raw: Readonly<Record<string, string>>;
+}
+
+export interface NativeFlexSearchIndex {
+  add(record: FlexSearchRecord): void;
+  search(
+    query: string,
+    options?: { limit?: number; tag?: string; locale?: string },
+  ): Promise<FlexSearchHit[]>;
+  export(): Promise<SerializedFlexSearchIndex>;
+  import(data: SerializedFlexSearchIndex): Promise<void>;
+}
+
+type FlexDocument = {
+  add(id: string, value: Record<string, unknown>): void;
+  get(id: string): FlexSearchRecord | undefined;
+  searchAsync(
+    query: string,
+    options: Record<string, unknown>,
+  ): Promise<Array<{ field: string; result: Array<string | number | { id: string | number }> }>>;
+  export(callback: (key: string, data: string) => void): Promise<void> | void;
+  import(key: string, data: string): Promise<void> | void;
+};
+
+export function createNativeFlexSearchIndex(
+  options: {
+    tokenize?: "strict" | "forward" | "reverse" | "full";
+    encoder?: "latin" | "cjk";
+  } = {},
+): NativeFlexSearchIndex {
+  const charset =
+    options.encoder === "cjk" ? FlexSearch.Charset.CJK : FlexSearch.Charset.LatinBalance;
+  const index = new FlexSearch.Document({
+    tokenize: options.tokenize ?? "full",
+    encoder: charset,
+    document: {
+      id: "id",
+      index: ["title", "description", "content"],
+      tag: ["tags", "locale"],
+      store: true,
+    },
+  }) as unknown as FlexDocument;
+  return {
+    add(record) {
+      index.add(record.id, { ...record, tags: [...(record.tags ?? [])] });
+    },
+    async search(query, searchOptions = {}) {
+      const tag = {
+        ...(searchOptions.tag ? { tags: searchOptions.tag } : {}),
+        ...(searchOptions.locale ? { locale: searchOptions.locale } : {}),
+      };
+      const groups = await index.searchAsync(query, {
+        enrich: true,
+        limit: searchOptions.limit ?? 20,
+        ...(Object.keys(tag).length ? { tag } : {}),
+      });
+      const seen = new Set<string>();
+      const hits: FlexSearchHit[] = [];
+      for (const [groupIndex, group] of groups.entries()) {
+        for (const entry of group.result) {
+          const id = String(typeof entry === "object" ? entry.id : entry);
+          if (seen.has(id)) continue;
+          const record = index.get(id);
+          if (!record) continue;
+          seen.add(id);
+          hits.push({ ...record, score: groups.length - groupIndex });
+        }
+      }
+      return hits.slice(0, searchOptions.limit ?? 20);
+    },
+    async export() {
+      const raw: Record<string, string> = {};
+      await index.export((key, data) => {
+        raw[key] = data;
+      });
+      return { version: 1, raw };
+    },
+    async import(data) {
+      if (data.version !== 1) throw new Error(`Unsupported FlexSearch snapshot v${data.version}`);
+      for (const [key, value] of Object.entries(data.raw)) await index.import(key, value);
+    },
+  };
+}
+
+export interface OgImageOptions {
+  readonly title: string;
+  readonly description?: string;
+  readonly siteName?: string;
+  readonly accent?: string;
+  readonly background?: string;
+  readonly width?: number;
+  readonly height?: number;
+}
+
+export function generateOgSvg(options: OgImageOptions): string {
+  const width = options.width ?? 1200;
+  const height = options.height ?? 630;
+  const accent = options.accent ?? "#c30f2e";
+  const background = options.background ?? "#09090b";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="100%" height="100%" fill="${escapeXml(background)}"/>
+  <rect x="72" y="76" width="10" height="${height - 152}" rx="5" fill="${escapeXml(accent)}"/>
+  <text x="112" y="150" fill="${escapeXml(accent)}" font-family="ui-sans-serif,system-ui" font-size="30" font-weight="700">${escapeXml(options.siteName ?? "ngxdocs")}</text>
+  <foreignObject x="112" y="190" width="${width - 184}" height="${height - 250}"><div xmlns="http://www.w3.org/1999/xhtml" style="color:white;font:700 64px/1.08 ui-sans-serif,system-ui;display:flex;flex-direction:column;gap:28px"><div>${escapeXml(options.title)}</div>${options.description ? `<div style="color:#a1a1aa;font:400 30px/1.4 ui-sans-serif,system-ui">${escapeXml(options.description)}</div>` : ""}</div></foreignObject>
+</svg>`;
+}
+
+export function generateOgImageResponse(options: OgImageOptions): Response {
+  return new Response(generateOgSvg(options), {
+    headers: {
+      "content-type": "image/svg+xml; charset=utf-8",
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+  });
+}
+
+export interface RepositoryMetadata {
+  readonly provider: "github";
+  readonly owner: string;
+  readonly repository: string;
+  readonly url: string;
+  readonly defaultBranch: string;
+  readonly stars: number;
+  readonly forks: number;
+  readonly issues: number;
+  readonly description?: string;
+  readonly license?: string;
+}
+
+export async function fetchRepositoryMetadata(
+  repository: string,
+  options: { fetch?: typeof fetch; token?: string; apiUrl?: string } = {},
+): Promise<RepositoryMetadata> {
+  const { owner, name } = parseGitHubRepository(repository);
+  const response = await (options.fetch ?? fetch)(
+    `${options.apiUrl ?? "https://api.github.com"}/repos/${owner}/${name}`,
+    {
+      headers: {
+        accept: "application/vnd.github+json",
+        ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
+      },
+    },
+  );
+  if (!response.ok) throw new Error(`Repository metadata request failed (${response.status})`);
+  const data = (await response.json()) as Record<string, unknown>;
+  return {
+    provider: "github",
+    owner,
+    repository: name,
+    url: String(data["html_url"] ?? `https://github.com/${owner}/${name}`),
+    defaultBranch: String(data["default_branch"] ?? "main"),
+    stars: Number(data["stargazers_count"] ?? 0),
+    forks: Number(data["forks_count"] ?? 0),
+    issues: Number(data["open_issues_count"] ?? 0),
+    description: typeof data["description"] === "string" ? data["description"] : undefined,
+    license:
+      data["license"] && typeof data["license"] === "object"
+        ? String((data["license"] as Record<string, unknown>)["spdx_id"] ?? "") || undefined
+        : undefined,
+  };
+}
+
+export function repositoryFileUrl(
+  repository: string,
+  file: string,
+  options: { branch?: string; action?: "blob" | "edit" } = {},
+): string {
+  const { owner, name } = parseGitHubRepository(repository);
+  const path = file.replace(/^\/+/, "");
+  return `https://github.com/${owner}/${name}/${options.action ?? "blob"}/${options.branch ?? "main"}/${path}`;
+}
+
+export interface HeadlessDisclosureState {
+  readonly expanded: boolean;
+  toggle(): HeadlessDisclosureState;
+  open(): HeadlessDisclosureState;
+  close(): HeadlessDisclosureState;
+}
+
+export function createDisclosureState(expanded = false): HeadlessDisclosureState {
+  const create = (value: boolean): HeadlessDisclosureState => ({
+    expanded: value,
+    toggle: () => create(!value),
+    open: () => create(true),
+    close: () => create(false),
+  });
+  return create(expanded);
+}
+
+export interface HeadlessRovingFocusState {
+  readonly active: number;
+  readonly count: number;
+  move(offset: number): HeadlessRovingFocusState;
+  select(index: number): HeadlessRovingFocusState;
+}
+
+export function createRovingFocusState(count: number, active = 0): HeadlessRovingFocusState {
+  const create = (index: number): HeadlessRovingFocusState => ({
+    active: count ? (index + count) % count : 0,
+    count,
+    move: (offset) => create(index + offset),
+    select: (next) => create(Math.max(0, Math.min(count - 1, next))),
+  });
+  return create(active);
+}
+
+function parseGitHubRepository(value: string): { owner: string; name: string } {
+  const normalized = value
+    .replace(/^https?:\/\/github\.com\//, "")
+    .replace(/\.git$/, "")
+    .replace(/^\/+|\/+$/g, "");
+  const [owner, name] = normalized.split("/");
+  if (!owner || !name) throw new Error(`Invalid GitHub repository: ${value}`);
+  return { owner, name };
+}
+
+function escapeXml(value: string): string {
+  const entities: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&apos;",
+  };
+  return value.replace(/[&<>"']/g, (character) => entities[character]);
+}

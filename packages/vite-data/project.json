@@ -1,0 +1,22 @@
+{
+  "name": "ngxdocs-vite-data",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/vite-data/src",
+  "tags": ["scope:ngxdocs", "type:tooling"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/vite-data"],
+      "options": {
+        "command": "ng-packagr -p packages/vite-data/ng-package.json -c packages/vite-data/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config packages/vite-data/vitest.config.ts"
+      }
+    }
+  }
+}

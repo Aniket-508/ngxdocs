@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/packages/twoslash",
+  "lib": { "entryFile": "src/index.ts" },
+  "assets": [{ "input": "styles", "glob": "twoslash.css", "output": "." }],
+  "allowedNonPeerDependencies": [
+    "@shikijs/twoslash",
+    "mdast-util-from-markdown",
+    "mdast-util-gfm",
+    "mdast-util-to-hast",
+    "twoslash"
+  ]
+}

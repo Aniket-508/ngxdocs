@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-satteri",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/satteri/src",
+  "tags": ["scope:ngxdocs", "type:content"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/satteri"],
+      "options": {
+        "command": "ng-packagr -p packages/satteri/ng-package.json -c packages/satteri/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/satteri/vitest.config.ts" }
+    }
+  }
+}

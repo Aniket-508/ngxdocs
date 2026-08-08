@@ -2,24 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Docs</title>
+    <title>ngxdocs — Angular documentation framework</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" type="image/x-icon" href="/img/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
     <meta
       name="description"
-      content="Documentation site built with Analog and Angular."
+      content="A Fumadocs-inspired documentation framework built for Angular and Analog."
     />
     <link href="/src/styles.css" rel="stylesheet" />
     <script>
       (function () {
         try {
-          var t = localStorage.getItem('docs-theme');
-          if (
-            t === 'dark' ||
-            (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)
-          ) {
-            document.documentElement.classList.add('dark');
+          var t = localStorage.getItem("docs-theme");
+          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+            document.documentElement.classList.add("dark");
           }
         } catch (e) {
           /* localStorage unavailable */

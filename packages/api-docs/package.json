@@ -1,0 +1,45 @@
+{
+  "name": "@ngxdocs/api-docs",
+  "version": "0.1.0",
+  "description": "Shared JSON Schema utilities and Angular API documentation components for ngxdocs.",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./auto-anchor": "./auto-anchor/src/index.ts",
+    "./auto-anchor/client": "./auto-anchor/client/src/index.ts",
+    "./codegen": "./codegen/src/index.ts",
+    "./components/accordion": "./components/accordion/src/index.ts",
+    "./components/collapsible": "./components/collapsible/src/index.ts",
+    "./components/dialog": "./components/dialog/src/index.ts",
+    "./components/input": "./components/input/src/index.ts",
+    "./components/playground/inputs": "./components/playground/inputs/src/index.ts",
+    "./components/playground/schema": "./components/playground/schema/src/index.ts",
+    "./components/popover": "./components/popover/src/index.ts",
+    "./components/schema": "./components/schema/src/index.ts",
+    "./components/schema/client": "./components/schema/client/src/index.ts",
+    "./components/select": "./components/select/src/index.ts",
+    "./components/select-tab": "./components/select-tab/src/index.ts",
+    "./components/spinner": "./components/spinner/src/index.ts",
+    "./css/*": "./css/*",
+    "./i18n": "./i18n/src/index.ts",
+    "./package.json": "./package.json",
+    "./schema": "./schema/src/index.ts",
+    "./schema/bundle": "./schema/bundle/src/index.ts",
+    "./schema/dereference": "./schema/dereference/src/index.ts",
+    "./schema/match": "./schema/match/src/index.ts",
+    "./schema/merge": "./schema/merge/src/index.ts",
+    "./schema/sample": "./schema/sample/src/index.ts",
+    "./schema/to-string": "./schema/to-string/src/index.ts",
+    "./utils/id-to-title": "./utils/id-to-title/src/index.ts",
+    "./utils/url": "./utils/url/src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "ngxdocs-docgen",
+  "version": "0.1.0",
+  "description": "Remark-compatible documentation generators and Markdown build utilities for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.1.0",
+    "zod": "^4.4.3"
+  },
+  "peerDependencies": {
+    "typescript": ">=5.9.0 <7.0.0"
+  }
+}

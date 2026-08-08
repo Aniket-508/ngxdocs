@@ -7,10 +7,5 @@
     "pedantic": "off",
     "perf": "warn"
   },
-  "ignore": [
-    "node_modules",
-    "dist",
-    ".nx",
-    "*.d.ts"
-  ]
+  "ignore": ["node_modules", "dist", ".nx", "*.d.ts"]
 }

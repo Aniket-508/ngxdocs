@@ -1,0 +1,36 @@
+{
+  "name": "ngxdocs-twoslash",
+  "version": "0.1.0",
+  "description": "TypeScript Twoslash analysis, cache, Shiki transformer, and Angular popup UI for ngxdocs.",
+  "type": "module",
+  "sideEffects": [
+    "./twoslash.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./ui": "./ui/src/index.ts",
+    "./cache-fs": "./cache-fs/src/index.ts",
+    "./twoslash.css": "./styles/twoslash.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@shikijs/twoslash": "^4.4.2",
+    "mdast-util-from-markdown": "^2.0.3",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-hast": "^13.2.1",
+    "twoslash": "^0.3.9"
+  },
+  "devDependencies": {
+    "@types/hast": "^3.0.5",
+    "shiki": "4.x.x"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "shiki": "4.x.x",
+    "typescript": ">=5.9.0 <7.0.0"
+  }
+}

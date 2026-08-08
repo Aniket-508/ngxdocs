@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/create-app",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": ["node"],
+    "paths": {
+      "create-ngxdocs-versions": [
+        "dist/packages/create-app-versions/types/create-ngxdocs-versions.d.ts"
+      ]
+    }
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts", "plan/src/**/*.ts", "plugins/*/src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial" }
+}

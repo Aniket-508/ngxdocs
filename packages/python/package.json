@@ -1,0 +1,25 @@
+{
+  "name": "ngxdocs-python",
+  "version": "0.1.0",
+  "description": "Python module introspection, Angular reference rendering, and Markdown generation for ngxdocs.",
+  "type": "module",
+  "sideEffects": [
+    "./preset.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./components": "./components/src/index.ts",
+    "./convert": "./convert/src/index.ts",
+    "./preset.css": "./styles/preset.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "yaml": "^2.9.0"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0"
+  }
+}

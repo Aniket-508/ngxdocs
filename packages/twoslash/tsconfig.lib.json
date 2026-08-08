@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/twoslash",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts", "src/test-setup.ts"],
+  "include": ["src/**/*.ts", "ui/src/**/*.ts", "cache-fs/src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

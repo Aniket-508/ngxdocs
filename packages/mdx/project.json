@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-mdx",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/mdx/src",
+  "tags": ["scope:ngxdocs", "type:markdown"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/mdx"],
+      "options": {
+        "command": "ng-packagr -p packages/mdx/ng-package.json -c packages/mdx/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/mdx/vitest.config.ts" }
+    }
+  }
+}

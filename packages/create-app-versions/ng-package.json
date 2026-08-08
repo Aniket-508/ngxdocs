@@ -1,0 +1,5 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/packages/create-app-versions",
+  "lib": { "entryFile": "src/index.ts" }
+}

@@ -1,0 +1,28 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/obsidian",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": ["node"],
+    "paths": {
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"],
+      "@ngxdocs/local-content/dev/vite": [
+        "dist/packages/local-content/types/ngxdocs-local-content-dev-vite.d.ts"
+      ],
+      "@ngxdocs/local-content/dev/ws": [
+        "dist/packages/local-content/types/ngxdocs-local-content-dev-ws.d.ts"
+      ]
+    }
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": [
+    "src/**/*.ts",
+    "client/src/**/*.ts",
+    "dev/**/*.ts",
+    "transform/src/**/*.ts",
+    "ui/src/**/*.ts"
+  ],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

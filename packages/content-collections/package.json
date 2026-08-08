@@ -1,0 +1,18 @@
+{
+  "name": "@ngxdocs/content-collections",
+  "version": "0.1.0",
+  "description": "Content Collections adapter for ngxdocs source and page-tree APIs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./configuration": "./configuration/src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "marked": "^15.0.12",
+    "ngxdocs-core": "0.1.0",
+    "zod": "^4.4.3"
+  }
+}

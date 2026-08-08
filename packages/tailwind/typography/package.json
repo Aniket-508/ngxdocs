@@ -1,0 +1,11 @@
+{
+  "type": "module",
+  "peerDependencies": {
+    "tailwindcss": "^4.0.0"
+  },
+  "ngPackage": {
+    "lib": {
+      "entryFile": "src/index.ts"
+    }
+  }
+}

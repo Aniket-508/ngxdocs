@@ -1,0 +1,46 @@
+{
+  "name": "@ngxdocs/satteri",
+  "version": "0.1.0",
+  "description": "Sätteri-compatible Markdown plugin preset for ngxdocs and Analog.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./compile": "./compile/src/index.ts",
+    "./local-md": "./local-md/src/index.ts",
+    "./local-md/client": "./local-md/client/src/index.ts",
+    "./local-md/dev/react-client": "./local-md/dev/react-client/src/index.ts",
+    "./local-md/dev/vite": "./local-md/dev/vite/src/index.ts",
+    "./local-md/dev/ws": "./local-md/dev/ws/src/index.ts",
+    "./package.json": "./package.json",
+    "./preset": "./preset/src/index.ts",
+    "./rehype-code": "./rehype-code/src/index.ts",
+    "./rehype-katex": "./rehype-katex/src/index.ts",
+    "./rehype-toc": "./rehype-toc/src/index.ts",
+    "./remark-admonition": "./remark-admonition/src/index.ts",
+    "./remark-auto-type-table": "./remark-auto-type-table/src/index.ts",
+    "./remark-block-id": "./remark-block-id/src/index.ts",
+    "./remark-code-tab": "./remark-code-tab/src/index.ts",
+    "./remark-directive-admonition": "./remark-directive-admonition/src/index.ts",
+    "./remark-feedback-block": "./remark-feedback-block/src/index.ts",
+    "./remark-heading": "./remark-heading/src/index.ts",
+    "./remark-image": "./remark-image/src/index.ts",
+    "./remark-include": "./remark-include/src/index.ts",
+    "./remark-llms": "./remark-llms/src/index.ts",
+    "./remark-mdx-mermaid": "./remark-mdx-mermaid/src/index.ts",
+    "./remark-npm": "./remark-npm/src/index.ts",
+    "./remark-steps": "./remark-steps/src/index.ts",
+    "./remark-structure": "./remark-structure/src/index.ts",
+    "./remark-ts2js": "./remark-ts2js/src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/local-md": "0.1.0",
+    "ngxdocs-mdx": "0.1.0"
+  },
+  "peerDependencies": {
+    "marked": "^15.0.0"
+  }
+}

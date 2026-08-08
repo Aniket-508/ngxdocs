@@ -1,0 +1,10 @@
+{
+  "name": "create-ngxdocs-versions",
+  "version": "0.1.0",
+  "description": "Canonical dependency version catalog for create-ngxdocs-app templates.",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  }
+}

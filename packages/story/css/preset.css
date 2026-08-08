@@ -1,0 +1,12 @@
+.ngxdocs-story {
+  --story-border: var(--border, #d4d4d8);
+  display: grid;
+  gap: 1rem;
+}
+
+.ngxdocs-story .preview {
+  border: 1px solid var(--story-border);
+  border-radius: 0.75rem;
+  min-height: 8rem;
+  padding: 1.5rem;
+}

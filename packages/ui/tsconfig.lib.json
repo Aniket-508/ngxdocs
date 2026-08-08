@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/ui",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "@ngxdocs/base-ui": ["dist/packages/base-ui/types/ngxdocs-base-ui.d.ts"],
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"],
+      "ngxdocs-search": ["dist/packages/search/types/ngxdocs-search.d.ts"]
+    },
+    "types": []
+  },
+  "exclude": ["src/**/*.spec.ts", "src/test-setup.ts"],
+  "include": ["src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

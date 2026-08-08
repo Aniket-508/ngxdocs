@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ngxdocs.dev/schemas/cli.json",
+  "title": "ngxdocs CLI configuration",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string" },
+    "aliases": {
+      "type": "object",
+      "properties": {
+        "uiDir": { "type": "string", "default": "./app/components/ui" },
+        "componentsDir": { "type": "string", "default": "./app/components" },
+        "layoutDir": { "type": "string", "default": "./app/layouts" },
+        "cssDir": { "type": "string", "default": "./styles" },
+        "libDir": { "type": "string", "default": "./app/lib" }
+      },
+      "additionalProperties": false
+    },
+    "baseDir": { "type": "string" },
+    "uiLibrary": {
+      "enum": ["base-ui", "radix-ui", "angular-cdk", "material"],
+      "default": "base-ui"
+    },
+    "framework": {
+      "enum": ["analog", "angular", "next", "astro", "waku", "react-router", "tanstack-start"]
+    },
+    "commands": {
+      "type": "object",
+      "properties": { "format": { "type": "string" } },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

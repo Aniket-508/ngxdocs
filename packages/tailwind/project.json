@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-tailwind",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/tailwind/src",
+  "tags": ["scope:ngxdocs", "type:styling"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/tailwind"],
+      "options": {
+        "command": "ng-packagr -p packages/tailwind/ng-package.json -c packages/tailwind/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/tailwind/vitest.config.ts" }
+    }
+  }
+}

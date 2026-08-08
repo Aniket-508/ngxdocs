@@ -1,0 +1,23 @@
+{
+  "name": "@ngxdocs/content",
+  "version": "0.1.0",
+  "description": "Analog content adapter and collection utilities for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./runtime": "./runtime/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "chokidar": "^5.0.0",
+    "ngxdocs-core": "0.1.0",
+    "ngxdocs-search": "0.1.0"
+  },
+  "peerDependencies": {
+    "@analogjs/content": "^2.6.0",
+    "@angular/core": "^22.0.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "ngxdocs-tsconfig",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/tsconfig",
+  "tags": ["scope:ngxdocs", "type:config"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/tsconfig"],
+      "options": {
+        "command": "node packages/tsconfig/build.mjs"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config packages/tsconfig/vitest.config.ts"
+      }
+    }
+  }
+}

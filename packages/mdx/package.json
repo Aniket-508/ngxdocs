@@ -1,0 +1,41 @@
+{
+  "name": "ngxdocs-mdx",
+  "version": "0.1.0",
+  "description": "Marked extensions and build-time Markdown utilities for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./bin": "./bin/src/index.ts",
+    "./bun": "./bun/src/index.ts",
+    "./config": "./config/src/index.ts",
+    "./macro": "./macro/src/index.ts",
+    "./next": "./next/src/index.ts",
+    "./node": "./node/src/index.ts",
+    "./node/_loader": "./node/_loader/src/index.ts",
+    "./node/loader": "./node/loader/src/index.ts",
+    "./plugins/index-file": "./plugins/index-file/src/index.ts",
+    "./plugins/json-schema": "./plugins/json-schema/src/index.ts",
+    "./plugins/last-modified": "./plugins/last-modified/src/index.ts",
+    "./rolldown": "./rolldown/src/index.ts",
+    "./runtime/browser": "./runtime/browser/src/index.ts",
+    "./runtime/dynamic": "./runtime/dynamic/src/index.ts",
+    "./runtime/macro": "./runtime/macro/src/index.ts",
+    "./runtime/server": "./runtime/server/src/index.ts",
+    "./runtime/types": "./runtime/types/src/index.ts",
+    "./vite": "./vite/src/index.ts",
+    "./webpack/macro": "./webpack/macro/src/index.ts",
+    "./webpack/mdx": "./webpack/mdx/src/index.ts",
+    "./webpack/meta": "./webpack/meta/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "marked": "^15.0.0",
+    "vite": "^8.0.0"
+  }
+}

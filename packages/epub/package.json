@@ -1,0 +1,28 @@
+{
+  "name": "ngxdocs-epub",
+  "version": "0.1.0",
+  "description": "Standards-compliant EPUB 3 export for ngxdocs documentation.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./plan": "./plan/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "epub-gen-memory": "^1.1.2",
+    "ngxdocs-core": "0.1.0",
+    "rehype-stringify": "^10.0.1",
+    "remark": "^15.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5",
+    "unist-util-visit": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

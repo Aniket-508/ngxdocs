@@ -1,0 +1,17 @@
+{
+  "name": "@ngxdocs/shared",
+  "version": "0.1.0",
+  "description": "Shared filesystem, package, and serialization utilities for ngxdocs build tooling.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "tinyglobby": "^0.2.17"
+  }
+}

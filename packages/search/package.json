@@ -1,0 +1,13 @@
+{
+  "name": "ngxdocs-search",
+  "version": "0.1.0",
+  "description": "Static and remote search clients for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "ngxdocs-core": "0.1.0"
+  }
+}

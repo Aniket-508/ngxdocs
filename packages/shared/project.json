@@ -1,0 +1,22 @@
+{
+  "name": "ngxdocs-shared",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/shared/src",
+  "tags": ["scope:ngxdocs", "type:tooling"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/shared"],
+      "options": {
+        "command": "ng-packagr -p packages/shared/ng-package.json -c packages/shared/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config packages/shared/vitest.config.ts"
+      }
+    }
+  }
+}

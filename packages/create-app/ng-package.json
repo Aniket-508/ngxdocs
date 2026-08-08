@@ -1,0 +1,7 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/packages/create-app",
+  "lib": { "entryFile": "src/index.ts" },
+  "assets": ["bin.mjs"],
+  "allowedNonPeerDependencies": ["create-ngxdocs-versions"]
+}

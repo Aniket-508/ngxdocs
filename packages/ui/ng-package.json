@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/packages/ui",
+  "lib": { "entryFile": "src/index.ts" },
+  "assets": [
+    { "input": "src", "glob": "*.css", "output": "src" },
+    "style.css",
+    "components/image-zoom2.css",
+    "css"
+  ],
+  "allowedNonPeerDependencies": ["@ngxdocs/base-ui", "ngxdocs-core", "ngxdocs-search"]
+}

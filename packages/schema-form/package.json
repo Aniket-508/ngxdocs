@@ -1,0 +1,21 @@
+{
+  "name": "@ngxdocs/schema-form",
+  "version": "0.1.0",
+  "description": "Path-aware data engine and Angular-native JSON Schema forms for ngxdocs playgrounds.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./lib/utils": "./lib/utils/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "rxjs": "^7.8.0"
+  }
+}

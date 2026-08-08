@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/content-collections",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"]
+    },
+    "types": []
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts"]
+}

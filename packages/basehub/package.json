@@ -1,0 +1,16 @@
+{
+  "name": "@ngxdocs/basehub",
+  "version": "0.1.0",
+  "description": "BaseHub rich-text and content source adapter for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "ngxdocs-core": "0.1.0"
+  }
+}

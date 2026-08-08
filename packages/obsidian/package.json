@@ -1,0 +1,40 @@
+{
+  "name": "ngxdocs-obsidian",
+  "version": "0.1.0",
+  "description": "Obsidian vault source with wikilinks, embeds, callouts, aliases, and cache invalidation.",
+  "type": "module",
+  "sideEffects": [
+    "./css/**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./client/src/index.ts",
+    "./dev/vite": "./dev/vite/src/index.ts",
+    "./dev/ws": "./dev/ws/src/index.ts",
+    "./ui": "./ui/src/index.ts",
+    "./transform": "./transform/src/index.ts",
+    "./css/*": "./css/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/local-content": "0.1.0",
+    "front-matter": "^4.0.2",
+    "ngxdocs-core": "0.1.0",
+    "tinyglobby": "^0.2.17"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0",
+    "vite": "^7.0.0 || ^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/core": {
+      "optional": true
+    },
+    "vite": {
+      "optional": true
+    }
+  }
+}

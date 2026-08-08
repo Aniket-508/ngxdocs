@@ -1,0 +1,22 @@
+{
+  "name": "ngxdocs-content-collections",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/content-collections/src",
+  "tags": ["scope:ngxdocs", "type:adapter"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/content-collections"],
+      "options": {
+        "command": "ng-packagr -p packages/content-collections/ng-package.json -c packages/content-collections/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run --config packages/content-collections/vitest.config.ts"
+      }
+    }
+  }
+}

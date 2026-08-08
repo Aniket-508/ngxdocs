@@ -1,0 +1,20 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/vite",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
+    "lib": ["ES2022"],
+    "paths": {
+      "@ngxdocs/shared": ["dist/packages/shared/types/ngxdocs-shared.d.ts"],
+      "@ngxdocs/vite-data": ["dist/packages/vite-data/types/ngxdocs-vite-data.d.ts"]
+    },
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial" }
+}

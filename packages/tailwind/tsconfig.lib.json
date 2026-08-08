@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/tailwind",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": []
+  },
+  "exclude": ["src/**/*.spec.ts", "typography/src/**/*.spec.ts"],
+  "include": ["src/**/*.ts", "typography/src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial" }
+}

@@ -1,0 +1,7 @@
+.ngxdocs-api-docs {
+  --api-docs-accent: var(--brand, #7c3aed);
+}
+.ngxdocs-api-docs [data-schema-type] {
+  color: var(--api-docs-accent);
+  font-family: var(--font-mono, monospace);
+}

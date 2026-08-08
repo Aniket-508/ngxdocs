@@ -1,0 +1,20 @@
+.ngxdocs-obsidian-callout {
+  --callout-color: var(--color-fd-info, #3b82f6);
+  border: 1px solid color-mix(in srgb, var(--callout-color) 35%, transparent);
+  border-inline-start: 0.25rem solid var(--callout-color);
+  border-radius: 0.75rem;
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+}
+
+.ngxdocs-obsidian-callout[data-type="warning"] {
+  --callout-color: var(--color-fd-warning, #f59e0b);
+}
+
+.ngxdocs-obsidian-callout[data-type="error"] {
+  --callout-color: var(--color-fd-error, #ef4444);
+}
+
+.ngxdocs-obsidian-callout[data-type="success"] {
+  --callout-color: var(--color-fd-success, #10b981);
+}

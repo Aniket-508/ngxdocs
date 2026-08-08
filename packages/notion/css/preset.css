@@ -1,0 +1,20 @@
+.ngxdocs-notion {
+  --notion-border: var(--border, #d4d4d8);
+  --notion-muted: var(--muted, #f4f4f5);
+  display: grid;
+  gap: 0.75rem;
+}
+
+.ngxdocs-notion :is(img, video, audio, iframe) {
+  max-width: 100%;
+}
+
+.ngxdocs-notion blockquote {
+  border-inline-start: 0.25rem solid var(--notion-border);
+  padding-inline-start: 1rem;
+}
+
+.ngxdocs-notion pre,
+.ngxdocs-notion table {
+  overflow-x: auto;
+}

@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-openapi",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/openapi/src",
+  "tags": ["scope:ngxdocs", "type:openapi"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/openapi"],
+      "options": {
+        "command": "ng-packagr -p packages/openapi/ng-package.json -c packages/openapi/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/openapi/vitest.config.ts" }
+    }
+  }
+}

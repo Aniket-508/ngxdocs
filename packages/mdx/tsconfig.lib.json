@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/markdown",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": [
+    "src/**/*.ts",
+    "bin/**/*.ts",
+    "bun/**/*.ts",
+    "config/**/*.ts",
+    "macro/**/*.ts",
+    "next/**/*.ts",
+    "node/**/*.ts",
+    "plugins/**/*.ts",
+    "rolldown/**/*.ts",
+    "runtime/**/*.ts",
+    "vite/**/*.ts",
+    "webpack/**/*.ts"
+  ],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

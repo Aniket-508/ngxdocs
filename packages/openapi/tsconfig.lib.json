@@ -1,0 +1,25 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/openapi",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "@ngxdocs/api-docs": ["dist/packages/api-docs/types/ngxdocs-api-docs.d.ts"],
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"]
+    },
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": [
+    "src/**/*.ts",
+    "i18n/**/*.ts",
+    "playground/**/*.ts",
+    "requests/**/*.ts",
+    "scalar/**/*.ts",
+    "server/**/*.ts",
+    "ui/**/*.ts"
+  ],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

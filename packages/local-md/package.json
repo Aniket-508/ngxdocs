@@ -1,0 +1,35 @@
+{
+  "name": "@ngxdocs/local-md",
+  "version": "0.1.0",
+  "description": "Standalone cached local Markdown and MDX content source for ngxdocs.",
+  "bin": {
+    "ngxdocs-local-md": "bin.mjs"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./client/src/index.ts",
+    "./dev/react-client": "./dev/react-client/src/index.ts",
+    "./dev/vite": "./dev/vite/src/index.ts",
+    "./dev/ws": "./dev/ws/src/index.ts",
+    "./js/executor": "./js/executor/src/index.ts",
+    "./js/executor-native": "./js/executor-native/src/index.ts",
+    "./js/executor-virtual": "./js/executor-virtual/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/local-content": "0.1.0",
+    "ngxdocs-core": "0.1.0",
+    "ngxdocs-mdx": "0.1.0"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "front-matter": "^4.0.0",
+    "marked": "^15.0.0"
+  }
+}

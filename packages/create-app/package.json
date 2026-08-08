@@ -1,0 +1,22 @@
+{
+  "name": "create-ngxdocs-app",
+  "version": "0.1.0",
+  "description": "Interactive Analog and Angular project creator for ngxdocs.",
+  "bin": {
+    "create-ngxdocs-app": "bin.mjs"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./plan": "./plan/src/index.ts",
+    "./plugins/*": "./plugins/*/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "create-ngxdocs-versions": "0.1.0"
+  }
+}

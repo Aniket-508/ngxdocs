@@ -1,0 +1,19 @@
+{
+  "name": "@ngxdocs/shadcn",
+  "version": "0.1.0",
+  "description": "Copy-owned Angular component registry integration for ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./commands": "./commands/src/index.ts",
+    "./rsc": "./rsc/src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0"
+  }
+}

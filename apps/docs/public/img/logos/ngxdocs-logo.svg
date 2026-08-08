@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="ngxdocs-gradient" x1="8" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f24963"/>
+      <stop offset="1" stop-color="#9f0925"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#ngxdocs-gradient)" transform="rotate(-5 32 32)"/>
+  <path d="M20 22v20M44 22v20M20 32h24" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="skewX(-8)"/>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "create-ngxdocs-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/create-app/src",
+  "tags": ["scope:ngxdocs", "type:tooling"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/create-app"],
+      "options": {
+        "command": "ng-packagr -p packages/create-app/ng-package.json -c packages/create-app/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/create-app/vitest.config.ts" }
+    }
+  }
+}

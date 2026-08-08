@@ -1,0 +1,17 @@
+{
+  "name": "@ngxdocs/vite-data",
+  "version": "0.1.0",
+  "description": "Typed virtual data modules for ngxdocs and Vite.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "vite": "^7.0.0 || ^8.0.0"
+  }
+}

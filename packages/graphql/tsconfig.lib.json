@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/graphql",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"]
+    },
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts", "i18n/src/**/*.ts", "server/src/**/*.ts", "ui/src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

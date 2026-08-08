@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/local-md",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "@ngxdocs/local-content": ["dist/packages/local-content/types/ngxdocs-local-content.d.ts"],
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"],
+      "ngxdocs-mdx": ["dist/packages/mdx/types/ngxdocs-mdx.d.ts"]
+    },
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts", "client/**/*.ts", "dev/**/*.ts", "js/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

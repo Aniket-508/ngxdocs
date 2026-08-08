@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-local-md",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/local-md/src",
+  "tags": ["scope:ngxdocs", "type:content"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/local-md"],
+      "options": {
+        "command": "ng-packagr -p packages/local-md/ng-package.json -c packages/local-md/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/local-md/vitest.config.ts" }
+    }
+  }
+}

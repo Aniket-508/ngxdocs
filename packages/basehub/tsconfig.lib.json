@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/basehub",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": { "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"] }
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial" }
+}

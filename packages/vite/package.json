@@ -1,0 +1,21 @@
+{
+  "name": "@ngxdocs/vite",
+  "version": "0.1.0",
+  "description": "Dependency-aware Vite configuration and documentation build plugins for Analog and ngxdocs.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/shared": "0.1.0",
+    "@ngxdocs/vite-data": "0.1.0"
+  },
+  "peerDependencies": {
+    "vite": "^7.0.0 || ^8.0.0"
+  }
+}

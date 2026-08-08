@@ -1,0 +1,38 @@
+{
+  "name": "@ngxdocs/story",
+  "version": "0.1.0",
+  "description": "Interactive Angular component stories and TypeScript type-tree controls for ngxdocs.",
+  "type": "module",
+  "sideEffects": [
+    "./css/**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./i18n/src/index.ts",
+    "./next": "./next/src/index.ts",
+    "./next/client": "./next/client/src/index.ts",
+    "./type-tree": "./type-tree/src/index.ts",
+    "./vite": "./vite/src/index.ts",
+    "./vite/client": "./vite/client/src/index.ts",
+    "./webpack/story": "./webpack/story/src/index.ts",
+    "./css/*": "./css/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@ngxdocs/schema-form": "0.1.0"
+  },
+  "peerDependencies": {
+    "@angular/common": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "typescript": ">=5.9.0 <7.0.0",
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  }
+}

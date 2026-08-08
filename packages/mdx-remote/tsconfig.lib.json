@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/mdx-remote",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "@ngxdocs/local-md": ["dist/packages/local-md/types/ngxdocs-local-md.d.ts"],
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"],
+      "ngxdocs-mdx": ["dist/packages/mdx/types/ngxdocs-mdx.d.ts"]
+    },
+    "types": []
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": ["src/**/*.ts"],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

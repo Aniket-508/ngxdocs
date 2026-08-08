@@ -1,0 +1,6 @@
+{
+  "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
+  "dest": "../../dist/packages/vite",
+  "lib": { "entryFile": "src/index.ts" },
+  "allowedNonPeerDependencies": ["@ngxdocs/shared", "@ngxdocs/vite-data"]
+}

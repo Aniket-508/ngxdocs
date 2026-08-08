@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/story",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "paths": {
+      "@ngxdocs/schema-form": ["dist/packages/schema-form/types/ngxdocs-schema-form.d.ts"]
+    },
+    "types": ["node"]
+  },
+  "exclude": ["src/**/*.spec.ts", "src/test-setup.ts"],
+  "include": [
+    "src/**/*.ts",
+    "i18n/src/**/*.ts",
+    "next/**/*.ts",
+    "type-tree/src/**/*.ts",
+    "vite/**/*.ts",
+    "webpack/**/*.ts"
+  ],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

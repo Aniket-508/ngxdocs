@@ -1,0 +1,26 @@
+{
+  "name": "@ngxdocs/notion",
+  "version": "0.1.0",
+  "description": "Notion data source and block renderer for ngxdocs.",
+  "type": "module",
+  "sideEffects": [
+    "./css/**/*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./source": "./source/src/index.ts",
+    "./renderer": "./renderer/src/index.ts",
+    "./file": "./file/src/index.ts",
+    "./css/*": "./css/*",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "ngxdocs-core": "0.1.0"
+  },
+  "peerDependencies": {
+    "@angular/core": "^22.0.0"
+  }
+}

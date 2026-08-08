@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../../dist/out-tsc/api-docs",
+    "declaration": true,
+    "declarationMap": true,
+    "inlineSources": true,
+    "types": []
+  },
+  "exclude": ["src/**/*.spec.ts"],
+  "include": [
+    "src/**/*.ts",
+    "auto-anchor/**/*.ts",
+    "codegen/**/*.ts",
+    "components/**/*.ts",
+    "i18n/**/*.ts",
+    "schema/**/*.ts",
+    "utils/**/*.ts"
+  ],
+  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-language",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/language/src",
+  "tags": ["scope:ngxdocs", "type:i18n"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/language"],
+      "options": {
+        "command": "ng-packagr -p packages/language/ng-package.json -c packages/language/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/language/vitest.config.ts" }
+    }
+  }
+}

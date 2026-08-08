@@ -1,0 +1,20 @@
+{
+  "name": "ngxdocs-graphql",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "packages/graphql/src",
+  "tags": ["scope:ngxdocs", "type:api"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/packages/graphql"],
+      "options": {
+        "command": "ng-packagr -p packages/graphql/ng-package.json -c packages/graphql/tsconfig.lib.json"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "vitest run --config packages/graphql/vitest.config.ts" }
+    }
+  }
+}
