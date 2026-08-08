@@ -89,7 +89,7 @@ import { DocSeo } from "../../seo";
         </p>
         <pre><code>{{ pythonMarkdown }}</code></pre>
         <ngxdocs-py-function name="build_docs" type="build_docs(source: str) -> str">
-          Angular rendering for Fumadocs-compatible Python output.
+          Angular rendering for typed Python output.
         </ngxdocs-py-function>
       </article>
     </section>

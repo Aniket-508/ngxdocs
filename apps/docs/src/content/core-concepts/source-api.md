@@ -45,7 +45,7 @@ The same package includes frontmatter parsing, Markdown rendering, heading and T
 
 ## Adapter boundary
 
-Fumadocs can combine file content with virtual OpenAPI pages and other providers. ngxdocs follows the same architectural principle: the UI consumes normalized pages and does not know where they came from.
+ngxdocs can combine file content with virtual OpenAPI pages and other providers. The UI consumes normalized pages and does not need to know where they came from.
 
 :::note
 The current adapter reads `injectContentFiles()` from `@analogjs/content`. The pure `createDocsSource()` function is the adapter boundary; additional loaders can produce the same `ContentFile` shape without coupling layouts to their storage.

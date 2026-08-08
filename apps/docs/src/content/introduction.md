@@ -9,10 +9,6 @@ badge: Start here
 
 ngxdocs is a documentation framework for Angular applications built on [Analog](https://analogjs.org). It combines a framework-agnostic content model with Angular-native components and a polished default theme.
 
-:::tip
-This project targets feature parity with Fumadocs while keeping its public surface idiomatic to Angular: providers, signals, standalone components, and dependency injection.
-:::
-
 ## Why ngxdocs?
 
 Most documentation stacks assume React. ngxdocs treats Angular as the host platform instead of wrapping a foreign component model.

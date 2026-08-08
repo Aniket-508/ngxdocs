@@ -2,8 +2,8 @@ import type { SidebarNode } from "ngxdocs-core/page-tree";
 
 /**
  * The navigation tree is deliberately separate from the on-disk content
- * layout. That mirrors Fumadocs' page-tree model and lets authors curate
- * labels, nesting, breaks, and ordering without renaming source files.
+ * layout. This lets authors curate labels, nesting, breaks, and ordering
+ * without renaming source files.
  */
 export function getSidebar(): SidebarNode[] {
   return [
@@ -25,7 +25,7 @@ export function getSidebar(): SidebarNode[] {
     {
       kind: "doc",
       id: "packages",
-      label: $localize`:@@sidebar.packages:Packages & parity`,
+      label: $localize`:@@sidebar.packages:Packages`,
       badge: "New",
     },
     { kind: "break" },

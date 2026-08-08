@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Enumerates every content URL and checks it against a running development,
- * preview, or production server. This is adapted from Analog's docs-analog
- * reference app so route changes cannot silently break inbound links.
+ * preview, or production server so route changes cannot silently break inbound
+ * links.
  *
  * Usage:
  *   node apps/docs/scripts/verify-url-contract.mjs http://localhost:4400
@@ -56,12 +56,6 @@ for (const file of walk(contentDir)) {
   } else if (parts.length) {
     urls.push(`/docs/${parts.join("/")}`);
   }
-}
-const parityManifest = JSON.parse(
-  readFileSync(resolve(dirname, "../../../parity/fumadocs-packages.json"), "utf8"),
-);
-for (const entry of parityManifest.packages) {
-  if (entry.docsRoute && !urls.includes(entry.docsRoute)) urls.push(entry.docsRoute);
 }
 urls.sort();
 

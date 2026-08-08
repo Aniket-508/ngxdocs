@@ -41,9 +41,6 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      - name: Verify Fumadocs parity
-        run: pnpm verify:parity
-
       - name: Build packages and documentation
         run: pnpm build
 

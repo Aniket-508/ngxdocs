@@ -1,65 +1,41 @@
-# ngxdocs
+<p align="center">
+  <img src="./apps/docs/public/img/logos/ngxdocs-logo.svg" alt="ngxdocs" width="96" height="96">
+</p>
 
-An Angular and Analog documentation framework working toward evidence-backed parity with all 36 current Fumadocs package families.
+<h1 align="center">ngxdocs</h1>
 
-The monorepo keeps Fumadocs-style package naming: unscoped Fumadocs packages map to names such as `ngxdocs-core`, `ngxdocs-ui`, and `ngxdocs-openapi`; scoped packages map to equivalents such as `@ngxdocs/api-docs` and `@ngxdocs/graphql`.
+<p align="center">
+  <a href="https://github.com/tarkaworks/ngxdocs/actions/workflows/ci.yml"><img alt="CI status" src="https://shieldcn.dev/github/ci/tarkaworks/ngxdocs.svg?workflow=ci.yml&amp;branch=main&amp;size=xs&amp;variant=outline&amp;mode=light"></a>
+  <a href="https://www.npmjs.com/package/ngxdocs-core"><img alt="npm version" src="https://shieldcn.dev/npm/ngxdocs-core.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
+  <a href="https://github.com/tarkaworks/ngxdocs/stargazers"><img alt="GitHub stars" src="https://shieldcn.dev/github/stars/tarkaworks/ngxdocs.svg?variant=outline&amp;size=xs&amp;mode=light"></a>
+  <a href="./LICENSE"><img alt="MIT license" src="https://shieldcn.dev/badge/license-MIT.svg?size=xs&amp;variant=outline&amp;mode=light"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/tarkaworks"><img alt="Made by Tarkaworks" src="https://shieldcn.dev/badge/Made_by-Tarkaworks-000000.svg?size=xs"></a>
+  <a href="https://x.com/tarkaworks"><img alt="Follow Tarkaworks on Twitter" src="https://shieldcn.dev/x/follow/tarkaworks.svg?size=xs&amp;variant=branded"></a>
+  <a href="https://github.com/tarkaworks/ngxdocs/issues"><img alt="Join the community on GitHub" src="https://shieldcn.dev/badge/Join_the_community-GitHub.svg?logo=github&amp;variant=branded&amp;size=xs"></a>
+</p>
 
-## Workspace
+[ngxdocs](https://ngxdocs.dev/) is a framework for building documentation
+websites with [Angular](https://angular.dev/) and
+[Analog](https://analogjs.org/).
 
-- `apps/docs` — the production Analog documentation application and live package showcase.
-- `packages/*` — independently buildable and testable framework packages.
-- `parity/fumadocs-packages.json` — the authoritative 36-package parity contract and current status.
-- `parity/fumadocs-surface.json` — the pinned Fumadocs public-entrypoint inventory.
-- `PARITY.md` — the human-readable package and capability matrix.
+## Community
 
-## Requirements
+The ngxdocs community lives on
+[GitHub](https://github.com/tarkaworks/ngxdocs), where you can
+[report bugs, request features, and share ideas](https://github.com/tarkaworks/ngxdocs/issues).
 
-- Node.js `24` or newer
-- pnpm `10.32.0`
+## Contributing
 
-## Development
+Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) to get the
+repository running locally and land a change. By participating, you agree to our
+[Code of Conduct](./CODE_OF_CONDUCT.md).
 
-```sh
-pnpm install
-pnpm dev
-```
+## Acknowledgements
 
-The docs app is served by Analog and uses the workspace packages directly.
+- [Fumadocs](https://www.fumadocs.dev/) by [Fuma Nama](https://x.com/fuma_nama)
 
-## Quality gates
+## License
 
-```sh
-pnpm parity:status
-pnpm verify:parity # strict; red until all packages are implemented
-pnpm test
-pnpm build
-pnpm lint
-pnpm fmt:check
-```
-
-The production build also prerenders the docs, creates the sitemap and LLM indexes, and rejects broken links.
-
-## Versioning and publishing
-
-The workspace uses [Tegami](https://tegami.fuma-nama.dev/) for changelogs,
-package versioning, coordinated release groups, npm trusted publishing, GitHub
-tags, and releases.
-
-Create a changelog whenever a published package changes:
-
-```sh
-pnpm tegami
-```
-
-Commit the generated `.tegami/*.md` file. On `main`, the publish workflow runs
-`pnpm tegami ci`: it opens or updates the **Version Packages** pull request when
-changelogs are pending, then publishes the packages after that pull request is
-merged. Tegami generates `.tegami/publish-lock.yaml` in the version pull
-request; do not create or edit that lock manually.
-
-Before the first release, configure npm trusted publishing for the packages:
-
-```sh
-pnpm release:pretrust:dry-run
-pnpm release:pretrust
-```
+Published under the [MIT](./LICENSE) license.

@@ -22,7 +22,7 @@ describe("EPUB export", () => {
       const archive = await exportEpub({
         source,
         title: "ngxdocs",
-        author: "Tarka Works",
+        author: "Tarkaworks",
         outputPath,
       });
 

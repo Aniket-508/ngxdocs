@@ -1,6 +1,6 @@
 ---
-title: Packages and parity
-description: The publishable ngxdocs package architecture and its measured Fumadocs parity status.
+title: Packages
+description: The publishable ngxdocs package architecture.
 section: Overview
 sectionOrder: 1
 order: 4
@@ -66,9 +66,3 @@ apps/docs
 ```
 
 Packages never import application code. This keeps every library independently buildable and publishable.
-
-## Parity policy
-
-Fumadocs is the product reference, but ngxdocs maps its concepts to Angular rather than copying React APIs. A source loader becomes a typed service and injection token; client contexts become providers and signals; UI exports become standalone components.
-
-The repository-level `PARITY.md` records implemented and missing capabilities. The project does not claim 100% parity until every remaining adapter and tool has an Angular equivalent with tests and a live docs example.
