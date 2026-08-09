@@ -9,45 +9,38 @@ import { useLocaleSignal } from "../locale";
   selector: "docs-sidebar",
   imports: [RouterLink, RouterLinkActive, Sidebar],
   template: `
-    <nav [class]="depth() === 0 ? 'text-[15px]' : 'text-[14px]'">
-      <ul
-        [class]="
-          depth() === 0
-            ? 'space-y-0.5'
-            : 'mt-1 space-y-0.5 border-l ml-2 pl-3 ' +
-              (activeTrail() ? 'border-[var(--brand)]' : 'border-[var(--border)]')
-        "
-      >
+    <nav class="ngxdocs-sidebar-nav" [attr.data-depth]="depth()">
+      <ul class="ngxdocs-sidebar-list" [class.is-active-trail]="activeTrail()">
         @for (node of effectiveNodes(); track nodeKey(node, $index)) {
           @if (node.kind === "doc") {
             <li>
               <a
                 [routerLink]="hrefFor(node.id)"
-                routerLinkActive="font-medium !text-[var(--brand)]"
+                routerLinkActive="is-active"
                 [routerLinkActiveOptions]="{ exact: true }"
-                class="block rounded px-2 py-1 text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]"
-                >{{ node.label }}</a
+                class="ngxdocs-sidebar-link"
               >
+                <span>{{ node.label }}</span>
+                @if (node.badge) {
+                  <span class="ngxdocs-sidebar-badge">{{ node.badge }}</span>
+                }
+              </a>
             </li>
           } @else if (node.kind === "category") {
-            <li [class]="depth() === 0 ? 'mt-6' : 'mt-3'">
+            <li class="ngxdocs-sidebar-category">
               <button
                 type="button"
                 (click)="toggle(node)"
-                [class]="
-                  depth() === 0
-                    ? 'flex w-full items-center justify-between rounded px-2 py-1 text-left text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--fg-muted)] hover:text-[var(--fg)]'
-                    : 'flex w-full items-center justify-between rounded px-2 py-1 text-left text-[13px] font-medium text-[var(--fg-muted)] hover:text-[var(--fg)]'
-                "
-                [style.color]="isActiveTrail(node) ? 'var(--brand)' : null"
+                class="ngxdocs-sidebar-category-trigger"
+                [class.is-active-trail]="isActiveTrail(node)"
                 [attr.aria-expanded]="isOpen(node)"
               >
                 <span>{{ node.label }}</span>
                 <span
-                  class="text-[var(--fg-subtle)] transition-transform"
-                  [style.transform]="isOpen(node) ? 'rotate(90deg)' : 'rotate(0)'"
+                  class="ngxdocs-sidebar-chevron"
+                  [class.is-open]="isOpen(node)"
                   aria-hidden="true"
-                  >▸</span
+                  >›</span
                 >
               </button>
               @if (isOpen(node)) {
@@ -59,8 +52,8 @@ import { useLocaleSignal } from "../locale";
               }
             </li>
           } @else {
-            <li aria-hidden="true">
-              <hr class="my-3 border-[var(--border)]" />
+            <li class="ngxdocs-sidebar-break" aria-hidden="true">
+              <hr />
             </li>
           }
         }
@@ -115,7 +108,7 @@ export class Sidebar {
   protected isOpen(node: SidebarCategory): boolean {
     const override = this.overrides().get(node.label);
     if (override !== undefined) return override;
-    return this.isActiveTrail(node);
+    return this.isActiveTrail(node) || node.defaultOpen === true || this.depth() === 0;
   }
 
   protected isActiveTrail(node: SidebarCategory): boolean {

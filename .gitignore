@@ -2,6 +2,7 @@
 
 # compiled output
 /dist
+/apps/docs/dist
 /tmp
 /out-tsc
 

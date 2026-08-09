@@ -12,14 +12,11 @@ import { SidebarDrawer } from "./components/sidebar-drawer";
   selector: "docs-layout-shell",
   imports: [RouterOutlet, SidebarDrawer],
   template: `
-    <div
-      class="ngxdocs-layout mx-auto flex max-w-[96rem] gap-10 px-6 py-8 lg:flex-row flex-col"
-      [attr.data-layout]="variant()"
-    >
+    <div class="ngxdocs-layout" [attr.data-layout]="variant()">
       <docs-sidebar-drawer />
-      <article class="flex-1 min-w-0">
+      <main class="ngxdocs-layout-content">
         <router-outlet />
-      </article>
+      </main>
     </div>
   `,
 })

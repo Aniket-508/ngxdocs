@@ -41,42 +41,37 @@ interface LocalSearchResult extends LocalSearchPage {
     @if (localConfig()) {
       <button
         type="button"
-        class="search-trigger flex h-9 min-w-9 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--bg-subtle)] px-2.5 text-sm text-[var(--fg-muted)] hover:bg-[var(--bg-elevated)] sm:min-w-[11rem]"
+        class="ngxdocs-search-trigger"
         aria-label="Search documentation"
         (click)="openSearch()"
       >
-        <ng-icon name="lucideSearch" class="size-4" aria-hidden="true" />
-        <span class="hidden sm:inline">{{ localConfig()?.placeholder ?? "Search docs…" }}</span>
-        <kbd
-          class="ml-auto hidden rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] sm:inline"
-          >⌘K</kbd
-        >
+        <ng-icon name="lucideSearch" class="ngxdocs-search-trigger-icon" aria-hidden="true" />
+        <span class="ngxdocs-search-trigger-label">{{
+          localConfig()?.placeholder ?? "Search docs…"
+        }}</span>
+        <kbd class="ngxdocs-search-shortcut">⌘K</kbd>
       </button>
     } @else if (algoliaConfig()) {
-      <div class="docsearch-trigger min-h-9 min-w-9 sm:min-w-[11rem]"></div>
+      <div class="docsearch-trigger ngxdocs-search-trigger"></div>
     }
 
     @if (open()) {
       <div
-        class="fixed inset-0 z-[100] flex items-start justify-center bg-slate-950/50 px-4 pt-[12vh] backdrop-blur-sm"
+        class="ngxdocs-search-backdrop"
         role="presentation"
         (mousedown)="closeFromBackdrop($event)"
       >
         <section
-          class="search-dialog w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--bg-elevated)] shadow-2xl"
+          class="ngxdocs-search-dialog"
           role="dialog"
           aria-modal="true"
           aria-label="Search documentation"
         >
-          <div class="flex items-center gap-3 border-b border-[var(--border)] px-4">
-            <ng-icon
-              name="lucideSearch"
-              class="size-5 shrink-0 text-[var(--fg-muted)]"
-              aria-hidden="true"
-            />
+          <div class="ngxdocs-search-field-row">
+            <ng-icon name="lucideSearch" class="ngxdocs-search-field-icon" aria-hidden="true" />
             <input
               #queryInput
-              class="h-14 min-w-0 flex-1 bg-transparent text-base text-[var(--fg)] outline-none placeholder:text-[var(--fg-subtle)]"
+              class="ngxdocs-search-input"
               type="search"
               autocomplete="off"
               [placeholder]="localConfig()?.placeholder ?? 'Search documentation…'"
@@ -85,59 +80,48 @@ interface LocalSearchResult extends LocalSearchPage {
               (input)="updateQuery($event)"
               (keydown)="handleSearchKeys($event)"
             />
-            <kbd
-              class="rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] px-1.5 py-0.5 text-[11px] text-[var(--fg-muted)]"
-              >ESC</kbd
-            >
+            <kbd class="ngxdocs-search-escape">ESC</kbd>
           </div>
 
-          <div class="max-h-[min(430px,60vh)] overflow-y-auto p-2">
-            <p
-              class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wider text-[var(--fg-subtle)]"
-            >
+          <div class="ngxdocs-search-results">
+            <p class="ngxdocs-search-results-label">
               {{ query().trim() ? "Results" : "Quick links" }}
             </p>
             @for (result of visibleResults(); track result.slug; let index = $index) {
               <button
                 type="button"
-                class="search-result w-full rounded-xl px-3 py-3 text-left"
+                class="ngxdocs-search-result"
                 [attr.data-active]="activeIndex() === index"
                 (mouseenter)="activeIndex.set(index)"
                 (click)="navigate(result.slug)"
               >
-                <span class="flex items-center justify-between gap-4">
-                  <span class="truncate text-sm font-medium text-[var(--fg)]">{{
-                    result.title
-                  }}</span>
-                  <span class="shrink-0 text-[11px] text-[var(--fg-subtle)]">Docs</span>
+                <span class="ngxdocs-search-result-heading">
+                  <span class="ngxdocs-search-result-title">{{ result.title }}</span>
+                  <span class="ngxdocs-search-result-kind">Docs</span>
                 </span>
                 @if (result.excerpt || result.description) {
-                  <span class="mt-1 line-clamp-2 block text-xs leading-5 text-[var(--fg-muted)]">{{
+                  <span class="ngxdocs-search-result-description">{{
                     result.excerpt || result.description
                   }}</span>
                 }
               </button>
             } @empty {
-              <div class="px-6 py-12 text-center">
-                <div
-                  class="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--fg-muted)]"
-                >
+              <div class="ngxdocs-search-empty">
+                <div class="ngxdocs-search-empty-icon">
                   <ng-icon name="lucideCircleHelp" size="20" aria-hidden="true" />
                 </div>
-                <p class="font-medium text-[var(--fg)]">No results for “{{ query() }}”</p>
-                <p class="mt-1 text-sm text-[var(--fg-muted)]">
-                  Try a title, feature, or API name.
+                <p>
+                  <strong>No results for “{{ query() }}”</strong>
                 </p>
+                <p>Try a title, feature, or API name.</p>
               </div>
             }
           </div>
 
-          <footer
-            class="flex items-center gap-4 border-t border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-2 text-[11px] text-[var(--fg-muted)]"
-          >
+          <footer class="ngxdocs-search-footer">
             <span><kbd>↑</kbd> <kbd>↓</kbd> navigate</span>
             <span><kbd>↵</kbd> open</span>
-            <span class="ml-auto">Local, zero-network search</span>
+            <span class="ngxdocs-search-footer-note">Local, zero-network search</span>
           </footer>
         </section>
       </div>

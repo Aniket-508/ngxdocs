@@ -9,45 +9,44 @@ import { ThemeToggle } from "./theme-toggle";
   selector: "docs-header",
   imports: [LocalePicker, RouterLink, RouterLinkActive, Search, ThemeToggle],
   template: `
-    <header
-      class="sticky top-0 z-50 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_88%,transparent)] backdrop-blur-xl"
-    >
-      <div class="mx-auto flex h-14 max-w-[1520px] items-center gap-3 px-4 sm:px-6">
-        <a
-          [routerLink]="brand().homeLink ?? '/'"
-          class="flex shrink-0 items-center gap-2.5 font-semibold tracking-tight text-[var(--fg)]"
-        >
+    <header class="ngxdocs-site-header">
+      <div class="ngxdocs-site-header-inner">
+        <a [routerLink]="brand().homeLink ?? '/'" class="ngxdocs-site-brand">
           <img
             [src]="brand().logoSrc"
             [alt]="brand().logoAlt ?? ''"
             width="28"
             height="28"
-            class="inline-block rounded-lg"
+            class="ngxdocs-site-brand-logo"
           />
-          {{ brand().name }}
-          <span
-            class="hidden rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--fg-muted)] sm:inline"
-            >alpha</span
-          >
+          <span class="ngxdocs-site-brand-name">{{ brand().name }}</span>
+          <span class="ngxdocs-site-brand-badge">alpha</span>
         </a>
 
         @if (headerNav().length > 0) {
-          <nav class="ml-4 hidden items-center gap-1 md:flex" aria-label="Main navigation">
+          <nav class="ngxdocs-site-nav" aria-label="Main navigation">
             @for (link of headerNav(); track link.label) {
               @if (link.routerLink) {
-                <a class="nav-link" [routerLink]="link.routerLink" routerLinkActive="is-active">{{
-                  link.label
-                }}</a>
+                <a
+                  class="ngxdocs-site-nav-link"
+                  [routerLink]="link.routerLink"
+                  routerLinkActive="is-active"
+                  >{{ link.label }}</a
+                >
               } @else if (link.href) {
-                <a class="nav-link" [href]="link.href" target="_blank" rel="noopener">{{
-                  link.label
-                }}</a>
+                <a
+                  class="ngxdocs-site-nav-link"
+                  [href]="link.href"
+                  target="_blank"
+                  rel="noopener"
+                  >{{ link.label }}</a
+                >
               }
             }
           </nav>
         }
 
-        <div class="ml-auto flex min-w-0 items-center gap-1.5 text-sm">
+        <div class="ngxdocs-site-actions">
           <docs-search />
           <docs-locale-picker />
           <docs-theme-toggle />

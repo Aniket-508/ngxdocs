@@ -93,6 +93,7 @@ export default defineConfig(async ({ mode }) => {
     cacheDir: resolve(REPO_ROOT, "node_modules/.vite/docs"),
     build: {
       outDir: "../../dist/apps/docs/client",
+      emptyOutDir: true,
       reportCompressedSize: true,
       target: ["es2020"],
     },
@@ -106,6 +107,7 @@ export default defineConfig(async ({ mode }) => {
           discover: true,
           routes: [
             "/",
+            "/docs",
             {
               contentDir: "/src/content",
               recursive: true,

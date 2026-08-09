@@ -1,6 +1,6 @@
 import { provideHttpClient, withFetch, withInterceptors } from "@angular/common/http";
 import { type ApplicationConfig, inject, provideAppInitializer } from "@angular/core";
-import { provideClientHydration, withEventReplay } from "@angular/platform-browser";
+import { provideClientHydration } from "@angular/platform-browser";
 import { provideFileRouter, requestContextInterceptor } from "@analogjs/router";
 import { provideContent, withMarkdownRenderer } from "@analogjs/content";
 import { provideAnalogDocs } from "@ngxdocs/content";
@@ -21,7 +21,7 @@ export const appConfig: ApplicationConfig = {
       }),
     ),
     provideHttpClient(withFetch(), withInterceptors([requestContextInterceptor])),
-    provideClientHydration(withEventReplay()),
+    provideClientHydration(),
     provideContent(withMarkdownRenderer()),
     provideAnalogDocs(),
     provideNgxDocs(() => ({

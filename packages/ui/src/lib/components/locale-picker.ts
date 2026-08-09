@@ -10,10 +10,10 @@ import { injectDocsConfig } from "ngxdocs-core";
   providers: [provideIcons({ lucideChevronDown, lucideGlobe2 })],
   template: `
     @if (locales().length > 1) {
-      <div class="relative">
+      <div class="ngxdocs-locale-picker">
         <button
           type="button"
-          class="flex items-center gap-1 rounded p-1.5 text-sm hover:bg-[var(--bg-subtle)]"
+          class="ngxdocs-locale-trigger"
           aria-haspopup="menu"
           [attr.aria-expanded]="open()"
           (click)="open.set(!open())"
@@ -23,18 +23,14 @@ import { injectDocsConfig } from "ngxdocs-core";
           <ng-icon name="lucideChevronDown" size="14" aria-hidden="true" />
         </button>
         @if (open()) {
-          <ul
-            role="menu"
-            class="absolute right-0 z-10 mt-1 min-w-[10rem] rounded border py-1 text-sm shadow-lg"
-            style="border-color: var(--border); background: var(--bg-elevated)"
-          >
+          <ul role="menu" class="ngxdocs-locale-menu">
             @for (loc of locales(); track loc.code) {
               <li>
                 <button
                   type="button"
                   role="menuitem"
-                  class="block w-full px-3 py-1.5 text-left hover:bg-[var(--bg-subtle)]"
-                  [class.font-semibold]="loc.code === active()"
+                  class="ngxdocs-locale-option"
+                  [class.is-active]="loc.code === active()"
                   (click)="pick(loc.code)"
                 >
                   {{ loc.label }}

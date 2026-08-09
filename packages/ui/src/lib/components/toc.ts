@@ -56,21 +56,18 @@ const HEADING_SELECTOR = "h2, h3";
   selector: "docs-toc",
   template: `
     @if (headings().length > 0) {
-      <nav class="text-sm">
+      <nav class="ngxdocs-toc" aria-label="On this page">
         @if (!hideHeader()) {
-          <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-muted)]">
-            On this page
-          </p>
+          <p class="ngxdocs-toc-title">On this page</p>
         }
-        <ul class="space-y-1">
+        <ul class="ngxdocs-toc-list">
           @for (h of headings(); track h.id) {
-            <li [style.paddingLeft.px]="(h.level - 2) * 12">
+            <li [style.--toc-depth]="h.level - 2">
               <a
                 [href]="pathname() + '#' + h.id"
                 (click)="scrollTo($event, h.id)"
-                class="block py-1 text-[var(--fg-muted)] hover:text-[var(--brand)]"
-                [class.font-semibold]="active() === h.id"
-                [style.color]="active() === h.id ? 'var(--brand)' : null"
+                class="ngxdocs-toc-link"
+                [class.is-active]="active() === h.id"
                 >{{ h.text }}</a
               >
             </li>

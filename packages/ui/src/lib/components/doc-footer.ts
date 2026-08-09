@@ -8,13 +8,10 @@ import { useLocaleSignal } from "../locale";
   imports: [RouterLink],
   template: `
     @if (prev() || next()) {
-      <nav class="mt-12 flex items-center justify-between gap-4 border-t pt-6 text-sm">
+      <nav class="ngxdocs-pagination" aria-label="Documentation pagination">
         @if (prev(); as p) {
-          <a
-            [routerLink]="p.href"
-            class="flex flex-col rounded border p-3 transition hover:bg-[var(--bg-subtle)]"
-          >
-            <span class="text-xs text-[var(--fg-muted)]">
+          <a [routerLink]="p.href" class="ngxdocs-pagination-card ngxdocs-pagination-previous">
+            <span class="ngxdocs-pagination-context">
               @for (parent of p.parents; track $index) {
                 @if (!$first) {
                   <span aria-hidden="true">›</span>
@@ -24,17 +21,14 @@ import { useLocaleSignal } from "../locale";
                 Previous
               }
             </span>
-            <span class="font-medium" style="color: var(--brand)">← {{ p.label }}</span>
+            <span class="ngxdocs-pagination-label">← {{ p.label }}</span>
           </a>
         } @else {
           <span></span>
         }
         @if (next(); as n) {
-          <a
-            [routerLink]="n.href"
-            class="flex flex-col items-end rounded border p-3 text-right transition hover:bg-[var(--bg-subtle)]"
-          >
-            <span class="text-xs text-[var(--fg-muted)]">
+          <a [routerLink]="n.href" class="ngxdocs-pagination-card ngxdocs-pagination-next">
+            <span class="ngxdocs-pagination-context">
               @for (parent of n.parents; track $index) {
                 @if (!$first) {
                   <span aria-hidden="true">›</span>
@@ -44,7 +38,7 @@ import { useLocaleSignal } from "../locale";
                 Next
               }
             </span>
-            <span class="font-medium" style="color: var(--brand)">{{ n.label }} →</span>
+            <span class="ngxdocs-pagination-label">{{ n.label }} →</span>
           </a>
         } @else {
           <span></span>

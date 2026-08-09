@@ -2,6 +2,8 @@ import { isPlatformBrowser } from "@angular/common";
 import { Component, DestroyRef, effect, inject, input, PLATFORM_ID, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { lucideMenu, lucideX } from "@ng-icons/lucide";
 import { filter } from "rxjs/operators";
 import { Sidebar } from "./sidebar";
 
@@ -16,43 +18,43 @@ import { Sidebar } from "./sidebar";
  */
 @Component({
   selector: "docs-sidebar-drawer",
-  imports: [Sidebar],
+  imports: [NgIcon, Sidebar],
+  providers: [provideIcons({ lucideMenu, lucideX })],
   template: `
-    <button
-      type="button"
-      class="mb-4 flex items-center gap-2 rounded border px-3 py-1.5 text-sm lg:hidden"
-      style="border-color: var(--border)"
-      [attr.aria-expanded]="open()"
-      aria-controls="docs-sidebar-drawer"
-      aria-label="Open documentation menu"
-      (click)="open.set(true)"
-    >
-      ☰ Menu
-    </button>
+    <div class="ngxdocs-mobile-docs-bar">
+      <button
+        type="button"
+        class="ngxdocs-mobile-menu-button"
+        [attr.aria-expanded]="open()"
+        aria-controls="docs-sidebar-drawer"
+        aria-label="Open documentation menu"
+        (click)="open.set(true)"
+      >
+        <ng-icon name="lucideMenu" size="17" aria-hidden="true" />
+        <span>Menu</span>
+      </button>
+      <span class="ngxdocs-mobile-docs-label">Documentation</span>
+    </div>
 
     <div
-      class="pointer-events-none fixed inset-0 z-40 bg-black/40 opacity-0 transition-opacity duration-200 ease-out lg:hidden"
-      [class.!pointer-events-auto]="open()"
-      [class.!opacity-100]="open()"
+      class="ngxdocs-sidebar-backdrop"
+      [attr.data-open]="open()"
       (click)="open.set(false)"
       aria-hidden="true"
     ></div>
 
-    <aside
-      id="docs-sidebar-drawer"
-      class="docs-sticky-rail fixed inset-y-0 left-0 z-50 w-72 -translate-x-full overflow-y-auto p-6 shadow-xl transition-transform duration-200 ease-out lg:sticky lg:inset-auto lg:left-auto lg:top-20 lg:z-auto lg:block lg:max-h-[calc(100vh-6rem)] lg:w-56 lg:translate-x-0 lg:self-start lg:overflow-y-auto lg:p-0 lg:pr-2 lg:shadow-none lg:transition-none"
-      [class.translate-x-0]="open()"
-      [style.background]="'var(--bg)'"
-    >
-      <button
-        type="button"
-        class="mb-4 ml-auto flex h-8 w-8 items-center justify-center rounded border lg:hidden"
-        style="border-color: var(--border)"
-        aria-label="Close documentation menu"
-        (click)="open.set(false)"
-      >
-        ✕
-      </button>
+    <aside id="docs-sidebar-drawer" class="ngxdocs-sidebar-rail" [attr.data-open]="open()">
+      <div class="ngxdocs-sidebar-drawer-header">
+        <strong>Documentation</strong>
+        <button
+          type="button"
+          class="ngxdocs-sidebar-close"
+          aria-label="Close documentation menu"
+          (click)="open.set(false)"
+        >
+          <ng-icon name="lucideX" size="18" aria-hidden="true" />
+        </button>
+      </div>
       <docs-sidebar />
     </aside>
   `,

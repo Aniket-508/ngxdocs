@@ -7,17 +7,13 @@ import { useLocaleSignal } from "../locale";
   selector: "docs-footer",
   imports: [RouterLink],
   template: `
-    <footer class="border-t px-6 py-10" style="border-color: var(--border); color: var(--fg-muted)">
+    <footer class="ngxdocs-site-footer">
       @if (brand() || columns().length > 0) {
-        <div
-          class="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2"
-          [class.lg:grid-cols-3]="!brand()"
-          [class.lg:grid-cols-4]="brand()"
-        >
+        <div class="ngxdocs-site-footer-grid" [attr.data-has-brand]="!!brand()">
           @if (brand(); as b) {
-            <div class="flex flex-col gap-3 text-sm">
+            <div class="ngxdocs-site-footer-brand">
               @if (b.logoSrc) {
-                <img [src]="b.logoSrc" [alt]="b.logoAlt ?? ''" class="h-10 w-auto self-start" />
+                <img [src]="b.logoSrc" [alt]="b.logoAlt ?? ''" />
               }
               @if (b.copyright) {
                 <span>{{ b.copyright }}</span>
@@ -28,25 +24,15 @@ import { useLocaleSignal } from "../locale";
             </div>
           }
           @for (col of columns(); track col.title) {
-            <div>
-              <h3 class="mb-3 text-xs font-semibold uppercase tracking-wide">
-                {{ col.title }}
-              </h3>
-              <ul class="space-y-2 text-sm">
+            <div class="ngxdocs-site-footer-column">
+              <h3>{{ col.title }}</h3>
+              <ul>
                 @for (item of col.items; track item.label) {
                   <li>
                     @if (item.routerLink) {
-                      <a [routerLink]="localizedLink(item.routerLink)" class="hover:underline">{{
-                        item.label
-                      }}</a>
+                      <a [routerLink]="localizedLink(item.routerLink)">{{ item.label }}</a>
                     } @else if (item.href) {
-                      <a
-                        [href]="item.href"
-                        target="_blank"
-                        rel="noopener"
-                        class="hover:underline"
-                        >{{ item.label }}</a
-                      >
+                      <a [href]="item.href" target="_blank" rel="noopener">{{ item.label }}</a>
                     }
                   </li>
                 }
@@ -56,7 +42,7 @@ import { useLocaleSignal } from "../locale";
         </div>
       }
       @if (legalLine()) {
-        <p class="mx-auto mt-10 max-w-6xl text-center text-xs" style="color: var(--fg-muted)">
+        <p class="ngxdocs-site-footer-legal">
           {{ legalLine() }}
         </p>
       }

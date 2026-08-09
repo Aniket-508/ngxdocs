@@ -28,12 +28,12 @@ type Theme = "light" | "dark";
   template: `
     <button
       type="button"
-      class="flex h-8 w-8 items-center justify-center rounded-full text-[var(--fg)] hover:bg-[var(--bg-subtle)]"
+      class="ngxdocs-icon-button ngxdocs-theme-toggle"
       aria-label="Toggle theme"
       (click)="toggle()"
     >
-      <ng-icon name="lucideMoon" class="dark:hidden" size="20" aria-hidden="true" />
-      <ng-icon name="lucideSun" class="hidden dark:block" size="20" aria-hidden="true" />
+      <ng-icon name="lucideMoon" class="ngxdocs-theme-moon" size="18" aria-hidden="true" />
+      <ng-icon name="lucideSun" class="ngxdocs-theme-sun" size="18" aria-hidden="true" />
     </button>
   `,
 })
