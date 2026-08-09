@@ -1,3 +1,5 @@
+@import "@angular/cdk/overlay-prebuilt.css";
+
 :root {
   --ngxdocs-radius: 0.75rem;
   --ngxdocs-border: var(--border, #e5e7eb);
@@ -90,7 +92,7 @@
   padding: 0.6rem 0.8rem;
   color: var(--ngxdocs-muted);
 }
-.ngxdocs-tab-list button[data-active="true"] {
+.ngxdocs-tab-list button[data-state="active"] {
   color: var(--ngxdocs-brand);
   border-bottom: 2px solid currentColor;
 }
@@ -101,7 +103,7 @@
   display: none;
 }
 
-.ngxdocs-accordion summary {
+.ngxdocs-accordion .ngxdocs-accordion-trigger {
   cursor: pointer;
   padding: 0.85rem 1rem;
   font-weight: 600;
@@ -151,6 +153,15 @@
   border-bottom: 1px solid var(--ngxdocs-border);
   color: var(--ngxdocs-muted);
   font-size: 0.75rem;
+}
+.ngxdocs-code-header button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+.ngxdocs-code-header ng-icon {
+  width: 1rem;
+  height: 1rem;
 }
 .ngxdocs-code-block pre {
   margin: 0;
@@ -239,6 +250,85 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+.ngxdocs-page-actions-split {
+  display: inline-flex;
+  overflow: hidden;
+  border: 1px solid var(--ngxdocs-border);
+  border-radius: calc(var(--ngxdocs-radius) - 0.25rem);
+  background: var(--ngxdocs-surface);
+}
+.ngxdocs-page-actions-split button {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+}
+.ngxdocs-page-actions-split button:hover,
+.ngxdocs-page-actions-split button:focus-visible {
+  background: color-mix(in srgb, var(--ngxdocs-muted) 12%, transparent);
+}
+.ngxdocs-page-actions-copy {
+  padding: 0.35rem 0.7rem;
+}
+.ngxdocs-page-actions-trigger {
+  width: 2rem;
+  border-inline-start: 1px solid var(--ngxdocs-border) !important;
+}
+.ngxdocs-page-actions-split ng-icon,
+.ngxdocs-page-actions-menu ng-icon,
+.ngxdocs-page-action-brand-icon,
+.ngxdocs-page-action-brand-icon svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+}
+.ngxdocs-page-actions-menu {
+  display: flex;
+  min-width: 13rem;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.3rem;
+  border: 1px solid var(--ngxdocs-border);
+  border-radius: calc(var(--ngxdocs-radius) - 0.125rem);
+  background: color-mix(in srgb, var(--ngxdocs-surface) 96%, transparent);
+  box-shadow: 0 12px 32px color-mix(in srgb, #000 14%, transparent);
+  backdrop-filter: blur(12px);
+}
+.ngxdocs-page-actions-menu [cdkmenuitem] {
+  display: flex;
+  width: 100%;
+  min-height: 2.1rem;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0.55rem;
+  border: 0;
+  border-radius: calc(var(--ngxdocs-radius) - 0.35rem);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: start;
+  text-decoration: none;
+}
+.ngxdocs-page-actions-menu [cdkmenuitem]:hover,
+.ngxdocs-page-actions-menu [cdkmenuitem]:focus-visible,
+.ngxdocs-page-actions-menu [cdkmenuitem][aria-expanded="true"] {
+  outline: none;
+  background: color-mix(in srgb, var(--ngxdocs-muted) 12%, transparent);
+}
+.ngxdocs-page-actions-end-icon {
+  margin-inline-start: auto;
+  color: var(--ngxdocs-muted);
 }
 .ngxdocs-page-shell {
   display: grid;

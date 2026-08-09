@@ -8,5 +8,12 @@
     "components/image-zoom2.css",
     "css"
   ],
-  "allowedNonPeerDependencies": ["@ngxdocs/base-ui", "ngxdocs-core", "ngxdocs-search"]
+  "allowedNonPeerDependencies": [
+    "@ng-icons/core",
+    "@ng-icons/lucide",
+    "@ngxdocs/base-ui",
+    "@spartan-ng/brain",
+    "ngxdocs-core",
+    "ngxdocs-search"
+  ]
 }

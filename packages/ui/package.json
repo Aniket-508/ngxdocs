@@ -127,14 +127,22 @@
     "access": "public"
   },
   "dependencies": {
+    "@ng-icons/core": "^35.0.0",
+    "@ng-icons/lucide": "^35.0.0",
     "@ngxdocs/base-ui": "0.1.0",
+    "@spartan-ng/brain": "^1.3.0",
     "ngxdocs-core": "0.1.0",
     "ngxdocs-search": "0.1.0"
   },
   "peerDependencies": {
+    "@angular/cdk": "^22.0.0",
     "@angular/common": "^22.0.0",
     "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
     "@angular/router": "^22.0.0",
-    "rxjs": "^7.8.0"
+    "clsx": "^2.1.0",
+    "rxjs": "^7.8.0",
+    "tailwindcss": "^4.0.0",
+    "tw-animate-css": "^1.0.0"
   }
 }

@@ -1,10 +1,8 @@
 import "@analogjs/vitest-angular/setup-zone";
 import "@angular/compiler";
+import { setupTestBed } from "@analogjs/vitest-angular/setup-testbed";
 
-import { BrowserTestingModule, platformBrowserTesting } from "@angular/platform-browser/testing";
-import { getTestBed } from "@angular/core/testing";
-
-getTestBed().initTestEnvironment(BrowserTestingModule, platformBrowserTesting());
+setupTestBed({ zoneless: false });
 
 if (!("IntersectionObserver" in globalThis)) {
   class IntersectionObserverStub {

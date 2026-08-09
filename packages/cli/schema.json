@@ -18,8 +18,8 @@
     },
     "baseDir": { "type": "string" },
     "uiLibrary": {
-      "enum": ["base-ui", "radix-ui", "angular-cdk", "material"],
-      "default": "base-ui"
+      "enum": ["spartan", "base-ui", "angular-cdk", "material"],
+      "default": "spartan"
     },
     "framework": {
       "enum": ["analog", "angular", "next", "astro", "waku", "react-router", "tanstack-start"]

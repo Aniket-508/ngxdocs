@@ -107,14 +107,18 @@ import { DocSeo } from "../../../seo";
         [height]="160"
       />
       <ngxdocs-page-actions
+        [page]="pageMarkdown"
         markdownUrl="/docs/components/showcase.md"
         editUrl="https://github.com/analogjs/analog"
         pageUrl="/docs/components/showcase"
+        exportUrl="/llms.txt"
       />
     </article>
   `,
 })
 export default class ComponentShowcasePage {
+  readonly pageMarkdown =
+    "# Live component showcase\n\nInteractive Angular documentation components.";
   readonly dynamicCode = Promise.resolve(`const docs = provideNgxDocs({ layout: "glass" });`);
   readonly tocItems = [{ id: "advanced-heading", text: "Anchored heading", level: 3 }];
   readonly navigation = [

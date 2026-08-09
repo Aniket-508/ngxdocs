@@ -66,7 +66,11 @@ describe("ngxdocs CLI plans", () => {
     await writeFile(join(cwd, "vite.config.ts"), "export default {};");
 
     const defaults = await getDefaultConfig(cwd);
-    expect(defaults).toMatchObject({ framework: "analog", baseDir: "src" });
+    expect(defaults).toMatchObject({
+      framework: "analog",
+      baseDir: "src",
+      uiLibrary: "spartan",
+    });
     const file = join(cwd, "config", "cli.json");
     await expect(initConfig(file)).resolves.toMatchObject({ framework: "analog" });
     await expect(initConfig(file)).resolves.toBeUndefined();

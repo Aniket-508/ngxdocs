@@ -12,6 +12,8 @@ import {
   viewChild,
 } from "@angular/core";
 import { Router } from "@angular/router";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { lucideCircleHelp, lucideSearch } from "@ng-icons/lucide";
 import { injectDocsConfig, injectDocsSource } from "ngxdocs-core";
 import { currentLocaleFromPath, localizeHitUrl, searchDocs } from "ngxdocs-search";
 import { useLocaleSignal } from "../locale";
@@ -33,6 +35,8 @@ interface LocalSearchResult extends LocalSearchPage {
 
 @Component({
   selector: "docs-search",
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideCircleHelp, lucideSearch })],
   template: `
     @if (localConfig()) {
       <button
@@ -41,17 +45,7 @@ interface LocalSearchResult extends LocalSearchPage {
         aria-label="Search documentation"
         (click)="openSearch()"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          class="size-4"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
+        <ng-icon name="lucideSearch" class="size-4" aria-hidden="true" />
         <span class="hidden sm:inline">{{ localConfig()?.placeholder ?? "Search docs…" }}</span>
         <kbd
           class="ml-auto hidden rounded border border-[var(--border)] bg-[var(--bg)] px-1.5 py-0.5 text-[10px] sm:inline"
@@ -75,17 +69,11 @@ interface LocalSearchResult extends LocalSearchPage {
           aria-label="Search documentation"
         >
           <div class="flex items-center gap-3 border-b border-[var(--border)] px-4">
-            <svg
+            <ng-icon
+              name="lucideSearch"
               class="size-5 shrink-0 text-[var(--fg-muted)]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
               aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="8" />
-              <path d="m21 21-4.3-4.3" />
-            </svg>
+            />
             <input
               #queryInput
               class="h-14 min-w-0 flex-1 bg-transparent text-base text-[var(--fg)] outline-none placeholder:text-[var(--fg-subtle)]"
@@ -134,7 +122,7 @@ interface LocalSearchResult extends LocalSearchPage {
                 <div
                   class="mx-auto mb-3 flex size-11 items-center justify-center rounded-full bg-[var(--bg-subtle)] text-[var(--fg-muted)]"
                 >
-                  ?
+                  <ng-icon name="lucideCircleHelp" size="20" aria-hidden="true" />
                 </div>
                 <p class="font-medium text-[var(--fg)]">No results for “{{ query() }}”</p>
                 <p class="mt-1 text-sm text-[var(--fg-muted)]">

@@ -10,6 +10,13 @@ import {
   output,
   signal,
 } from "@angular/core";
+import { BrnButton } from "@spartan-ng/brain/button";
+import {
+  BrnCollapsible,
+  BrnCollapsibleContent,
+  BrnCollapsibleTrigger,
+} from "@spartan-ng/brain/collapsible";
+import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from "@spartan-ng/brain/popover";
 import type {
   DocsPage,
   DocsSearchResult,
@@ -38,25 +45,30 @@ export class BaseBanner {
 
 @Component({
   selector: "ngxdocs-base-button",
+  imports: [BrnButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[attr.data-variant]": "variant()" },
-  template: `<button type="button" [disabled]="disabled()" (click)="pressed.emit()">
+  template: `<button brnButton [type]="type()" [disabled]="disabled()" (click)="pressed.emit()">
     <ng-content />
   </button>`,
 })
 export class BaseButton {
   readonly variant = input<"primary" | "secondary" | "ghost">("primary");
+  readonly type = input<"button" | "submit" | "reset">("button");
   readonly disabled = input(false);
   readonly pressed = output<void>();
 }
 
 @Component({
   selector: "ngxdocs-base-collapsible",
+  imports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<details [open]="open()" (toggle)="openChange.emit($any($event.target).open)">
-    <summary>{{ title() }}</summary>
-    <ng-content />
-  </details>`,
+  template: `<div brnCollapsible [expanded]="open()" (expandedChange)="openChange.emit($event)">
+    <button brnCollapsibleTrigger class="ngxdocs-collapsible-trigger">{{ title() }}</button>
+    <div brnCollapsibleContent class="ngxdocs-collapsible-content">
+      <ng-content />
+    </div>
+  </div>`,
 })
 export class BaseCollapsible {
   readonly title = input.required<string>();
@@ -66,17 +78,17 @@ export class BaseCollapsible {
 
 @Component({
   selector: "ngxdocs-base-popover",
+  imports: [BrnPopover, BrnPopoverContent, BrnPopoverTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-      {{ label() }}
-    </button>
-    @if (open()) {
-      <section role="dialog"><ng-content /></section>
-    }`,
+  template: `<div brnPopover>
+    <button brnPopoverTrigger>{{ label() }}</button>
+    <ng-template brnPopoverContent>
+      <section class="ngxdocs-popover-content"><ng-content /></section>
+    </ng-template>
+  </div>`,
 })
 export class BasePopover {
   readonly label = input("Open");
-  readonly open = signal(false);
 }
 
 @Component({

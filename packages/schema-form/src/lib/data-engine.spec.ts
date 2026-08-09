@@ -1,7 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
+import { Component } from "@angular/core";
 import { DataEngine } from "./data-engine";
-import { createSchemaControl } from "./schema-form";
+import {
+  createSchemaControl,
+  createSignalSchemaControl,
+  SchemaForm,
+  type SchemaFormValue,
+} from "./schema-form";
 import { TestBed } from "@angular/core/testing";
+import { SignalFormControl } from "@angular/forms/signals/compat";
 import { injectArray, injectNamespace, injectObject, provideSchemaForm } from "./angular";
 import {
   arrayStartsWith,
@@ -84,6 +91,32 @@ describe("createSchemaControl", () => {
     expect(control.controls["email"].invalid).toBe(true);
     expect(control.getRawValue()).toEqual({ email: "invalid", tags: ["docs"] });
   });
+
+  it("provides a Signal Forms compatibility tree", () => {
+    TestBed.runInInjectionContext(() => {
+      const control = createSignalSchemaControl(
+        {
+          type: "object",
+          required: ["email"],
+          properties: { email: { type: "string", format: "email" } },
+        },
+        { email: "invalid" },
+      ) as FormGroup;
+      expect(control.controls["email"]).toBeInstanceOf(SignalFormControl);
+      expect(control.controls["email"].invalid).toBe(true);
+    });
+  });
+
+  it("uses Signal Forms controls in the schema form component by default", async () => {
+    await TestBed.configureTestingModule({ imports: [SchemaFormTestHost] }).compileComponents();
+    const fixture = TestBed.createComponent(SchemaFormTestHost);
+    fixture.detectChanges();
+    const input = fixture.nativeElement.querySelector("input") as HTMLInputElement;
+    input.value = "ada@example.com";
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    fixture.detectChanges();
+    expect(fixture.componentInstance.value).toEqual({ email: "ada@example.com" });
+  });
 });
 
 describe("Angular signal adapters", () => {
@@ -114,3 +147,15 @@ describe("Angular signal adapters", () => {
 });
 
 import type { FormGroup } from "@angular/forms";
+
+@Component({
+  imports: [SchemaForm],
+  template: `<ngxdocs-schema-form [schema]="schema" [(value)]="value" />`,
+})
+class SchemaFormTestHost {
+  readonly schema = {
+    type: "object" as const,
+    properties: { email: { type: "string" as const, format: "email" } },
+  };
+  value: SchemaFormValue = { email: "" };
+}

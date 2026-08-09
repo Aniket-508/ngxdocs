@@ -3,5 +3,10 @@
   "dest": "../../dist/packages/base-ui",
   "assets": ["style.css", "components/image-zoom2.css", "css"],
   "lib": { "entryFile": "src/index.ts" },
-  "allowedNonPeerDependencies": ["ngxdocs-core"]
+  "allowedNonPeerDependencies": [
+    "@ng-icons/core",
+    "@ng-icons/lucide",
+    "@spartan-ng/brain",
+    "ngxdocs-core"
+  ]
 }

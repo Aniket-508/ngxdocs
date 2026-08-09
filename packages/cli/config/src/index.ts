@@ -69,7 +69,7 @@ export async function createConfigSchema(cwd = process.cwd()) {
       })
       .default(defaultAliases),
     baseDir: z.string().default(baseDir),
-    uiLibrary: z.enum(["base-ui", "radix-ui", "angular-cdk", "material"]).default("base-ui"),
+    uiLibrary: z.enum(["spartan", "base-ui", "angular-cdk", "material"]).default("spartan"),
     framework: z.enum(frameworks).default(framework),
     commands: z
       .object({

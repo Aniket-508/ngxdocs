@@ -1,9 +1,13 @@
 import { Component, computed, inject, signal } from "@angular/core";
 import { CONTENT_LOCALE } from "@analogjs/content";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { lucideChevronDown, lucideGlobe2 } from "@ng-icons/lucide";
 import { injectDocsConfig } from "ngxdocs-core";
 
 @Component({
   selector: "docs-locale-picker",
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideChevronDown, lucideGlobe2 })],
   template: `
     @if (locales().length > 1) {
       <div class="relative">
@@ -14,8 +18,9 @@ import { injectDocsConfig } from "ngxdocs-core";
           [attr.aria-expanded]="open()"
           (click)="open.set(!open())"
         >
-          🌐 {{ activeLabel() }}
-          <span class="text-xs">▾</span>
+          <ng-icon name="lucideGlobe2" size="16" aria-hidden="true" />
+          {{ activeLabel() }}
+          <ng-icon name="lucideChevronDown" size="14" aria-hidden="true" />
         </button>
         @if (open()) {
           <ul

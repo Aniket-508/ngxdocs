@@ -1,4 +1,8 @@
-import { Component, contentChildren, effect, input, signal } from "@angular/core";
+import { BaseAccordion } from "@ngxdocs/base-ui";
+import { Component, computed, contentChildren, effect, input, signal } from "@angular/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import { lucideCheck, lucideCopy } from "@ng-icons/lucide";
+import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from "@spartan-ng/brain/tabs";
 
 export type CalloutType = "note" | "info" | "tip" | "warning" | "caution";
 
@@ -83,28 +87,33 @@ export class Tab {
 
 @Component({
   selector: "ngxdocs-tabs",
+  imports: [BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger],
   host: { class: "ngxdocs-tabs" },
   template: `
-    <div class="ngxdocs-tab-list" role="tablist" [attr.aria-label]="label()">
-      @for (tab of tabs(); track tab.value() || tab.label(); let index = $index) {
-        <button
-          type="button"
-          role="tab"
-          [attr.aria-selected]="active() === index"
-          [attr.data-active]="active() === index ? 'true' : null"
-          (click)="select(index)"
-        >
-          {{ tab.label() }}
-        </button>
-      }
+    <div brnTabs [brnTabs]="activeValue()" (brnTabsChange)="selectValue($event)">
+      <div brnTabsList class="ngxdocs-tab-list" [attr.aria-label]="label()">
+        @for (tab of tabs(); track tabValue(tab, $index); let index = $index) {
+          <button brnTabsTrigger [brnTabsTrigger]="tabValue(tab, index)">
+            {{ tab.label() }}
+          </button>
+        }
+      </div>
+      <div class="ngxdocs-tab-content" [brnTabsContent]="activeValue()">
+        <ng-content />
+      </div>
     </div>
-    <div class="ngxdocs-tab-content"><ng-content /></div>
   `,
 })
 export class Tabs {
   readonly label = input("Tabs");
   readonly tabs = contentChildren(Tab);
   readonly active = signal(0);
+  readonly activeValue = computed(() => {
+    const tabs = this.tabs();
+    const index = Math.min(this.active(), Math.max(0, tabs.length - 1));
+    const tab = tabs[index];
+    return tab ? this.tabValue(tab, index) : "tab-0";
+  });
 
   constructor() {
     effect(() => {
@@ -117,17 +126,25 @@ export class Tabs {
   select(index: number): void {
     this.active.set(index);
   }
+
+  selectValue(value: string | undefined): void {
+    if (!value) return;
+    const index = this.tabs().findIndex((tab, tabIndex) => this.tabValue(tab, tabIndex) === value);
+    if (index >= 0) this.select(index);
+  }
+
+  tabValue(tab: Tab, index: number): string {
+    return tab.value() || `tab-${index}`;
+  }
 }
 
 @Component({
   selector: "ngxdocs-accordion",
+  imports: [BaseAccordion],
   host: { class: "ngxdocs-accordion" },
-  template: `
-    <details [open]="open()">
-      <summary>{{ title() }}</summary>
-      <div class="ngxdocs-accordion-content"><ng-content /></div>
-    </details>
-  `,
+  template: `<ngxdocs-base-accordion [title]="title()" [open]="open()">
+    <div class="ngxdocs-accordion-content"><ng-content /></div>
+  </ngxdocs-base-accordion>`,
 })
 export class Accordion {
   readonly title = input.required<string>();
@@ -209,11 +226,16 @@ export class Banner {}
 
 @Component({
   selector: "ngxdocs-code-block",
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideCheck, lucideCopy })],
   host: { class: "ngxdocs-code-block" },
   template: `
     <div class="ngxdocs-code-header">
       <span>{{ title() || language() }}</span>
-      <button type="button" (click)="copy()">{{ copied() ? "Copied" : "Copy" }}</button>
+      <button type="button" (click)="copy()">
+        <ng-icon [name]="copied() ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
+        <span>{{ copied() ? "Copied" : "Copy" }}</span>
+      </button>
     </div>
     <pre><code [attr.data-language]="language()">{{ code() }}</code></pre>
   `,

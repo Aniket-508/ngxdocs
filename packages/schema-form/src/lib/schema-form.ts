@@ -2,11 +2,14 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  Injector,
   computed,
   effect,
+  inject,
   input,
   model,
   output,
+  runInInjectionContext,
   untracked,
 } from "@angular/core";
 import {
@@ -18,6 +21,16 @@ import {
   ValidatorFn,
   Validators,
 } from "@angular/forms";
+import {
+  email,
+  max,
+  maxLength,
+  min,
+  minLength,
+  pattern,
+  required as signalRequired,
+} from "@angular/forms/signals";
+import { SignalFormControl } from "@angular/forms/signals/compat";
 
 export interface SchemaFormSchema {
   title?: string;
@@ -41,6 +54,36 @@ export interface SchemaFormSchema {
 }
 
 export type SchemaFormValue = Record<string, unknown> | unknown[];
+
+function createSignalControl(
+  schema: SchemaFormSchema,
+  value: unknown,
+  isRequired: boolean,
+): AbstractControl {
+  if (schema.type === "number" || schema.type === "integer") {
+    const initial = typeof value === "number" ? value : null;
+    return new SignalFormControl<number | null>(initial, (path) => {
+      if (isRequired) signalRequired(path);
+      if (schema.minimum !== undefined) min(path, schema.minimum);
+      if (schema.maximum !== undefined) max(path, schema.maximum);
+    });
+  }
+
+  if (schema.type === "boolean") {
+    return new SignalFormControl<boolean>(typeof value === "boolean" ? value : false, (path) => {
+      if (isRequired) signalRequired(path);
+    });
+  }
+
+  const initial = typeof value === "string" ? value : "";
+  return new SignalFormControl<string>(initial, (path) => {
+    if (isRequired) signalRequired(path);
+    if (schema.pattern) pattern(path, new RegExp(schema.pattern));
+    if (schema.format === "email") email(path);
+    if (schema.minLength !== undefined) minLength(path, schema.minLength);
+    if (schema.maxLength !== undefined) maxLength(path, schema.maxLength);
+  });
+}
 
 function validatorsFor(schema: SchemaFormSchema, required = false): ValidatorFn[] {
   const validators: ValidatorFn[] = [];
@@ -85,6 +128,42 @@ export function createSchemaControl(
   }
   const fallback = schema.type === "boolean" ? false : schema.type === "number" ? null : "";
   return new FormControl(value ?? fallback, { validators: validatorsFor(schema, required) });
+}
+
+/**
+ * Build a Reactive Forms-compatible tree whose leaf controls use Angular Signal Forms rules.
+ * This function must be called from an Angular injection context.
+ */
+export function createSignalSchemaControl(
+  schema: SchemaFormSchema,
+  value: unknown = schema.default,
+  required = false,
+): AbstractControl {
+  if (schema.type === "object" || schema.properties) {
+    const source =
+      typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
+    const controls: Record<string, AbstractControl> = {};
+    for (const [key, child] of Object.entries(schema.properties ?? {})) {
+      controls[key] = createSignalSchemaControl(
+        child,
+        (source as Record<string, unknown>)[key],
+        schema.required?.includes(key) ?? false,
+      );
+    }
+    return new FormGroup(controls, { validators: validatorsFor(schema, required) });
+  }
+  if (schema.type === "array") {
+    const values = Array.isArray(value)
+      ? value
+      : Array.isArray(schema.default)
+        ? schema.default
+        : [];
+    return new FormArray(
+      values.map((item) => createSignalSchemaControl(schema.items ?? {}, item)),
+      { validators: validatorsFor(schema, required) },
+    );
+  }
+  return createSignalControl(schema, value ?? schema.default, required);
 }
 
 @Component({
@@ -254,15 +333,23 @@ export function createSchemaControl(
   `,
 })
 export class SchemaForm {
+  private readonly injector = inject(Injector);
   readonly schema = input.required<SchemaFormSchema>();
   readonly value = model<SchemaFormValue>({});
+  readonly controlMode = input<"signal" | "reactive">("signal");
   readonly showSubmit = input(true);
   readonly submitLabel = input("Submit");
   readonly submit = output<unknown>();
 
-  readonly form = computed(
-    () => createSchemaControl(this.schema(), untracked(this.value)) as FormGroup,
-  );
+  readonly form = computed(() => {
+    const createControl =
+      this.controlMode() === "signal" ? createSignalSchemaControl : createSchemaControl;
+    const schema = this.schema();
+    const value = untracked(this.value);
+    return untracked(() =>
+      runInInjectionContext(this.injector, () => createControl(schema, value) as FormGroup),
+    );
+  });
 
   constructor() {
     effect((cleanup) => {

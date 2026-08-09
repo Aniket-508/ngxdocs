@@ -1,0 +1,15 @@
+zerops:
+  - setup: docs
+    build:
+      base: nodejs@24
+      envVariables:
+        CI: true
+      buildCommands:
+        - pnpm install --frozen-lockfile
+        - pnpm exec nx build docs
+      deployFiles:
+        - dist/apps/docs/analog/public/~
+      cache:
+        - node_modules
+    run:
+      base: static

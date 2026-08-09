@@ -27,6 +27,8 @@
     "@ngxdocs/tsconfig": "workspace:*",
     "@ngxdocs/vite": "workspace:*",
     "@ngxdocs/vite-data": "workspace:*",
+    "@spartan-ng/brain": "^1.3.0",
+    "clsx": "^2.1.0",
     "create-ngxdocs-app": "workspace:*",
     "create-ngxdocs-versions": "workspace:*",
     "ngxdocs-core": "workspace:*",
@@ -41,6 +43,7 @@
     "ngxdocs-twoslash": "workspace:*",
     "ngxdocs-typescript": "workspace:*",
     "ngxdocs-ui": "workspace:*",
-    "tailwindcss": "^4.2.2"
+    "tailwindcss": "^4.2.2",
+    "tw-animate-css": "^1.0.0"
   }
 }

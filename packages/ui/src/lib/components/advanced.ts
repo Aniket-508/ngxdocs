@@ -1,5 +1,19 @@
-import { ChangeDetectionStrategy, Component, effect, input, signal } from "@angular/core";
+import { BaseButton, BaseCollapsible, BasePopover } from "@ngxdocs/base-ui";
+import { CdkMenuModule } from "@angular/cdk/menu";
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from "@angular/core";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import {
+  lucideCheck,
+  lucideChevronDown,
+  lucideChevronRight,
+  lucideCopy,
+  lucideDownload,
+  lucideMessageCircle,
+  lucidePlug,
+  lucideX,
+} from "@ng-icons/lucide";
 import type { RepositoryMetadata } from "ngxdocs-core";
+import { PageActionIcon, type PageActionIconName } from "./page-action-icon";
 
 export const UI_COMPONENT_INVENTORY = [
   "accordion",
@@ -147,6 +161,8 @@ export class Heading {
 
 @Component({
   selector: "ngxdocs-image-zoom",
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-image-zoom" },
   template: `
@@ -160,7 +176,9 @@ export class Heading {
         aria-modal="true"
         [attr.aria-label]="alt()"
       >
-        <button type="button" aria-label="Close image" (click)="open.set(false)">×</button>
+        <button type="button" aria-label="Close image" (click)="open.set(false)">
+          <ng-icon name="lucideX" aria-hidden="true" />
+        </button>
         <img [src]="src()" [alt]="alt()" />
       </div>
     }
@@ -237,40 +255,196 @@ export class NavigationMenu {
 
 @Component({
   selector: "ngxdocs-page-actions",
+  imports: [CdkMenuModule, NgIcon, PageActionIcon],
+  providers: [
+    provideIcons({
+      lucideCheck,
+      lucideChevronDown,
+      lucideChevronRight,
+      lucideCopy,
+      lucideDownload,
+      lucideMessageCircle,
+      lucidePlug,
+    }),
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-page-actions" },
   template: `
-    @if (markdownUrl()) {
-      <a [href]="markdownUrl()">View as Markdown</a>
-    }
-    @if (editUrl()) {
-      <a [href]="editUrl()" target="_blank" rel="noopener">Edit on GitHub</a>
-    }
-    @for (agent of agents(); track agent.label) {
-      <a [href]="agent.href" target="_blank" rel="noopener">{{ agent.label }}</a>
-    }
-    <button type="button" (click)="copyUrl()">{{ copied() ? "Copied" : "Copy link" }}</button>
+    <div class="ngxdocs-page-actions-split">
+      <button
+        type="button"
+        class="ngxdocs-page-actions-copy"
+        [disabled]="copying()"
+        (click)="copyPage()"
+      >
+        <ng-icon [name]="copied() ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
+        <span>{{ copied() ? "Copied" : "Copy Page" }}</span>
+      </button>
+      <button
+        type="button"
+        class="ngxdocs-page-actions-trigger"
+        aria-label="Open page actions"
+        [cdkMenuTriggerFor]="actionsMenu"
+      >
+        <ng-icon name="lucideChevronDown" aria-hidden="true" />
+      </button>
+    </div>
+
+    <ng-template #actionsMenu>
+      <div cdkMenu class="ngxdocs-page-actions-menu" aria-label="Page actions">
+        @if (markdownUrl()) {
+          <a cdkMenuItem [href]="markdownUrl()" target="_blank" rel="noopener noreferrer">
+            <ngxdocs-page-action-icon name="markdown" />
+            <span>View as Markdown</span>
+          </a>
+        }
+        @if (editUrl()) {
+          <a cdkMenuItem [href]="editUrl()" target="_blank" rel="noopener noreferrer">
+            <ngxdocs-page-action-icon name="github" />
+            <span>Edit on GitHub</span>
+          </a>
+        }
+        <a
+          cdkMenuItem
+          [href]="promptUrl('https://cursor.com/link/prompt', 'text')"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <ngxdocs-page-action-icon name="cursor" />
+          <span>Open in Cursor</span>
+        </a>
+        <button type="button" cdkMenuItem [cdkMenuTriggerFor]="chatMenu">
+          <ng-icon name="lucideMessageCircle" aria-hidden="true" />
+          <span>Open in Chat</span>
+          <ng-icon
+            class="ngxdocs-page-actions-end-icon"
+            name="lucideChevronRight"
+            aria-hidden="true"
+          />
+        </button>
+        @if (mcpUrl()) {
+          <a cdkMenuItem [href]="mcpUrl()">
+            <ng-icon name="lucidePlug" aria-hidden="true" />
+            <span>Connect to MCP</span>
+          </a>
+        }
+        @if (exportUrl()) {
+          <a cdkMenuItem [href]="exportUrl()" download>
+            <ng-icon name="lucideDownload" aria-hidden="true" />
+            <span>Export</span>
+          </a>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template #chatMenu>
+      <div cdkMenu class="ngxdocs-page-actions-menu" aria-label="Open in Chat">
+        @for (chat of chatActions; track chat.name) {
+          <a
+            cdkMenuItem
+            [href]="promptUrl(chat.baseUrl, chat.parameter)"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <ngxdocs-page-action-icon [name]="chat.icon" />
+            <span>{{ chat.label }}</span>
+          </a>
+        }
+      </div>
+    </ng-template>
   `,
 })
 export class PageActions {
+  readonly page = input<string>();
   readonly markdownUrl = input<string>();
   readonly editUrl = input<string>();
   readonly pageUrl = input<string>();
-  readonly agents = input<readonly { label: string; href: string }[]>([]);
+  readonly mcpUrl = input<string>();
+  readonly exportUrl = input<string>();
   readonly copied = signal(false);
+  readonly copying = signal(false);
 
-  async copyUrl(): Promise<void> {
-    const url = this.pageUrl() ?? (typeof location === "undefined" ? "" : location.href);
-    if (!url || typeof navigator === "undefined" || !navigator.clipboard) return;
-    await navigator.clipboard.writeText(url);
-    this.copied.set(true);
+  readonly resolvedPageUrl = computed(() => {
+    const configured = this.pageUrl();
+    if (typeof location === "undefined") return configured ?? "";
+    return configured ? new URL(configured, location.origin).href : location.href;
+  });
+
+  readonly chatActions: ReadonlyArray<{
+    name: string;
+    label: string;
+    icon: PageActionIconName;
+    baseUrl: string;
+    parameter?: string;
+  }> = [
+    { name: "v0", label: "Open in v0", icon: "v0", baseUrl: "https://v0.dev" },
+    {
+      name: "chatgpt",
+      label: "Open in ChatGPT",
+      icon: "chatgpt",
+      baseUrl: "https://chatgpt.com",
+    },
+    {
+      name: "claude",
+      label: "Open in Claude",
+      icon: "claude",
+      baseUrl: "https://claude.ai/new",
+    },
+    {
+      name: "perplexity",
+      label: "Open in Perplexity",
+      icon: "perplexity",
+      baseUrl: "https://perplexity.ai",
+    },
+    {
+      name: "gemini",
+      label: "Open in Gemini",
+      icon: "gemini",
+      baseUrl: "https://gemini.google.com/app",
+    },
+    { name: "grok", label: "Open in Grok", icon: "grok", baseUrl: "https://grok.com" },
+    {
+      name: "scira",
+      label: "Open in Scira AI",
+      icon: "scira",
+      baseUrl: "https://scira.ai/",
+    },
+  ];
+
+  promptUrl(baseUrl: string, parameter = "q"): string {
+    const prompt = `I'm looking at this ngxdocs documentation: ${this.resolvedPageUrl()}.
+Help me understand how to use it. Be ready to explain concepts, give examples, or help debug based on it.
+`;
+    return `${baseUrl}?${new URLSearchParams({ [parameter]: prompt })}`;
+  }
+
+  async copyPage(): Promise<void> {
+    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+
+    this.copying.set(true);
+    try {
+      let content = this.page();
+      if (content === undefined && this.markdownUrl()) {
+        const response = await fetch(this.markdownUrl()!);
+        if (!response.ok) throw new Error(`Unable to load page Markdown (${response.status})`);
+        content = await response.text();
+      }
+      if (content === undefined) return;
+      await navigator.clipboard.writeText(content);
+      this.copied.set(true);
+    } finally {
+      this.copying.set(false);
+    }
   }
 }
 
 @Component({
   selector: "ngxdocs-button",
+  imports: [BaseButton],
   host: { class: "ngxdocs-button" },
-  template: `<button [type]="type()" [disabled]="disabled()"><ng-content /></button>`,
+  template: `<ngxdocs-base-button [type]="type()" [disabled]="disabled()">
+    <ng-content />
+  </ngxdocs-base-button>`,
 })
 export class Button {
   readonly type = input<"button" | "submit" | "reset">("button");
@@ -279,13 +453,15 @@ export class Button {
 
 @Component({
   selector: "ngxdocs-collapsible",
+  imports: [BaseCollapsible],
   host: { class: "ngxdocs-collapsible" },
-  template: `<button type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-      {{ label() }}
-    </button>
-    @if (open()) {
-      <div><ng-content /></div>
-    }`,
+  template: `<ngxdocs-base-collapsible
+    [title]="label()"
+    [open]="open()"
+    (openChange)="open.set($event)"
+  >
+    <ng-content />
+  </ngxdocs-base-collapsible>`,
 })
 export class Collapsible {
   readonly label = input("Toggle");
@@ -298,17 +474,12 @@ export class Collapsible {
 
 @Component({
   selector: "ngxdocs-popover",
+  imports: [BasePopover],
   host: { class: "ngxdocs-popover" },
-  template: `<button type="button" [attr.aria-expanded]="open()" (click)="open.set(!open())">
-      {{ label() }}
-    </button>
-    @if (open()) {
-      <div role="dialog"><ng-content /></div>
-    }`,
+  template: `<ngxdocs-base-popover [label]="label()"><ng-content /></ngxdocs-base-popover>`,
 })
 export class Popover {
   readonly label = input("Open");
-  readonly open = signal(false);
 }
 
 @Component({
