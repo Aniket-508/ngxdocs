@@ -1,9 +1,12 @@
-import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
-import { createServer, type Server } from "node:http";
-import type { Duplex } from "node:stream";
+import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
 import { isAbsolute, join, normalize, relative, resolve, sep } from "node:path";
-import { watch, type FSWatcher } from "chokidar";
+import type { Duplex } from "node:stream";
+
+import { watch } from "chokidar";
+import type { FSWatcher } from "chokidar";
 import { glob } from "tinyglobby";
 import type { Plugin, ViteDevServer } from "vite";
 
@@ -87,17 +90,20 @@ export interface WatchLocalSourceOptions {
 
 const CHUNK_SIZE = 100;
 
-export function createSourceFile(path: string, absolutePath: string): SourceFile {
+export function createSourceFile(
+  path: string,
+  absolutePath: string
+): SourceFile {
   let content: Promise<string> | undefined;
   return {
-    path,
     absolutePath,
+    path,
     read: () => (content ??= readFile(absolutePath, "utf8")),
   };
 }
 
 export function createLocalSource<Page, Meta>(
-  config: LocalSourceConfig<Page, Meta>,
+  config: LocalSourceConfig<Page, Meta>
 ): LocalSource<Page, Meta> {
   const dir = resolve(config.dir);
   const include = [...(config.include ?? config.integration.include)];
@@ -108,17 +114,29 @@ export function createLocalSource<Page, Meta>(
 
   const invalidate = () => {
     staticCache.clear();
-    for (const loader of registeredLoaders) loader.invalidate();
-    for (const listener of listeners) listener();
+    for (const loader of registeredLoaders) {
+      loader.invalidate();
+    }
+    for (const listener of listeners) {
+      listener();
+    }
   };
 
-  const parse = async (file: string): Promise<ParsedFile<Page, Meta> | undefined> => {
+  const parse = async (
+    file: string
+  ): Promise<ParsedFile<Page, Meta> | undefined> => {
     const absolutePath = resolve(dir, file);
     const cached = parsedCache.get(absolutePath);
-    if (cached) return cached;
+    if (cached) {
+      return cached;
+    }
     try {
-      const parsed = await config.integration.parse(createSourceFile(file, absolutePath));
-      if (parsed) parsedCache.set(absolutePath, parsed);
+      const parsed = await config.integration.parse(
+        createSourceFile(file, absolutePath)
+      );
+      if (parsed) {
+        parsedCache.set(absolutePath, parsed);
+      }
       return parsed;
     } catch (error) {
       parsedCache.delete(absolutePath);
@@ -128,7 +146,7 @@ export function createLocalSource<Page, Meta>(
   };
 
   const createFiles = async (
-    options: SourceOptions = {},
+    options: SourceOptions = {}
   ): Promise<readonly LocalContentFile<Page, Meta>[]> => {
     const names = await glob(include, { cwd: dir, onlyFiles: true });
     const out: LocalContentFile<Page, Meta>[] = [];
@@ -137,13 +155,15 @@ export function createLocalSource<Page, Meta>(
       const parsed = await Promise.all(chunk.map((file) => parse(file)));
       for (let index = 0; index < chunk.length; index++) {
         const result = parsed[index];
-        if (!result) continue;
+        if (!result) {
+          continue;
+        }
         const file = chunk[index];
         out.push({
-          type: result.type,
-          path: options.baseDir ? join(options.baseDir, file) : file,
           absolutePath: resolve(dir, file),
           data: result.data,
+          path: options.baseDir ? join(options.baseDir, file) : file,
+          type: result.type,
         });
       }
     }
@@ -151,8 +171,42 @@ export function createLocalSource<Page, Meta>(
   };
 
   return {
+    async devServer(url) {
+      // Keep the root entrypoint independent from the optional Node-only WS bundle.
+      const moduleName = "@ngxdocs/local-content/dev/ws";
+      const dev = (await import(moduleName)) as {
+        watchWithDevServer(
+          source: WatchableSource,
+          options?: { url?: string }
+        ): Promise<() => void>;
+      };
+      await dev.watchWithDevServer(this, { url });
+    },
     dir,
+    dynamicSource(options = {}) {
+      return {
+        configure(loader) {
+          registeredLoaders.add(loader);
+        },
+        files: () => createFiles(options),
+        subscribe(listener) {
+          listeners.add(listener);
+          return () => listeners.delete(listener);
+        },
+      };
+    },
     include,
+    invalidateAll() {
+      parsedCache.clear();
+      invalidate();
+    },
+    invalidateFile(file) {
+      const absolutePath = isAbsolute(file)
+        ? resolve(file)
+        : resolve(dir, file);
+      parsedCache.delete(absolutePath);
+      invalidate();
+    },
     staticSource(options = {}) {
       const cacheKey = normalize(options.baseDir ?? ".");
       let result = staticCache.get(cacheKey);
@@ -162,44 +216,12 @@ export function createLocalSource<Page, Meta>(
       }
       return result;
     },
-    dynamicSource(options = {}) {
-      return {
-        files: () => createFiles(options),
-        configure(loader) {
-          registeredLoaders.add(loader);
-        },
-        subscribe(listener) {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-      };
-    },
-    invalidateFile(file) {
-      const absolutePath = isAbsolute(file) ? resolve(file) : resolve(dir, file);
-      parsedCache.delete(absolutePath);
-      invalidate();
-    },
-    invalidateAll() {
-      parsedCache.clear();
-      invalidate();
-    },
-    async devServer(url) {
-      // Keep the root entrypoint independent from the optional Node-only WS bundle.
-      const moduleName = "@ngxdocs/local-content/dev/ws";
-      const dev = (await import(moduleName)) as {
-        watchWithDevServer(
-          source: WatchableSource,
-          options?: { url?: string },
-        ): Promise<() => void>;
-      };
-      await dev.watchWithDevServer(this, { url });
-    },
   };
 }
 
 export function watchLocalSource(
   source: LocalSource<unknown, unknown>,
-  options: WatchLocalSourceOptions = {},
+  options: WatchLocalSourceOptions = {}
 ): FSWatcher {
   const watcher = watch([...source.include], {
     cwd: source.dir,
@@ -208,7 +230,7 @@ export function watchLocalSource(
   const handle = (type: LocalSourceEvent["type"], file: string) => {
     const absolutePath = resolve(source.dir, file);
     source.invalidateFile(absolutePath);
-    options.onEvent?.({ type, file: absolutePath });
+    options.onEvent?.({ file: absolutePath, type });
   };
   watcher.on("add", (file) => handle("add", file));
   watcher.on("change", (file) => handle("change", file));
@@ -221,27 +243,36 @@ export interface LocalContentViteOptions {
   eventName?: string;
 }
 
-export function localContentVitePlugin(options: LocalContentViteOptions): Plugin {
+export function localContentVitePlugin(
+  options: LocalContentViteOptions
+): Plugin {
   const eventName = options.eventName ?? "ngxdocs:content-update";
   let server: ViteDevServer | undefined;
   return {
-    name: "ngxdocs:local-content",
+    async buildStart() {
+      await options.source.staticSource();
+    },
     configureServer(value) {
       server = value;
       value.watcher.add(options.source.dir);
     },
-    async buildStart() {
-      await options.source.staticSource();
-    },
     handleHotUpdate(context) {
-      if (!isWithin(options.source.dir, context.file)) return;
+      if (!isWithin(options.source.dir, context.file)) {
+        return;
+      }
       options.source.invalidateFile(context.file);
       server?.ws.send({
-        type: "custom",
+        data: {
+          file: relative(options.source.dir, context.file).replaceAll(
+            "\\",
+            "/"
+          ),
+        },
         event: eventName,
-        data: { file: relative(options.source.dir, context.file).replaceAll("\\", "/") },
+        type: "custom",
       });
     },
+    name: "ngxdocs:local-content",
   };
 }
 
@@ -265,7 +296,7 @@ export interface LocalContentDevServer {
 
 export async function createLocalContentDevServer(
   source: LocalSource<unknown, unknown>,
-  options: LocalContentDevServerOptions = {},
+  options: LocalContentDevServerOptions = {}
 ): Promise<LocalContentDevServer> {
   const host = options.host ?? "localhost";
   const websocketPath = options.path ?? "/_ngxdocs/content";
@@ -294,35 +325,42 @@ export async function createLocalContentDevServer(
       .update(`${key}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`)
       .digest("base64");
     socket.write(
-      `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`,
+      `HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`
     );
     sockets.add(socket);
     socket.once("close", () => sockets.delete(socket));
     socket.once("error", () => sockets.delete(socket));
-    socket.write(websocketTextFrame({ type: "connected", revision }));
+    socket.write(websocketTextFrame({ revision, type: "connected" }));
   });
   const watcher = watchLocalSource(source, {
     onEvent(event) {
       revision += 1;
-      const frame = websocketTextFrame({ type: "update", revision, event });
-      for (const socket of sockets) socket.write(frame);
+      const frame = websocketTextFrame({ event, revision, type: "update" });
+      for (const socket of sockets) {
+        socket.write(frame);
+      }
     },
   });
   await listen(server, options.port ?? 0, host);
   const address = server.address();
-  const port = typeof address === "object" && address ? address.port : (options.port ?? 0);
+  const port =
+    typeof address === "object" && address ? address.port : (options.port ?? 0);
   return {
-    port,
-    url: `ws://${host}:${port}${websocketPath}`,
     broadcast(message) {
       const frame = websocketTextFrame(message);
-      for (const socket of sockets) socket.write(frame);
+      for (const socket of sockets) {
+        socket.write(frame);
+      }
     },
     async close() {
       await watcher.close();
-      for (const socket of sockets) socket.destroy();
+      for (const socket of sockets) {
+        socket.destroy();
+      }
       await closeServer(server);
     },
+    port,
+    url: `ws://${host}:${port}${websocketPath}`,
   };
 }
 
@@ -334,27 +372,40 @@ export interface ConnectLocalContentOptions {
   onStatusChange?: (status: "connecting" | "open" | "closed") => void;
 }
 
-export function connectLocalContent(options: ConnectLocalContentOptions): { close(): void } {
+export function connectLocalContent(options: ConnectLocalContentOptions): {
+  close(): void;
+} {
   const WebSocketConstructor = options.WebSocket ?? globalThis.WebSocket;
-  if (!WebSocketConstructor) throw new Error("WebSocket is not available in this runtime");
+  if (!WebSocketConstructor) {
+    throw new Error("WebSocket is not available in this runtime");
+  }
   let closed = false;
   let socket: WebSocket | undefined;
   let reconnect: ReturnType<typeof setTimeout> | undefined;
   const connect = (): void => {
-    if (closed) return;
+    if (closed) {
+      return;
+    }
     options.onStatusChange?.("connecting");
     socket = new WebSocketConstructor(options.url);
     socket.addEventListener("open", () => options.onStatusChange?.("open"));
     socket.addEventListener("message", (event) => {
       try {
-        options.onMessage(JSON.parse(String(event.data)) as LocalContentProtocolMessage);
+        options.onMessage(
+          JSON.parse(String(event.data)) as LocalContentProtocolMessage
+        );
       } catch {
-        options.onMessage({ type: "error", message: "Invalid local-content protocol message" });
+        options.onMessage({
+          message: "Invalid local-content protocol message",
+          type: "error",
+        });
       }
     });
     socket.addEventListener("close", () => {
       options.onStatusChange?.("closed");
-      if (!closed) reconnect = setTimeout(connect, options.reconnectMs ?? 750);
+      if (!closed) {
+        reconnect = setTimeout(connect, options.reconnectMs ?? 750);
+      }
     });
   };
   connect();
@@ -369,20 +420,25 @@ export function connectLocalContent(options: ConnectLocalContentOptions): { clos
 
 export function bindAnalogContentReload(
   url: string,
-  reload: (event: LocalSourceEvent) => void = () => globalThis.location?.reload(),
+  reload: (event: LocalSourceEvent) => void = () =>
+    globalThis.location?.reload()
 ): { close(): void } {
   return connectLocalContent({
-    url,
     onMessage(message) {
-      if (message.type === "update") reload(message.event);
+      if (message.type === "update") {
+        reload(message.event);
+      }
     },
+    url,
   });
 }
 
 function websocketTextFrame(message: LocalContentProtocolMessage): Buffer {
   const payload = Buffer.from(JSON.stringify(message));
-  if (payload.length < 126) return Buffer.concat([Buffer.from([0x81, payload.length]), payload]);
-  if (payload.length <= 0xffff) {
+  if (payload.length < 126) {
+    return Buffer.concat([Buffer.from([0x81, payload.length]), payload]);
+  }
+  if (payload.length <= 0xff_ff) {
     const header = Buffer.allocUnsafe(4);
     header[0] = 0x81;
     header[1] = 126;

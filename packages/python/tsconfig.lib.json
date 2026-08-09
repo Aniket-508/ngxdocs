@@ -9,5 +9,8 @@
   },
   "exclude": ["src/**/*.spec.ts"],
   "include": ["src/**/*.ts", "convert/src/**/*.ts", "components/src/**/*.ts"],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

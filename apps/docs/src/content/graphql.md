@@ -1,12 +1,13 @@
 ---
-title: GraphQL reference
-description: Generate operation and type documentation from GraphQL SDL with an executable Angular playground.
-section: Integrations
-sectionOrder: 5
-order: 5
-badge: GraphQL
+title: GraphQL
+description: "Build Angular GraphQL references from SDL and executable operations."
+lastUpdated: "2026-08-09"
 ---
 
-The live page uses `GraphQlReference` from `@ngxdocs/graphql` with a real schema definition.
+`ngxdocs-graphql` parses GraphQL schema definition language into reference pages for types, fields, arguments, queries, mutations, and subscriptions.
 
-The package also exposes schema inspection, generated operation documents and variables, virtual sources, and injectable HTTP execution.
+## Reference and playground
+
+The server package prepares schema data, while the Angular UI renders the reference and optional operation playground. Transport configuration stays in the application so authentication can use normal Angular providers and HTTP interceptors.
+
+GraphQL pages can be mixed with Markdown guides and participate in the same sidebar, search, table of contents, and export pipeline.

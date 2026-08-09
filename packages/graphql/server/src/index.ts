@@ -1,13 +1,13 @@
-import {
-  createGraphQlSource,
-  loadGraphQlSchemaInput,
-  type GraphQlOperationKind,
-  type GraphQlSchemaInput,
-  type GraphQlSourceOptions,
-  type GraphQlTypeKind,
+import { createGraphQlSource, loadGraphQlSchemaInput } from "@ngxdocs/graphql";
+import type {
+  GraphQlOperationKind,
+  GraphQlSchemaInput,
+  GraphQlSourceOptions,
+  GraphQlTypeKind,
 } from "@ngxdocs/graphql";
-import { createSource, type DocsContentFile, type DocsSource } from "ngxdocs-core";
 import type { GraphQLSchema } from "graphql";
+import { createSource } from "ngxdocs-core";
+import type { DocsContentFile, DocsSource } from "ngxdocs-core";
 
 export type Awaitable<T> = T | Promise<T>;
 export type SchemaRecord = Record<
@@ -44,7 +44,10 @@ export interface GraphQLLoaderPlugin {
 export interface GraphQLPageProps {
   payload: {
     sdl: string;
-    links?: { types: Record<string, string>; operations: Record<string, string> };
+    links?: {
+      types: Record<string, string>;
+      operations: Record<string, string>;
+    };
   };
 }
 
@@ -53,7 +56,9 @@ export interface GraphQLServer {
   getSchemas(): Promise<Record<string, LoadedSchema>>;
   getSchema(document: string): Promise<LoadedSchema>;
   staticSource(options?: GraphQLSourceOptions): Promise<DocsSource>;
-  dynamicSource(options?: GraphQLSourceOptions): { files: () => Promise<DocsSource["pages"]> };
+  dynamicSource(options?: GraphQLSourceOptions): {
+    files: () => Promise<DocsSource["pages"]>;
+  };
   loaderPlugin(): GraphQLLoaderPlugin;
 }
 
@@ -65,22 +70,34 @@ export function createGraphQL(options: GraphQLOptions = {}): GraphQLServer {
 
   async function load(id: string): Promise<LoadedSchema> {
     const source = input[id] ?? id;
-    if (!options.disableCache && cache.has(id)) return cache.get(id)!;
-    const result = Promise.resolve(typeof source === "function" ? source() : source).then((value) =>
-      loadGraphQlSchemaInput(value),
-    );
-    if (!options.disableCache) cache.set(id, result);
+    if (!options.disableCache && cache.has(id)) {
+      return cache.get(id)!;
+    }
+    const result = Promise.resolve(
+      typeof source === "function" ? source() : source
+    ).then((value) => loadGraphQlSchemaInput(value));
+    if (!options.disableCache) {
+      cache.set(id, result);
+    }
     return result;
   }
 
   const server: GraphQLServer = {
-    options,
+    dynamicSource(sourceOptions = {}) {
+      return {
+        files: async () => (await this.staticSource(sourceOptions)).pages,
+      };
+    },
     getSchema: load,
     async getSchemas() {
       return Object.fromEntries(
-        await Promise.all(Object.keys(input).map(async (id) => [id, await load(id)] as const)),
+        await Promise.all(
+          Object.keys(input).map(async (id) => [id, await load(id)] as const)
+        )
       );
     },
+    loaderPlugin: graphqlPlugin,
+    options,
     async staticSource(sourceOptions = {}) {
       const schemas = await this.getSchemas();
       const files: DocsContentFile[] = [];
@@ -90,30 +107,27 @@ export function createGraphQL(options: GraphQLOptions = {}): GraphQLServer {
         for (const page of source.pages) {
           const pageSlug = `${many ? `${slug(id)}/` : ""}${page.slug}`;
           files.push({
+            attributes: { ...page.data },
+            content: page.body,
             filename: `${pageSlug}.md`,
             slug: pageSlug,
-            content: page.body,
-            attributes: { ...page.data },
             toc: page.toc,
           });
         }
       }
       return createSource(files, {
-        basePath: sourceOptions.baseUrl ?? sourceOptions.basePath ?? "/docs/graphql",
+        basePath:
+          sourceOptions.baseUrl ?? sourceOptions.basePath ?? "/docs/graphql",
       });
     },
-    dynamicSource(sourceOptions = {}) {
-      return { files: async () => (await this.staticSource(sourceOptions)).pages };
-    },
-    loaderPlugin: graphqlPlugin,
   };
   return server;
 }
 
 export function graphqlPlugin(): GraphQLLoaderPlugin {
   return {
-    name: "ngxdocs:graphql",
     annotate: (data) => ({ ...data }),
+    name: "ngxdocs:graphql",
   };
 }
 
@@ -123,7 +137,7 @@ function slug(value: string): string {
     .split("/")
     .pop()!
     .replace(/\.(?:graphqls?|gql|json)$/i, "")
-    .replace(/[^a-z0-9]+/gi, "-")
-    .replace(/^-|-$/g, "")
+    .replaceAll(/[^a-z0-9]+/gi, "-")
+    .replaceAll(/^-|-$/g, "")
     .toLowerCase();
 }

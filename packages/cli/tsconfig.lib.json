@@ -8,6 +8,10 @@
     "types": ["node"]
   },
   "exclude": ["src/**/*.spec.ts"],
-  "include": ["src/**/*.ts", "config/src/**/*.ts", "registry/installer/src/**/*.ts"],
+  "include": [
+    "src/**/*.ts",
+    "config/src/**/*.ts",
+    "registry/installer/src/**/*.ts"
+  ],
   "angularCompilerOptions": { "compilationMode": "partial" }
 }

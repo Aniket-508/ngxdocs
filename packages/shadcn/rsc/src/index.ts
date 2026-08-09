@@ -1,26 +1,38 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from "@angular/core";
 import type { ManualInstallationSnippet } from "@ngxdocs/shadcn";
 
-export function snippetTitle(item: ManualInstallationSnippet): string | undefined {
+export function snippetTitle(
+  item: ManualInstallationSnippet
+): string | undefined {
   switch (item.kind) {
-    case "file":
+    case "file": {
       return item.path;
+    }
     case "cssVars":
-    case "css":
+    case "css": {
       return "styles.css";
-    case "envVars":
+    }
+    case "envVars": {
       return ".env";
-    case "tailwind":
+    }
+    case "tailwind": {
       return "tailwind.config.ts";
-    default:
+    }
+    default: {
       return undefined;
+    }
   }
 }
 
 @Component({
-  selector: "ngxdocs-installation-snippet",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-installation-snippet" },
+  selector: "ngxdocs-installation-snippet",
   styles: `
     :host {
       display: block;

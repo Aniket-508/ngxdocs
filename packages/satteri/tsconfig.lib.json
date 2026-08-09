@@ -7,13 +7,21 @@
     "inlineSources": true,
     "paths": {
       "ngxdocs-mdx": ["dist/packages/mdx/types/ngxdocs-mdx.d.ts"],
-      "@ngxdocs/local-md": ["dist/packages/local-md/types/ngxdocs-local-md.d.ts"],
-      "@ngxdocs/local-md/client": ["dist/packages/local-md/types/ngxdocs-local-md-client.d.ts"],
+      "@ngxdocs/local-md": [
+        "dist/packages/local-md/types/ngxdocs-local-md.d.ts"
+      ],
+      "@ngxdocs/local-md/client": [
+        "dist/packages/local-md/types/ngxdocs-local-md-client.d.ts"
+      ],
       "@ngxdocs/local-md/dev/react-client": [
         "dist/packages/local-md/types/ngxdocs-local-md-dev-react-client.d.ts"
       ],
-      "@ngxdocs/local-md/dev/vite": ["dist/packages/local-md/types/ngxdocs-local-md-dev-vite.d.ts"],
-      "@ngxdocs/local-md/dev/ws": ["dist/packages/local-md/types/ngxdocs-local-md-dev-ws.d.ts"]
+      "@ngxdocs/local-md/dev/vite": [
+        "dist/packages/local-md/types/ngxdocs-local-md-dev-vite.d.ts"
+      ],
+      "@ngxdocs/local-md/dev/ws": [
+        "dist/packages/local-md/types/ngxdocs-local-md-dev-ws.d.ts"
+      ]
     },
     "types": []
   },

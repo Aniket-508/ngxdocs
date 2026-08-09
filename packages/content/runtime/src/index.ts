@@ -12,7 +12,9 @@ export interface MdxStoreData<
   [key: string]: unknown;
 }
 
-export interface MetaStoreData<Data extends Record<string, unknown> = Record<string, unknown>> {
+export interface MetaStoreData<
+  Data extends Record<string, unknown> = Record<string, unknown>,
+> {
   path: string;
   fullPath: string;
   data: Data;
@@ -23,36 +25,40 @@ export type NgxdocsStaticSourceFile<Page, Meta> =
   | { type: "meta"; data: Meta; path: string; absolutePath: string };
 
 export interface NgxdocsStaticSource<Page, Meta> {
-  files: Array<NgxdocsStaticSourceFile<Page, Meta>>;
+  files: NgxdocsStaticSourceFile<Page, Meta>[];
 }
 
 type PageData<T extends MdxStoreData> = T &
-  (T["compiled"] extends { frontmatter: infer Frontmatter } ? Frontmatter : T["frontmatter"]);
+  (T["compiled"] extends { frontmatter: infer Frontmatter }
+    ? Frontmatter
+    : T["frontmatter"]);
 
 export function toNgxdocsSource<
   Mdx extends MdxStoreData = MdxStoreData,
   Meta extends MetaStoreData = MetaStoreData,
 >(
   mdxStore?: FileCollectionStore<Mdx>,
-  metaStore?: FileCollectionStore<Meta>,
+  metaStore?: FileCollectionStore<Meta>
 ): NgxdocsStaticSource<PageData<Mdx>, Meta["data"]> {
-  const output: NgxdocsStaticSource<PageData<Mdx>, Meta["data"]> = { files: [] };
+  const output: NgxdocsStaticSource<PageData<Mdx>, Meta["data"]> = {
+    files: [],
+  };
 
   for (const page of mdxStore?.list() ?? []) {
     const frontmatter = page.compiled?.frontmatter ?? page.frontmatter;
     output.files.push({
-      type: "page",
+      absolutePath: page.fullPath,
       data: { ...page, ...frontmatter } as PageData<Mdx>,
       path: page.path,
-      absolutePath: page.fullPath,
+      type: "page",
     });
   }
   for (const file of metaStore?.list() ?? []) {
     output.files.push({
-      type: "meta",
+      absolutePath: file.fullPath,
       data: file.data,
       path: file.path,
-      absolutePath: file.fullPath,
+      type: "meta",
     });
   }
 
@@ -64,10 +70,10 @@ export const toFumadocsSource = toNgxdocsSource;
 
 export function docsStore<Mdx extends MdxStoreData, Meta extends MetaStoreData>(
   mdxStore: FileCollectionStore<Mdx>,
-  metaStore: FileCollectionStore<Meta>,
+  metaStore: FileCollectionStore<Meta>
 ) {
   return {
-    toNgxdocsSource: () => toNgxdocsSource(mdxStore, metaStore),
     toFumadocsSource: () => toNgxdocsSource(mdxStore, metaStore),
+    toNgxdocsSource: () => toNgxdocsSource(mdxStore, metaStore),
   };
 }

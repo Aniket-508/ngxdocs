@@ -1,8 +1,9 @@
 import { ChangeDetectionStrategy, Component } from "@angular/core";
+
 @Component({
-  selector: "ngxdocs-api-spinner",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: "status", "aria-label": "Loading" },
+  host: { "aria-label": "Loading", role: "status" },
+  selector: "ngxdocs-api-spinner",
   template: `<span aria-hidden="true">◌</span>`,
 })
 export class Spinner {}

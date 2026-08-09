@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
-import type { GenerateOptions, Generator } from "./base.js";
 import path from "node:path";
+
+import type { GenerateOptions, Generator } from "./base.js";
 
 export interface BaseTypeTableProps {
   /**
@@ -39,7 +40,7 @@ export interface BaseTypeTableProps {
 
 export interface GenerateTypeTableOptions extends GenerateOptions {
   /**
-   * base path to resolve `path` prop
+   * Base path to resolve `path` prop
    */
   basePath?: string;
 }
@@ -47,15 +48,17 @@ export interface GenerateTypeTableOptions extends GenerateOptions {
 export async function getTypeTableOutput(
   gen: Generator,
   { name, type, ...props }: BaseTypeTableProps,
-  options?: GenerateTypeTableOptions,
+  options?: GenerateTypeTableOptions
 ) {
   const file =
-    props.path && options?.basePath ? path.join(options.basePath, props.path) : props.path;
+    props.path && options?.basePath
+      ? path.join(options.basePath, props.path)
+      : props.path;
   let typeName = name;
   let content = "";
 
   if (file) {
-    content = await fs.readFile(file, "utf-8");
+    content = await fs.readFile(file, "utf8");
   }
 
   if (type && type.split("\n").length > 1) {
@@ -66,13 +69,14 @@ export async function getTypeTableOutput(
   }
 
   const output = await gen.generateDocumentation(
-    { path: file ?? "temp.ts", content },
+    { content, path: file ?? "temp.ts" },
     typeName,
-    options,
+    options
   );
 
-  if (name && output.length === 0)
+  if (name && output.length === 0) {
     throw new Error(`${name} in ${file ?? "empty file"} doesn't exist`);
+  }
 
   return output;
 }

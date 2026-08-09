@@ -1,0 +1,18 @@
+{
+  "title": "Layouts",
+  "icon": "layers",
+  "pages": [
+    {
+      "page": "../layouts",
+      "slug": "ui/layouts",
+      "title": "Overview"
+    },
+    "docs",
+    "home-layout",
+    "page",
+    "root-provider",
+    "glass",
+    "notebook",
+    "flux"
+  ]
+}

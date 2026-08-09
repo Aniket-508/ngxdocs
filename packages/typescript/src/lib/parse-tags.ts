@@ -30,8 +30,8 @@ export function parseTags(tags: RawTag[]): TypedTags {
 
       typed.params ??= [];
       typed.params.push({
-        name: param,
         description,
+        name: param,
       });
       continue;
     }

@@ -1,3 +1,4 @@
+import { docsStore, toNgxdocsSource } from "../runtime/src/index";
 import {
   createTransformerPipeline,
   defineDocs,
@@ -6,15 +7,14 @@ import {
   generateCollectionTypes,
   validateFrontmatter,
 } from "./index";
-import { docsStore, toNgxdocsSource } from "../runtime/src/index";
 
 describe("defineDocs", () => {
   it("defines a collection and validates standard frontmatter", () => {
-    const docs = defineDocs({ dir: "src/content", basePath: "/docs" });
+    const docs = defineDocs({ basePath: "/docs", dir: "src/content" });
     expect(docs.config.dir).toBe("src/content");
-    expect(docs.parseFrontmatter({ title: "Hello", order: 1 })).toEqual({
-      title: "Hello",
+    expect(docs.parseFrontmatter({ order: 1, title: "Hello" })).toEqual({
       order: 1,
+      title: "Hello",
     });
   });
 
@@ -32,14 +32,14 @@ describe("defineDocs", () => {
 
   it("generates deterministic collection declarations", () => {
     const types = generateCollectionTypes({
+      blog: { dir: "content/blog" },
       docs: {
         dir: "content/docs",
         frontmatterType: "DocsFrontmatter & { category: string }",
       },
-      blog: { dir: "content/blog" },
     });
     expect(types).toContain(
-      "export type DocsCollectionFrontmatter = DocsFrontmatter & { category: string }",
+      "export type DocsCollectionFrontmatter = DocsFrontmatter & { category: string }"
     );
     expect(types).toContain('"blog": readonly BlogCollectionFile[]');
   });
@@ -61,19 +61,19 @@ describe("defineDocs", () => {
     const pages = {
       list: () => [
         {
-          path: "guide.mdx",
-          fullPath: "/content/guide.mdx",
+          compiled: { frontmatter: { order: 1, title: "Compiled guide" } },
           frontmatter: { title: "Guide" },
-          compiled: { frontmatter: { title: "Compiled guide", order: 1 } },
+          fullPath: "/content/guide.mdx",
+          path: "guide.mdx",
         },
       ],
     };
     const meta = {
       list: () => [
         {
-          path: "meta.json",
-          fullPath: "/content/meta.json",
           data: { title: "Section" },
+          fullPath: "/content/meta.json",
+          path: "meta.json",
         },
       ],
     };
@@ -81,23 +81,23 @@ describe("defineDocs", () => {
 
     expect(source.files).toEqual([
       {
-        type: "page",
+        absolutePath: "/content/guide.mdx",
         data: {
-          path: "guide.mdx",
-          fullPath: "/content/guide.mdx",
+          compiled: { frontmatter: { order: 1, title: "Compiled guide" } },
           frontmatter: { title: "Guide" },
-          compiled: { frontmatter: { title: "Compiled guide", order: 1 } },
-          title: "Compiled guide",
+          fullPath: "/content/guide.mdx",
           order: 1,
+          path: "guide.mdx",
+          title: "Compiled guide",
         },
         path: "guide.mdx",
-        absolutePath: "/content/guide.mdx",
+        type: "page",
       },
       {
-        type: "meta",
+        absolutePath: "/content/meta.json",
         data: { title: "Section" },
         path: "meta.json",
-        absolutePath: "/content/meta.json",
+        type: "meta",
       },
     ]);
     expect(docsStore(pages, meta).toNgxdocsSource()).toEqual(source);

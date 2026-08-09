@@ -1,0 +1,13 @@
+{
+  "title": "Source API",
+  "icon": "braces",
+  "pages": [
+    {
+      "page": "../source-api",
+      "slug": "headless/source-api",
+      "title": "Overview"
+    },
+    "source",
+    "plugins"
+  ]
+}

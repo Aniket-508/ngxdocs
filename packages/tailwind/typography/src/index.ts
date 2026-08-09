@@ -1,6 +1,8 @@
-import * as styles from "./styles";
+import parser from "postcss-selector-parser";
+import type { Pseudo } from "postcss-selector-parser";
 import plugin from "tailwindcss/plugin";
-import parser, { type Pseudo } from "postcss-selector-parser";
+
+import * as styles from "./styles";
 import type { Config } from "./styles";
 
 export interface Options {
@@ -17,7 +19,10 @@ interface Context {
   modifier?: string;
 }
 
-function inWhere(selector: string, { className, prefix, modifier }: Options & Context) {
+function inWhere(
+  selector: string,
+  { className, prefix, modifier }: Options & Context
+) {
   const prefixedNot = prefix(`.not-${className}`).slice(1);
   const selectorPrefix = selector.startsWith(">")
     ? `${modifier === "DEFAULT" ? `.${className}` : `.${className}-${modifier}`} `
@@ -33,8 +38,14 @@ function inWhere(selector: string, { className, prefix, modifier }: Options & Co
   return `:where(${selectorPrefix}${selector}):not(:where([class~="${prefixedNot}"],[class~="${prefixedNot}"] *))`;
 }
 
-function configToCss(config: Config = {}, { className, modifier, prefix }: Options & Context) {
-  function updateSelector(k: string, v: unknown): [k: string, v: unknown, object?] {
+function configToCss(
+  config: Config = {},
+  { className, modifier, prefix }: Options & Context
+) {
+  function updateSelector(
+    k: string,
+    v: unknown
+  ): [k: string, v: unknown, object?] {
     if (Array.isArray(v)) {
       return [k, v];
     }
@@ -45,7 +56,9 @@ function configToCss(config: Config = {}, { className, modifier, prefix }: Optio
         return [
           inWhere(k, { className, modifier, prefix }),
           v,
-          Object.fromEntries(Object.entries(v).map(([k, v]) => updateSelector(k, v))),
+          Object.fromEntries(
+            Object.entries(v).map(([k, v]) => updateSelector(k, v))
+          ),
         ];
       }
 
@@ -58,26 +71,32 @@ function configToCss(config: Config = {}, { className, modifier, prefix }: Optio
   const css = config.css ?? [];
   const mergedCss = Array.isArray(css) ? dm(...css) : css;
 
-  return Object.fromEntries(Object.entries(mergedCss).map(([k, v]) => updateSelector(k, v)));
+  return Object.fromEntries(
+    Object.entries(mergedCss).map(([k, v]) => updateSelector(k, v))
+  );
 }
 
 function dm(...values: unknown[]): Record<string, unknown> {
   return values.reduce<Record<string, unknown>>(
     (output, value) => mergeObjects(output, value as Record<string, unknown>),
-    {},
+    {}
   );
 }
 
 function mergeObjects(
   left: Record<string, unknown>,
-  right: Record<string, unknown>,
+  right: Record<string, unknown>
 ): Record<string, unknown> {
   const output = { ...left };
   for (const [key, value] of Object.entries(right)) {
     const previous = output[key];
-    if (Array.isArray(previous) && Array.isArray(value)) output[key] = [...previous, ...value];
-    else if (isObject(previous) && isObject(value)) output[key] = mergeObjects(previous, value);
-    else output[key] = value;
+    if (Array.isArray(previous) && Array.isArray(value)) {
+      output[key] = [...previous, ...value];
+    } else if (isObject(previous) && isObject(value)) {
+      output[key] = mergeObjects(previous, value);
+    } else {
+      output[key] = value;
+    }
   }
   return output;
 }
@@ -169,46 +188,49 @@ const SELECTORS = [
 ];
 
 export const typography: ReturnType<typeof plugin.withOptions<Options>> =
-  plugin.withOptions<Options>(({ className = "prose", ...styleOptions } = {}) => {
-    return ({ addVariant, addComponents, ...rest }) => {
-      const prefix = (rest as unknown as { prefix: Context["prefix"] }).prefix;
+  plugin.withOptions<Options>(
+    ({ className = "prose", ...styleOptions } = {}) =>
+      ({ addVariant, addComponents, ...rest }) => {
+        const { prefix } = rest as unknown as { prefix: Context["prefix"] };
 
-      for (const [name, ...values] of SELECTORS) {
-        const selectors = values.length === 0 ? [name] : values;
-        const selector = selectors.join(", ");
+        for (const [name, ...values] of SELECTORS) {
+          const selectors = values.length === 0 ? [name] : values;
+          const selector = selectors.join(", ");
 
-        addVariant(
-          `${className}-${name}`,
-          `& :is(${inWhere(selector, {
-            prefix,
+          addVariant(
+            `${className}-${name}`,
+            `& :is(${inWhere(selector, {
+              className,
+              prefix,
+            })})`
+          );
+        }
+
+        addComponents({
+          [`.${className}`]: configToCss(
+            {
+              ...styles.DEFAULT,
+              css: [
+                ...(styles.DEFAULT.css ?? []),
+                styleOptions.disableRoundedTable
+                  ? styles.normalTable
+                  : styles.roundedTable,
+              ],
+            },
+            {
+              className,
+              modifier: "DEFAULT",
+              prefix,
+            }
+          ),
+          [`.${className}-sm`]: configToCss(styles.SMALL, {
             className,
-          })})`,
-        );
+            modifier: "sm",
+            prefix,
+          }),
+        });
       }
-
-      addComponents({
-        [`.${className}`]: configToCss(
-          {
-            ...styles.DEFAULT,
-            css: [
-              ...(styles.DEFAULT.css ?? []),
-              styleOptions.disableRoundedTable ? styles.normalTable : styles.roundedTable,
-            ],
-          },
-          {
-            className,
-            modifier: "DEFAULT",
-            prefix,
-          },
-        ),
-        [`.${className}-sm`]: configToCss(styles.SMALL, {
-          className,
-          modifier: "sm",
-          prefix,
-        }),
-      });
-    };
-  });
+  );
 
 export type TypographyOptions = Options;
 

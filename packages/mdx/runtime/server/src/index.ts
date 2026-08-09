@@ -1,15 +1,23 @@
-import type { DocData, DocMethods, FileInfo, MetaMethods } from "ngxdocs-mdx/runtime/types";
+import type {
+  DocData,
+  DocMethods,
+  FileInfo,
+  MetaMethods,
+} from "ngxdocs-mdx/runtime/types";
 
 type GlobEntries<T> = Record<string, T | (() => Promise<T>)>;
 
-export type DocCollectionEntry<Frontmatter = Record<string, unknown>> = Frontmatter &
-  DocData &
-  DocMethods;
-export type MetaCollectionEntry<Data = Record<string, unknown>> = Data & MetaMethods;
+export type DocCollectionEntry<Frontmatter = Record<string, unknown>> =
+  Frontmatter & DocData & DocMethods;
+export type MetaCollectionEntry<Data = Record<string, unknown>> = Data &
+  MetaMethods;
 
 function info(path: string, base: string): FileInfo {
   const normalized = path.startsWith("./") ? path.slice(2) : path;
-  return { path: normalized, fullPath: `${base.replace(/\/$/, "")}/${normalized}` };
+  return {
+    fullPath: `${base.replace(/\/$/, "")}/${normalized}`,
+    path: normalized,
+  };
 }
 
 async function resolveEntry<T>(entry: T | (() => Promise<T>)): Promise<T> {
@@ -18,11 +26,14 @@ async function resolveEntry<T>(entry: T | (() => Promise<T>)): Promise<T> {
 
 export function server<Config = Record<string, unknown>>() {
   return {
-    async doc<Name extends keyof Config & string, T extends Record<string, unknown>>(
+    async doc<
+      Name extends keyof Config & string,
+      T extends Record<string, unknown>,
+    >(
       _name: Name,
       base: string,
-      glob: GlobEntries<T>,
-    ): Promise<Array<DocCollectionEntry<T>>> {
+      glob: GlobEntries<T>
+    ): Promise<DocCollectionEntry<T>[]> {
       return Promise.all(
         Object.entries(glob).map(async ([path, loader]) => {
           const loaded = await resolveEntry(loader);
@@ -30,25 +41,28 @@ export function server<Config = Record<string, unknown>>() {
           const exports = loaded as Record<string, unknown>;
           return {
             ...loaded,
-            info: file,
-            body: exports["default"],
-            toc: exports["toc"] as readonly unknown[] | undefined,
-            structuredData: exports["structuredData"],
             _exports: exports,
+            body: exports["default"],
+            info: file,
+            structuredData: exports["structuredData"],
+            toc: exports["toc"] as readonly unknown[] | undefined,
           } as DocCollectionEntry<T>;
-        }),
+        })
       );
     },
-    async meta<Name extends keyof Config & string, T extends Record<string, unknown>>(
+    async meta<
+      Name extends keyof Config & string,
+      T extends Record<string, unknown>,
+    >(
       _name: Name,
       base: string,
-      glob: GlobEntries<T>,
-    ): Promise<Array<MetaCollectionEntry<T>>> {
+      glob: GlobEntries<T>
+    ): Promise<MetaCollectionEntry<T>[]> {
       return Promise.all(
         Object.entries(glob).map(async ([path, loader]) => ({
           ...(await resolveEntry(loader)),
           info: info(path, base),
-        })),
+        }))
       );
     },
   };

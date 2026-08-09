@@ -1,10 +1,10 @@
+import type { EnvironmentProviders, Provider } from "@angular/core";
 import {
-  EnvironmentProviders,
   InjectionToken,
-  Provider,
   inject,
   makeEnvironmentProviders,
 } from "@angular/core";
+
 import type { SidebarNode } from "./page-tree";
 
 export interface DocsFrontmatter extends Record<string, unknown> {
@@ -21,12 +21,14 @@ export interface DocsFrontmatter extends Record<string, unknown> {
   toc?: boolean;
 }
 
-export interface DocsContentFile<TAttributes extends DocsFrontmatter = DocsFrontmatter> {
+export interface DocsContentFile<
+  TAttributes extends DocsFrontmatter = DocsFrontmatter,
+> {
   filename: string;
   slug?: string;
   content?: unknown;
   attributes: TAttributes;
-  toc?: ReadonlyArray<DocsTocItem>;
+  toc?: readonly DocsTocItem[];
 }
 
 export interface DocsTocItem {
@@ -44,7 +46,7 @@ export interface DocsPage<TSource = DocsContentFile> {
   sectionOrder: number;
   order: number;
   body: string;
-  toc: ReadonlyArray<DocsTocItem>;
+  toc: readonly DocsTocItem[];
   source: TSource;
   data: DocsFrontmatter;
 }
@@ -56,11 +58,11 @@ export interface DocsSearchResult {
 }
 
 export interface DocsSource {
-  readonly pages: ReadonlyArray<DocsPage>;
+  readonly pages: readonly DocsPage[];
   getPage(slug: string | readonly string[]): DocsPage | undefined;
-  getPageTree(): ReadonlyArray<SidebarNode>;
-  generateParams(): ReadonlyArray<{ slug: string[] }>;
-  search?(query: string, limit?: number): ReadonlyArray<DocsSearchResult>;
+  getPageTree(): readonly SidebarNode[];
+  generateParams(): readonly { slug: string[] }[];
+  search?(query: string, limit?: number): readonly DocsSearchResult[];
 }
 
 export interface CreateDocsSourceOptions {
@@ -70,7 +72,7 @@ export interface CreateDocsSourceOptions {
 
 export function createDocsSource(
   files: readonly DocsContentFile<DocsFrontmatter>[],
-  options: CreateDocsSourceOptions = {},
+  options: CreateDocsSourceOptions = {}
 ): DocsPage[] {
   const basePath = (options.basePath ?? "/docs").replace(/\/$/, "");
   const localeCodes = new Set(options.localeCodes ?? []);
@@ -80,58 +82,64 @@ export function createDocsSource(
     .map((file) => {
       const slug = normalizeSlug(file.slug || file.filename, localeCodes);
       return {
-        title: file.attributes.title || humanize(slug),
+        body: typeof file.content === "string" ? file.content : "",
+        data: file.attributes,
         description: file.attributes.description || "",
-        slug,
         href: `${basePath}/${slug}`,
+        order: file.attributes.order ?? 100,
         section: file.attributes.section || "Documentation",
         sectionOrder: file.attributes.sectionOrder ?? 100,
-        order: file.attributes.order ?? 100,
-        body: typeof file.content === "string" ? file.content : "",
-        toc: file.toc ?? [],
+        slug,
         source: file,
-        data: file.attributes,
+        title: file.attributes.title || humanize(slug),
+        toc: file.toc ?? [],
       } satisfies DocsPage;
     })
     .filter(
       (page, index, pages) =>
-        pages.findIndex((candidate) => candidate.slug === page.slug) === index,
+        pages.findIndex((candidate) => candidate.slug === page.slug) === index
     )
     .sort(
       (a, b) =>
-        a.sectionOrder - b.sectionOrder || a.order - b.order || a.title.localeCompare(b.title),
+        a.sectionOrder - b.sectionOrder ||
+        a.order - b.order ||
+        a.title.localeCompare(b.title)
     );
 }
 
 export function createSource(
   files: readonly DocsContentFile<DocsFrontmatter>[],
-  options: CreateDocsSourceOptions = {},
+  options: CreateDocsSourceOptions = {}
 ): DocsSource {
   const pages = createDocsSource(files, options);
   const tree = createPageTree(pages);
   return {
-    pages,
+    generateParams: () =>
+      pages.map((page) => ({ slug: page.slug.split("/").filter(Boolean) })),
     getPage(slug) {
       const value = Array.isArray(slug) ? slug.join("/") : slug;
       return pages.find((page) => page.slug === value);
     },
     getPageTree: () => tree,
-    generateParams: () => pages.map((page) => ({ slug: page.slug.split("/").filter(Boolean) })),
+    pages,
   };
 }
 
 export function createPageTree(pages: readonly DocsPage[]): SidebarNode[] {
   const sections = new Map<string, { order: number; items: SidebarNode[] }>();
   for (const page of pages) {
-    const entry = sections.get(page.section) ?? { order: page.sectionOrder, items: [] };
+    const entry = sections.get(page.section) ?? {
+      items: [],
+      order: page.sectionOrder,
+    };
     entry.order = Math.min(entry.order, page.sectionOrder);
     entry.items.push({
-      kind: "doc",
-      id: page.slug,
-      label: page.title,
+      badge: typeof page.data.badge === "string" ? page.data.badge : undefined,
       description: page.description,
       icon: typeof page.data.icon === "string" ? page.data.icon : undefined,
-      badge: typeof page.data.badge === "string" ? page.data.badge : undefined,
+      id: page.slug,
+      kind: "doc",
+      label: page.title,
     });
     sections.set(page.section, entry);
   }
@@ -139,22 +147,26 @@ export function createPageTree(pages: readonly DocsPage[]): SidebarNode[] {
   return [...sections.entries()]
     .sort((a, b) => a[1].order - b[1].order || a[0].localeCompare(b[0]))
     .flatMap(([label, value], index) => {
-      if (label === "Documentation" || label === "Overview") return value.items;
+      if (label === "Documentation" || label === "Overview") {
+        return value.items;
+      }
       const category: SidebarNode = {
-        kind: "category",
-        label,
-        items: value.items,
         collapsible: true,
         defaultOpen: index === 0,
+        items: value.items,
+        kind: "category",
+        label,
       };
       return [category];
     });
 }
 
-export const NGX_DOCS_SOURCE = new InjectionToken<DocsSource>("NGX_DOCS_SOURCE");
+export const NGX_DOCS_SOURCE = new InjectionToken<DocsSource>(
+  "NGX_DOCS_SOURCE"
+);
 
 export function provideDocsSource(
-  sourceOrFactory: DocsSource | (() => DocsSource),
+  sourceOrFactory: DocsSource | (() => DocsSource)
 ): EnvironmentProviders | Provider {
   return makeEnvironmentProviders([
     typeof sourceOrFactory === "function"
@@ -167,22 +179,29 @@ export function injectDocsSource(): DocsSource {
   return inject(NGX_DOCS_SOURCE);
 }
 
-function normalizeSlug(value: string, localeCodes: ReadonlySet<string>): string {
+function normalizeSlug(
+  value: string,
+  localeCodes: ReadonlySet<string>
+): string {
   const parts = value
     .replaceAll("\\", "/")
     .replace(/^\/?(?:src\/)?content\//, "")
     .replace(/\.(?:md|mdx)$/, "")
-    .replace(/^\/+|\/+$/g, "")
+    .replaceAll(/^\/+|\/+$/g, "")
     .split("/")
     .filter(Boolean);
-  if (parts[0] && localeCodes.has(parts[0])) parts.shift();
-  if (parts[parts.length - 1] === "index") parts.pop();
+  if (parts[0] && localeCodes.has(parts[0])) {
+    parts.shift();
+  }
+  if (parts.at(-1) === "index") {
+    parts.pop();
+  }
   return parts.join("/");
 }
 
 function humanize(slug: string): string {
   const parts = slug.split("/");
-  return (parts[parts.length - 1] || slug)
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (letter: string) => letter.toUpperCase());
+  return (parts.at(-1) || slug)
+    .replaceAll(/[-_]/g, " ")
+    .replaceAll(/\b\w/g, (letter: string) => letter.toUpperCase());
 }

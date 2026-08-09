@@ -1,1 +1,5 @@
-export { createContentHighlighter, type HighlightedText, type SortedResult } from "ngxdocs-core";
+export {
+  createContentHighlighter,
+  type HighlightedText,
+  type SortedResult,
+} from "ngxdocs-core";

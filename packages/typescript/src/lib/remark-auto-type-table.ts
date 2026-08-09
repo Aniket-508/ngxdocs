@@ -1,9 +1,11 @@
 import type { Root } from "mdast";
 import type { Transformer } from "unified";
 import { visit } from "unist-util-visit";
-import { createGenerator, type Generator } from "./base.js";
-import type { GenerateTypeTableOptions } from "./type-table.js";
+
 import type { MarkdownRenderer, ShikiOptions } from "../markdown.js";
+import { createGenerator } from "./base.js";
+import type { Generator } from "./base.js";
+import type { GenerateTypeTableOptions } from "./type-table.js";
 
 export interface RemarkAutoTypeTableOptions {
   /** @defaultValue 'auto-type-table' */
@@ -29,23 +31,23 @@ export interface TypeTableProps {
   cwd?: true;
 }
 
-type MdxAttribute = {
+interface MdxAttribute {
   type?: string;
   name?: string;
   value?: unknown;
-};
+}
 
-type MdxNode = {
+interface MdxNode {
   type: string;
   name?: string;
   attributes?: MdxAttribute[];
   children?: unknown[];
   position?: { start: { line: number; column: number } };
-};
+}
 
 /** Compile auto-type-table MDX nodes to Angular `TypeTable` component data. */
 export function remarkAutoTypeTable(
-  config: RemarkAutoTypeTableOptions = {},
+  config: RemarkAutoTypeTableOptions = {}
 ): Transformer<Root, Root> {
   const inputName = config.name ?? "auto-type-table";
   const outputName = config.outputName ?? config.componentName ?? "TypeTable";
@@ -81,7 +83,9 @@ export function remarkAutoTypeTable(
           attribute.name === "type"
         ) {
           if (typeof attribute.value !== "string") {
-            throw new Error(`invalid type for attribute ${attribute.name}, expected: string`);
+            throw new TypeError(
+              `invalid type for attribute ${attribute.name}, expected: string`
+            );
           }
           props[attribute.name] = attribute.value;
         } else {
@@ -91,41 +95,56 @@ export function remarkAutoTypeTable(
 
       queue.push(
         (async () => {
-          let basePath = props.cwd ? (file?.cwd ?? process.cwd()) : generateOptions.basePath;
-          if (file?.dirname) basePath ??= file.dirname;
-          const docs = await generator.generateTypeTable(props, { ...generateOptions, basePath });
+          let basePath = props.cwd
+            ? (file?.cwd ?? process.cwd())
+            : generateOptions.basePath;
+          if (file?.dirname) {
+            basePath ??= file.dirname;
+          }
+          const docs = await generator.generateTypeTable(props, {
+            ...generateOptions,
+            basePath,
+          });
           Object.assign(node, {
-            type: "root",
             children: docs.map((doc) => ({
-              type: "mdxJsxFlowElement",
-              name: outputName,
               attributes: [
                 {
-                  type: "mdxJsxAttribute",
                   name: "id",
+                  type: "mdxJsxAttribute",
                   value: `type-table-${doc.id}`,
                 },
                 {
-                  type: "mdxJsxAttribute",
                   name: "docs",
+                  type: "mdxJsxAttribute",
                   value: {
-                    type: "mdxJsxAttributeValueExpression",
-                    value: config.remarkStringify === false ? "" : JSON.stringify(doc, null, 2),
                     data: {
                       estree: {
-                        type: "Program",
+                        body: [
+                          {
+                            expression: valueToEstree(doc),
+                            type: "ExpressionStatement",
+                          },
+                        ],
                         sourceType: "module",
-                        body: [{ type: "ExpressionStatement", expression: valueToEstree(doc) }],
+                        type: "Program",
                       },
                     },
+                    type: "mdxJsxAttributeValueExpression",
+                    value:
+                      config.remarkStringify === false
+                        ? ""
+                        : JSON.stringify(doc, null, 2),
                   },
                 },
                 ...forwarded,
               ],
               children: [],
+              name: outputName,
+              type: "mdxJsxFlowElement",
             })),
+            type: "root",
           } satisfies Pick<MdxNode, "type" | "children">);
-        })(),
+        })()
       );
       return "skip";
     });
@@ -136,21 +155,21 @@ export function remarkAutoTypeTable(
 
 function valueToEstree(value: unknown): Record<string, unknown> {
   if (Array.isArray(value)) {
-    return { type: "ArrayExpression", elements: value.map(valueToEstree) };
+    return { elements: value.map(valueToEstree), type: "ArrayExpression" };
   }
   if (value && typeof value === "object") {
     return {
-      type: "ObjectExpression",
       properties: Object.entries(value).map(([key, entry]) => ({
-        type: "Property",
+        computed: false,
+        key: { raw: JSON.stringify(key), type: "Literal", value: key },
         kind: "init",
         method: false,
         shorthand: false,
-        computed: false,
-        key: { type: "Literal", value: key, raw: JSON.stringify(key) },
+        type: "Property",
         value: valueToEstree(entry),
       })),
+      type: "ObjectExpression",
     };
   }
-  return { type: "Literal", value, raw: JSON.stringify(value) };
+  return { raw: JSON.stringify(value), type: "Literal", value };
 }

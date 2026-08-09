@@ -7,7 +7,7 @@ type Translations = Readonly<Record<string, string>> & { displayName: string };
 
 const translations = {
   displayName: "简体中文",
-  // fumadocs-ui
+  // Fumadocs-ui
   "Ask AI(AI chat button)": "询问 AI",
   "Back to Home(404 not found page)": "返回首页",
   "Choose a language(language switcher)": "选择语言",
@@ -46,7 +46,8 @@ const translations = {
   "Parameters(type table)": "参数",
   "Previous Page(pagination)": "上一页",
   "Prop(type table)": "属性",
-  "Read {url}, I want to ask questions about it.(page actions)": "阅读 {url}，我想询问相关问题。",
+  "Read {url}, I want to ask questions about it.(page actions)":
+    "阅读 {url}，我想询问相关问题。",
   "Returns(type table)": "返回值",
   "Search(search dialog)": "搜索",
   "Search(search trigger)": "搜索",
@@ -85,10 +86,12 @@ const translations = {
   "Upload(playground)": "上传",
   "Value in(schema UI)": "值于",
 
-  // fumadocs-openapi
+  // Fumadocs-openapi
   "Access Token(playground)": "访问令牌",
-  "Authenticate using username and password.(OAuth dialog)": "使用用户名和密码进行验证。",
-  "Authenticate with 3rd party services(OAuth dialog)": "通过第三方服务进行验证",
+  "Authenticate using username and password.(OAuth dialog)":
+    "使用用户名和密码进行验证。",
+  "Authenticate with 3rd party services(OAuth dialog)":
+    "通过第三方服务进行验证",
   "Authenticate with device.(OAuth dialog)": "使用设备进行验证。",
   "Authorization code(OAuth dialog)": "授权码",
   "Authorization(OAuth dialog)": "授权",
@@ -130,7 +133,8 @@ const translations = {
   "Header(playground)": "标头",
   "Implicit(OAuth dialog)": "隐式",
   "In(security scheme)": "位置",
-  "Intended for the server-to-server authentication.(OAuth dialog)": "适用于服务器对服务器验证。",
+  "Intended for the server-to-server authentication.(OAuth dialog)":
+    "适用于服务器对服务器验证。",
   "Internal Server Error(playground status info)": "内部服务器错误",
   "Not Found(playground status info)": "找不到",
   "Obtain the access token for API.(OAuth dialog)": "获取 API 的访问令牌。",
@@ -154,9 +158,12 @@ const translations = {
   "Submit(OAuth dialog)": "提交",
   "Successful(playground status info)": "成功",
   "Test(scalar API client)": "测试",
-  "The base URL of your API endpoint.(playground server select)": "你的 API 端点基础 URL。",
-  "The client ID of your OAuth application.(OAuth dialog)": "你的 OAuth 应用程序客户端 ID。",
-  "The client secret of your OAuth application.(OAuth dialog)": "你的 OAuth 应用程序客户端密钥。",
+  "The base URL of your API endpoint.(playground server select)":
+    "你的 API 端点基础 URL。",
+  "The client ID of your OAuth application.(OAuth dialog)":
+    "你的 OAuth 应用程序客户端 ID。",
+  "The client secret of your OAuth application.(OAuth dialog)":
+    "你的 OAuth 应用程序客户端密钥。",
   "TypeScript Definitions(TypeScript definitions)": "TypeScript 定义",
   "Unauthorized(playground status info)": "未授权",
   "Unsupported(OAuth dialog)": "不支持",
@@ -175,14 +182,16 @@ const translations = {
   "Headers(operation page)": "标头",
   "Message Example(asyncapi message example)": "消息示例",
   "Messages(operation page)": "消息",
-  "No additional configuration for this binding.(bindings)": "此绑定没有额外配置。",
+  "No additional configuration for this binding.(bindings)":
+    "此绑定没有额外配置。",
   "Parameters(operation page)": "参数",
   Payload: "有效载荷",
   "Payload(operation page)": "有效载荷",
   "Reply(operation page)": "回复",
 
   // @fumadocs/story
-  "Encountered error when rendering the component.(story error boundary)": "渲染组件时发生错误。",
+  "Encountered error when rendering the component.(story error boundary)":
+    "渲染组件时发生错误。",
   "Enter bigint(story arguments form)": "输入 bigint",
   "Enter date(story arguments form)": "输入日期",
   "Enter number(story arguments form)": "输入数字",

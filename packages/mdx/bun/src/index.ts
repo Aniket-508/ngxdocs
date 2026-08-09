@@ -1,4 +1,5 @@
-import { compileMdxRuntime, type NgxdocsMdxConfig } from "ngxdocs-mdx";
+import { compileMdxRuntime } from "ngxdocs-mdx";
+import type { NgxdocsMdxConfig } from "ngxdocs-mdx";
 
 export interface MdxPluginOptions {
   configPath?: string;
@@ -10,22 +11,30 @@ export interface MdxPluginOptions {
 
 export function macroFilter(
   root: string,
-  options: Pick<MdxPluginOptions, "include" | "exclude">,
+  options: Pick<MdxPluginOptions, "include" | "exclude">
 ): RegExp {
   const include = options.include?.length ? options.include.join("|") : "mdx?";
-  return new RegExp(`^${root.replace(/[.*+?^${}()|[\\]\\]/g, "\\$&")}.*(?:${include})$`);
+  return new RegExp(
+    `^${root.replaceAll(/[.*+?^${}()|[\\]\\]/g, String.raw`\$&`)}.*(?:${include})$`
+  );
 }
 
 export function createMdxPlugin(options: MdxPluginOptions = {}) {
   return {
-    name: "ngxdocs-mdx",
-    async setup(build: {
-      onLoad?(options: unknown, callback: (args: { path: string }) => Promise<unknown>): void;
-    }) {
-      build.onLoad?.({ filter: /\.mdx?$/ }, async ({ path }) => ({ path, loader: "js" }));
-    },
     async compile(source: string) {
       return compileMdxRuntime(source, options.mdx);
+    },
+    name: "ngxdocs-mdx",
+    async setup(build: {
+      onLoad?(
+        options: unknown,
+        callback: (args: { path: string }) => Promise<unknown>
+      ): void;
+    }) {
+      build.onLoad?.({ filter: /\.mdx?$/ }, async ({ path }) => ({
+        loader: "js",
+        path,
+      }));
     },
   };
 }

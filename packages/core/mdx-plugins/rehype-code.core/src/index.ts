@@ -1,1 +1,5 @@
-export { rehypeCodeDefaultOptions, transformerIcon, transformerTab } from "ngxdocs-core";
+export {
+  rehypeCodeDefaultOptions,
+  transformerIcon,
+  transformerTab,
+} from "ngxdocs-core";

@@ -1,39 +1,48 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { createBaseHubSource, parseToc, verifyBaseHubWebhook } from "./index";
 
 describe("BaseHub adapter", () => {
   it("parses nested rich-text table of contents", () => {
     const toc = parseToc({
-      type: "orderedList",
       content: [
         {
-          type: "listItem",
           content: [
             {
-              type: "paragraph",
-              content: [
-                { text: "Install", marks: [{ type: "link", attrs: { href: "#install" } }] },
-              ],
-            },
-            {
-              type: "orderedList",
               content: [
                 {
-                  type: "listItem",
-                  content: [
-                    {
-                      type: "paragraph",
-                      content: [
-                        { text: "Angular", marks: [{ type: "link", attrs: { href: "#angular" } }] },
-                      ],
-                    },
-                  ],
+                  marks: [{ attrs: { href: "#install" }, type: "link" }],
+                  text: "Install",
                 },
               ],
+              type: "paragraph",
+            },
+            {
+              content: [
+                {
+                  content: [
+                    {
+                      content: [
+                        {
+                          marks: [
+                            { attrs: { href: "#angular" }, type: "link" },
+                          ],
+                          text: "Angular",
+                        },
+                      ],
+                      type: "paragraph",
+                    },
+                  ],
+                  type: "listItem",
+                },
+              ],
+              type: "orderedList",
             },
           ],
+          type: "listItem",
         },
       ],
+      type: "orderedList",
     });
     expect(toc).toEqual([
       { id: "install", level: 1, text: "Install" },
@@ -44,42 +53,42 @@ describe("BaseHub adapter", () => {
   it("matches the Fumadocs BaseHub parseToc contract", () => {
     const rendered: unknown[] = [];
     const toc = parseToc({
+      initialLevel: 2,
       node: [
         {
-          type: "orderedList",
           content: [
             {
-              type: "listItem",
               content: [
                 {
-                  type: "paragraph",
                   content: [
                     {
-                      type: "span",
                       content: [
                         {
-                          type: "text",
-                          text: "External guide",
                           marks: [
                             { type: "bold" },
-                            { type: "link", attrs: { href: "/guide/start" } },
+                            { attrs: { href: "/guide/start" }, type: "link" },
                           ],
+                          text: "External guide",
+                          type: "text",
                         },
                         {
-                          type: "text",
+                          marks: [{ attrs: { href: "#api" }, type: "link" }],
                           text: "API",
-                          marks: [{ type: "link", attrs: { href: "#api" } }],
+                          type: "text",
                         },
                       ],
+                      type: "span",
                     },
                   ],
+                  type: "paragraph",
                 },
               ],
+              type: "listItem",
             },
           ],
+          type: "orderedList",
         },
       ],
-      initialLevel: 2,
       render(node) {
         rendered.push(node);
         return node.text?.toUpperCase() ?? "";
@@ -87,46 +96,46 @@ describe("BaseHub adapter", () => {
     });
 
     expect(toc).toEqual([
-      { depth: 4, url: "/guide/start", title: "EXTERNAL GUIDE" },
-      { depth: 4, url: "#api", title: "API" },
+      { depth: 4, title: "EXTERNAL GUIDE", url: "/guide/start" },
+      { depth: 4, title: "API", url: "#api" },
     ]);
     expect(rendered).toEqual([
-      { type: "text", text: "External guide", marks: [{ type: "bold" }] },
-      { type: "text", text: "API", marks: [] },
+      { marks: [{ type: "bold" }], text: "External guide", type: "text" },
+      { marks: [], text: "API", type: "text" },
     ]);
   });
 
   it("only reads the first paragraph content branch like Fumadocs", () => {
     const toc = parseToc({
       node: {
-        type: "doc",
         content: [
           {
-            type: "paragraph",
             content: [
               {
-                type: "text",
+                marks: [{ attrs: { href: "#included" }, type: "link" }],
                 text: "Included",
-                marks: [{ type: "link", attrs: { href: "#included" } }],
+                type: "text",
               },
               {
-                type: "text",
+                marks: [{ attrs: { href: "#ignored" }, type: "link" }],
                 text: "Ignored sibling",
-                marks: [{ type: "link", attrs: { href: "#ignored" } }],
+                type: "text",
               },
             ],
+            type: "paragraph",
           },
         ],
+        type: "doc",
       },
       render: (node) => node.text,
     });
 
-    expect(toc).toEqual([{ depth: 1, url: "#included", title: "Included" }]);
+    expect(toc).toEqual([{ depth: 1, title: "Included", url: "#included" }]);
   });
 
   it("caches and invalidates fetched documents", async () => {
     const fetchPages = vi.fn(async () => [
-      { id: "1", title: "Intro", slug: "intro", body: "Hello" },
+      { body: "Hello", id: "1", slug: "intro", title: "Intro" },
     ]);
     const adapter = createBaseHubSource({ fetchPages });
     expect((await adapter.load()).getPage("intro")?.body).toBe("Hello");
@@ -141,15 +150,21 @@ describe("BaseHub adapter", () => {
     const key = await crypto.subtle.importKey(
       "raw",
       new TextEncoder().encode("secret"),
-      { name: "HMAC", hash: "SHA-256" },
+      { hash: "SHA-256", name: "HMAC" },
       false,
-      ["sign"],
+      ["sign"]
     );
     const digest = new Uint8Array(
-      await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("payload")),
+      await crypto.subtle.sign("HMAC", key, new TextEncoder().encode("payload"))
     );
-    const signature = [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
-    expect(await verifyBaseHubWebhook("payload", `sha256=${signature}`, "secret")).toBe(true);
-    expect(await verifyBaseHubWebhook("changed", signature, "secret")).toBe(false);
+    const signature = [...digest]
+      .map((byte) => byte.toString(16).padStart(2, "0"))
+      .join("");
+    expect(
+      await verifyBaseHubWebhook("payload", `sha256=${signature}`, "secret")
+    ).toBe(true);
+    expect(await verifyBaseHubWebhook("changed", signature, "secret")).toBe(
+      false
+    );
   });
 });

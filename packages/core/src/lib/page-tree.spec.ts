@@ -1,20 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { findSidebarIndex, flattenSidebar, getBreadcrumbs, type SidebarNode } from "./page-tree";
+
+import { findSidebarIndex, flattenSidebar, getBreadcrumbs } from "./page-tree";
+import type { SidebarNode } from "./page-tree";
 
 const nodes: SidebarNode[] = [
-  { kind: "doc", id: "introduction", label: "Introduction" },
+  { id: "introduction", kind: "doc", label: "Introduction" },
   { kind: "break" },
   {
-    kind: "category",
-    label: "Guides",
     items: [
-      { kind: "doc", id: "guides/forms", label: "Forms" },
+      { id: "guides/forms", kind: "doc", label: "Forms" },
       {
+        items: [{ id: "guides/routing", kind: "doc", label: "Routing" }],
         kind: "category",
         label: "Advanced",
-        items: [{ kind: "doc", id: "guides/routing", label: "Routing" }],
       },
     ],
+    kind: "category",
+    label: "Guides",
   },
 ];
 
@@ -36,13 +38,21 @@ describe("flattenSidebar", () => {
 
   it("records the ancestor category labels of each entry", () => {
     const flat = flattenSidebar(nodes, null);
-    expect(flat.map((e) => e.parents)).toEqual([[], ["Guides"], ["Guides", "Advanced"]]);
+    expect(flat.map((e) => e.parents)).toEqual([
+      [],
+      ["Guides"],
+      ["Guides", "Advanced"],
+    ]);
   });
 
   it("skips break nodes", () => {
     const flat = flattenSidebar(nodes, null);
     expect(flat).toHaveLength(3);
-    expect(flat.map((e) => e.id)).toEqual(["introduction", "guides/forms", "guides/routing"]);
+    expect(flat.map((e) => e.id)).toEqual([
+      "introduction",
+      "guides/forms",
+      "guides/routing",
+    ]);
   });
 });
 
@@ -52,7 +62,9 @@ describe("findSidebarIndex", () => {
   });
 
   it("locates a deeply nested slug in declaration order", () => {
-    expect(findSidebarIndex(flattenSidebar(nodes, null), "guides/routing")).toBe(2);
+    expect(
+      findSidebarIndex(flattenSidebar(nodes, null), "guides/routing")
+    ).toBe(2);
   });
 });
 
@@ -61,7 +73,7 @@ describe("getBreadcrumbs", () => {
     expect(getBreadcrumbs(nodes, "guides/routing")).toEqual([
       { label: "Guides" },
       { label: "Advanced" },
-      { label: "Routing", href: "/docs/guides/routing" },
+      { href: "/docs/guides/routing", label: "Routing" },
     ]);
   });
 });

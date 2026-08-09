@@ -24,5 +24,8 @@
     "transform/src/**/*.ts",
     "ui/src/**/*.ts"
   ],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

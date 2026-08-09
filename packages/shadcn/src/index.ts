@@ -1,5 +1,7 @@
 import { dirname } from "node:path";
-import { getManualInstallation, type RegistryContext } from "./manual-installation";
+
+import { getManualInstallation } from "./manual-installation";
+import type { RegistryContext } from "./manual-installation";
 
 export * from "./manual-installation";
 export * from "./types";
@@ -12,8 +14,8 @@ export interface ShadcnRegistryOptions {
 
 export function createShadcnDocs(options: ShadcnRegistryOptions) {
   const context: RegistryContext = {
-    registryPath: options.registryPath,
     directory: dirname(options.registryPath),
+    registryPath: options.registryPath,
   };
   return {
     getManualInstallation: getManualInstallation.bind(context),

@@ -1,0 +1,12 @@
+{
+  "title": "Guides",
+  "description": "Common documentation workflows.",
+  "icon": "book-open",
+  "pages": [
+    "customize-ui",
+    "access-control",
+    "export-pdf",
+    "export-epub",
+    "rss"
+  ]
+}

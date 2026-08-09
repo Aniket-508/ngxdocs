@@ -1,0 +1,51 @@
+{
+  "root": true,
+  "title": "Framework",
+  "description": "Get started with ngxdocs",
+  "icon": "book-open",
+  "order": 0,
+  "pages": [
+    "---Introduction---",
+    {
+      "page": "quick-start",
+      "slug": "",
+      "title": "Quick Start",
+      "description": "Create a documentation app with Angular and Analog.",
+      "icon": "rocket"
+    },
+    {
+      "page": "what-is-ngxdocs",
+      "title": "What is ngxdocs",
+      "icon": "circle-help"
+    },
+    {
+      "page": "comparisons",
+      "title": "Comparisons",
+      "icon": "scale"
+    },
+    "manual-installation",
+    "---Guides---",
+    "guides",
+    {
+      "page": "page-conventions",
+      "title": "Page Conventions",
+      "icon": "file-text"
+    },
+    {
+      "page": "markdown",
+      "title": "Markdown",
+      "icon": "braces"
+    },
+    {
+      "page": "navigation",
+      "title": "Navigation",
+      "icon": "layers"
+    },
+    {
+      "page": "search",
+      "title": "Search",
+      "icon": "search"
+    },
+    "deploying"
+  ]
+}

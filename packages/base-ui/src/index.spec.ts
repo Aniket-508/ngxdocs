@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/angular";
 import { describe, expect, it } from "vitest";
+
 import { BaseCallout, BaseTabs } from "./index";
 
 describe("base UI", () => {

@@ -1,7 +1,8 @@
 import { Component, computed, input, signal } from "@angular/core";
 import {
-  buildSchema,
+  GraphQLSchema,
   buildClientSchema,
+  buildSchema,
   getIntrospectionQuery,
   getNamedType,
   isEnumType,
@@ -15,22 +16,29 @@ import {
   isUnionType,
   printSchema,
   printType,
-  GraphQLSchema,
-  type IntrospectionQuery,
-  type GraphQLField,
-  type GraphQLInputType,
-  type GraphQLNamedType,
-  type GraphQLOutputType,
 } from "graphql";
-import {
-  createSource,
-  type DocsContentFile,
-  type DocsFrontmatter,
-  type DocsSource,
+import type {
+  GraphQLField,
+  GraphQLInputType,
+  GraphQLNamedType,
+  GraphQLOutputType,
+  IntrospectionQuery,
+} from "graphql";
+import { createSource } from "ngxdocs-core";
+import type {
+  DocsContentFile,
+  DocsFrontmatter,
+  DocsSource,
 } from "ngxdocs-core";
 
 export type GraphQlOperationKind = "query" | "mutation" | "subscription";
-export type GraphQlTypeKind = "object" | "input" | "enum" | "interface" | "union" | "scalar";
+export type GraphQlTypeKind =
+  | "object"
+  | "input"
+  | "enum"
+  | "interface"
+  | "union"
+  | "scalar";
 export type OperationKind = GraphQlOperationKind;
 export type NamedTypeKind = GraphQlTypeKind;
 
@@ -75,7 +83,9 @@ export interface GraphQlHistoryEntry {
 
 export interface GraphQlHistoryStore {
   readonly entries: readonly GraphQlHistoryEntry[];
-  add(entry: Omit<GraphQlHistoryEntry, "id" | "executedAt">): GraphQlHistoryEntry;
+  add(
+    entry: Omit<GraphQlHistoryEntry, "id" | "executedAt">
+  ): GraphQlHistoryEntry;
   clear(): void;
 }
 
@@ -122,7 +132,13 @@ export interface PlaygroundRequest {
 }
 
 export type PlaygroundResult =
-  | { type: "response"; status: number; time: number; body: string; contentType: string }
+  | {
+      type: "response";
+      status: number;
+      time: number;
+      body: string;
+      contentType: string;
+    }
   | { type: "client_error"; message: string };
 
 export interface GraphQlSourceOptions {
@@ -138,10 +154,16 @@ export interface GraphQlRequest {
 
 export interface GraphQlResponse<Data = unknown> {
   data?: Data;
-  errors?: Array<{ message: string; path?: ReadonlyArray<string | number>; extensions?: unknown }>;
+  errors?: {
+    message: string;
+    path?: readonly (string | number)[];
+    extensions?: unknown;
+  }[];
 }
 
-export function loadGraphQlSchema(source: string | GraphQLSchema): GraphQLSchema {
+export function loadGraphQlSchema(
+  source: string | GraphQLSchema
+): GraphQLSchema {
   return typeof source === "string" ? buildSchema(source) : source;
 }
 
@@ -152,9 +174,11 @@ export async function loadGraphQlSchemaInput(
     cwd?: string;
     introspectUrl?: boolean;
     headers?: Record<string, string>;
-  } = {},
+  } = {}
 ): Promise<{ schema: GraphQLSchema; sdl: string }> {
-  if (input instanceof GraphQLSchema) return { schema: input, sdl: printSchema(input) };
+  if (input instanceof GraphQLSchema) {
+    return { schema: input, sdl: printSchema(input) };
+  }
   if (typeof input === "object" && !Array.isArray(input)) {
     const introspection = "data" in input ? input.data : input;
     const schema = buildClientSchema(introspection as IntrospectionQuery);
@@ -168,8 +192,12 @@ export async function loadGraphQlSchemaInput(
           const schema = await introspectGraphQlEndpoint(part, options);
           return printSchema(schema);
         }
-        const response = await (options.fetch ?? fetch)(part, { headers: options.headers });
-        if (!response.ok) throw new Error(`Failed to load GraphQL SDL (${response.status})`);
+        const response = await (options.fetch ?? fetch)(part, {
+          headers: options.headers,
+        });
+        if (!response.ok) {
+          throw new Error(`Failed to load GraphQL SDL (${response.status})`);
+        }
         return response.text();
       }
       if (!part.includes("\n") && /\.(graphqls?|gql)$/i.test(part)) {
@@ -177,10 +205,13 @@ export async function loadGraphQlSchemaInput(
           import("node:fs/promises"),
           import("node:path"),
         ]);
-        return readFile(path.resolve(options.cwd ?? process.cwd(), part), "utf8");
+        return readFile(
+          path.resolve(options.cwd ?? process.cwd(), part),
+          "utf8"
+        );
       }
       return part;
-    }),
+    })
   );
   const sdl = sources.join("\n\n");
   return { schema: buildSchema(sdl), sdl };
@@ -188,17 +219,26 @@ export async function loadGraphQlSchemaInput(
 
 export async function introspectGraphQlEndpoint(
   endpoint: string,
-  options: { fetch?: typeof fetch; headers?: Record<string, string>; signal?: AbortSignal } = {},
+  options: {
+    fetch?: typeof fetch;
+    headers?: Record<string, string>;
+    signal?: AbortSignal;
+  } = {}
 ): Promise<GraphQLSchema> {
   const result = await executeGraphQl<IntrospectionQuery>(
     endpoint,
-    { query: getIntrospectionQuery({ descriptions: true, schemaDescription: true }) },
-    options,
+    {
+      query: getIntrospectionQuery({
+        descriptions: true,
+        schemaDescription: true,
+      }),
+    },
+    options
   );
   if (!result.data) {
     throw new Error(
       result.errors?.map((error) => error.message).join("\n") ||
-        "GraphQL introspection returned no schema",
+        "GraphQL introspection returned no schema"
     );
   }
   return buildClientSchema(result.data);
@@ -209,22 +249,20 @@ export function createGraphQlHistoryStore(
     storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
     key?: string;
     limit?: number;
-  } = {},
+  } = {}
 ): GraphQlHistoryStore {
   const storage =
-    options.storage ?? (typeof localStorage === "undefined" ? undefined : localStorage);
+    options.storage ??
+    (typeof localStorage === "undefined" ? undefined : localStorage);
   const key = options.key ?? "ngxdocs:graphql:history";
   const limit = options.limit ?? 30;
   let entries = readHistory(storage, key);
   return {
-    get entries() {
-      return entries;
-    },
     add(entry) {
       const saved: GraphQlHistoryEntry = {
         ...entry,
-        id: `${Date.now().toString(36)}-${hashText(`${entry.endpoint}\0${entry.query}\0${JSON.stringify(entry.variables)}`)}`,
         executedAt: new Date().toISOString(),
+        id: `${Date.now().toString(36)}-${hashText(`${entry.endpoint}\0${entry.query}\0${JSON.stringify(entry.variables)}`)}`,
       };
       entries = [saved, ...entries].slice(0, limit);
       storage?.setItem(key, JSON.stringify(entries));
@@ -234,6 +272,9 @@ export function createGraphQlHistoryStore(
       entries = [];
       storage?.removeItem(key);
     },
+    get entries() {
+      return entries;
+    },
   };
 }
 
@@ -241,7 +282,7 @@ export function generateGraphQlOperationExample(
   source: string | GraphQLSchema,
   kind: GraphQlOperationKind,
   name: string,
-  options: { maxDepth?: number; maxFields?: number } = {},
+  options: { maxDepth?: number; maxFields?: number } = {}
 ): GraphQlOperationExample | undefined {
   const schema = loadGraphQlSchema(source);
   const root =
@@ -251,24 +292,38 @@ export function generateGraphQlOperationExample(
         ? schema.getMutationType()
         : schema.getSubscriptionType();
   const field = root?.getFields()[name];
-  if (!field) return undefined;
+  if (!field) {
+    return undefined;
+  }
   const entry = operationEntry(kind, field, options);
-  return { ...entry, response: { data: { [name]: sampleOutput(field.type, options, 0) } } };
+  return {
+    ...entry,
+    response: { data: { [name]: sampleOutput(field.type, options, 0) } },
+  };
 }
 
-export function getGraphQlOperations(source: string | GraphQLSchema): GraphQlOperationEntry[] {
+export function getGraphQlOperations(
+  source: string | GraphQLSchema
+): GraphQlOperationEntry[] {
   const schema = loadGraphQlSchema(source);
-  const roots: Array<[GraphQlOperationKind, ReturnType<GraphQLSchema["getQueryType"]>]> = [
+  const roots: [
+    GraphQlOperationKind,
+    ReturnType<GraphQLSchema["getQueryType"]>,
+  ][] = [
     ["query", schema.getQueryType()],
     ["mutation", schema.getMutationType()],
     ["subscription", schema.getSubscriptionType()],
   ];
   return roots.flatMap(([kind, root]) =>
-    Object.values(root?.getFields() ?? {}).map((field) => operationEntry(kind, field)),
+    Object.values(root?.getFields() ?? {}).map((field) =>
+      operationEntry(kind, field)
+    )
   );
 }
 
-export function getGraphQlTypes(source: string | GraphQLSchema): GraphQlTypeEntry[] {
+export function getGraphQlTypes(
+  source: string | GraphQLSchema
+): GraphQlTypeEntry[] {
   const schema = loadGraphQlSchema(source);
   const rootNames = new Set<string>();
   for (const root of [
@@ -276,54 +331,57 @@ export function getGraphQlTypes(source: string | GraphQLSchema): GraphQlTypeEntr
     schema.getMutationType(),
     schema.getSubscriptionType(),
   ]) {
-    if (root) rootNames.add(root.name);
+    if (root) {
+      rootNames.add(root.name);
+    }
   }
   return Object.values(schema.getTypeMap())
     .filter((type) => !type.name.startsWith("__") && !rootNames.has(type.name))
     .filter((type) => !(isScalarType(type) && isSpecifiedScalarType(type)))
     .map((type) => ({
+      description: type.description ?? undefined,
       kind: getNamedTypeKind(type),
       name: type.name,
-      description: type.description ?? undefined,
       sdl: printType(type),
     }))
-    .sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+    .sort(
+      (a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name)
+    );
 }
 
 export function createGraphQlSource(
   source: string | GraphQLSchema,
-  options: GraphQlSourceOptions = {},
+  options: GraphQlSourceOptions = {}
 ): DocsSource {
-  const operationFiles: DocsContentFile<DocsFrontmatter>[] = getGraphQlOperations(source).map(
-    (operation, index) => ({
-      filename: `operations/${operation.kind}-${slugify(operation.name)}.md`,
-      slug: `operations/${operation.kind}-${slugify(operation.name)}`,
+  const operationFiles: DocsContentFile<DocsFrontmatter>[] =
+    getGraphQlOperations(source).map((operation, index) => ({
       attributes: {
-        title: operation.name,
+        badge: operation.kind,
         description: operation.description,
+        order: index,
         section: `${capitalize(operation.kind)} operations`,
         sectionOrder: 70,
-        order: index,
-        badge: operation.kind,
+        title: operation.name,
       },
       content: operationToMarkdown(operation),
-    }),
-  );
+      filename: `operations/${operation.kind}-${slugify(operation.name)}.md`,
+      slug: `operations/${operation.kind}-${slugify(operation.name)}`,
+    }));
   const typeFiles: DocsContentFile<DocsFrontmatter>[] =
     options.includeTypes === false
       ? []
       : getGraphQlTypes(source).map((type, index) => ({
-          filename: `types/${slugify(type.name)}.md`,
-          slug: `types/${slugify(type.name)}`,
           attributes: {
-            title: type.name,
+            badge: type.kind,
             description: type.description,
+            order: index,
             section: "GraphQL types",
             sectionOrder: 71,
-            order: index,
-            badge: type.kind,
+            title: type.name,
           },
           content: `# ${type.name}\n\n${type.description ?? ""}\n\n\`\`\`graphql\n${type.sdl}\n\`\`\``,
+          filename: `types/${slugify(type.name)}.md`,
+          slug: `types/${slugify(type.name)}`,
         }));
   return createSource([...operationFiles, ...typeFiles], {
     basePath: options.basePath ?? "/docs/graphql",
@@ -337,12 +395,12 @@ export async function executeGraphQl<Data = unknown>(
     headers?: Record<string, string>;
     fetch?: typeof fetch;
     signal?: AbortSignal;
-  } = {},
+  } = {}
 ): Promise<GraphQlResponse<Data>> {
   const response = await (options.fetch ?? fetch)(endpoint, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...options.headers },
     body: JSON.stringify(request),
+    headers: { "content-type": "application/json", ...options.headers },
+    method: "POST",
     signal: options.signal,
   });
   const result = (await response.json()) as GraphQlResponse<Data>;
@@ -355,119 +413,41 @@ export async function executeGraphQl<Data = unknown>(
 /** Reference-compatible playground fetcher. */
 export async function executeGraphQL(
   request: PlaygroundRequest,
-  options: { fetch?: typeof fetch; signal?: AbortSignal } = {},
+  options: { fetch?: typeof fetch; signal?: AbortSignal } = {}
 ): Promise<PlaygroundResult> {
   const startedAt = performance.now();
   try {
     const response = await (options.fetch ?? fetch)(request.url, {
-      method: "POST",
+      body: JSON.stringify({
+        query: request.query,
+        variables: request.variables,
+      }),
       headers: {
-        "content-type": "application/json",
         accept: "application/graphql-response+json, application/json",
+        "content-type": "application/json",
         ...request.headers,
       },
-      body: JSON.stringify({ query: request.query, variables: request.variables }),
+      method: "POST",
       signal: options.signal,
     });
     return {
-      type: "response",
-      status: response.status,
-      time: performance.now() - startedAt,
       body: await response.text(),
       contentType: response.headers.get("content-type") ?? "",
+      status: response.status,
+      time: performance.now() - startedAt,
+      type: "response",
     };
   } catch (error) {
     return {
-      type: "client_error",
       message: error instanceof Error ? error.message : String(error),
+      type: "client_error",
     };
   }
 }
 
 @Component({
-  selector: "ngxdocs-graphql-reference",
   host: { class: "ngxdocs-graphql" },
-  template: `
-    <header>
-      <p>GraphQL</p>
-      <h1>{{ title() }}</h1>
-      @if (description()) {
-        <p>{{ description() }}</p>
-      }
-    </header>
-    <nav aria-label="GraphQL operations">
-      @for (operation of operations(); track operation.kind + operation.name; let index = $index) {
-        <button type="button" (click)="select(index)" [attr.data-active]="selected() === index">
-          <span [attr.data-kind]="operation.kind">{{ operation.kind }}</span>
-          <code>{{ operation.name }}</code>
-        </button>
-      }
-    </nav>
-    @if (activeOperation(); as operation) {
-      <article>
-        <p>
-          <strong>{{ operation.kind }}</strong> <code>{{ operation.name }}</code>
-        </p>
-        <h2>{{ operation.name }}</h2>
-        @if (operation.description) {
-          <p>{{ operation.description }}</p>
-        }
-        <p>
-          Returns <code>{{ operation.returnType }}</code>
-        </p>
-        @if (operation.arguments.length) {
-          <h3>Arguments</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Type</th>
-                <th>Description</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (argument of operation.arguments; track argument.name) {
-                <tr>
-                  <td>
-                    <code>{{ argument.name }}</code>
-                  </td>
-                  <td>
-                    <code>{{ argument.type }}</code>
-                  </td>
-                  <td>{{ argument.description }}</td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        }
-        <h3>Operation</h3>
-        <textarea
-          aria-label="GraphQL operation"
-          [value]="query() || operation.document"
-          (input)="query.set($any($event.target).value)"
-        ></textarea>
-        @if (endpoint()) {
-          <button type="button" class="execute" (click)="execute()" [disabled]="loading()">
-            {{ loading() ? "Running…" : "Run operation" }}
-          </button>
-        }
-        @if (result()) {
-          <pre><code>{{ result() }}</code></pre>
-        }
-      </article>
-    }
-    <aside>
-      <h2>Schema types</h2>
-      @for (type of types(); track type.name) {
-        <details>
-          <summary>
-            <code>{{ type.name }}</code> · {{ type.kind }}
-          </summary>
-          <pre><code>{{ type.sdl }}</code></pre>
-        </details>
-      }
-    </aside>
-  `,
+  selector: "ngxdocs-graphql-reference",
   styles: `
     :host {
       display: grid;
@@ -549,6 +529,101 @@ export async function executeGraphQL(
       }
     }
   `,
+  template: `
+    <header>
+      <p>GraphQL</p>
+      <h1>{{ title() }}</h1>
+      @if (description()) {
+        <p>{{ description() }}</p>
+      }
+    </header>
+    <nav aria-label="GraphQL operations">
+      @for (
+        operation of operations();
+        track operation.kind + operation.name;
+        let index = $index
+      ) {
+        <button
+          type="button"
+          (click)="select(index)"
+          [attr.data-active]="selected() === index"
+        >
+          <span [attr.data-kind]="operation.kind">{{ operation.kind }}</span>
+          <code>{{ operation.name }}</code>
+        </button>
+      }
+    </nav>
+    @if (activeOperation(); as operation) {
+      <article>
+        <p>
+          <strong>{{ operation.kind }}</strong>
+          <code>{{ operation.name }}</code>
+        </p>
+        <h2>{{ operation.name }}</h2>
+        @if (operation.description) {
+          <p>{{ operation.description }}</p>
+        }
+        <p>
+          Returns <code>{{ operation.returnType }}</code>
+        </p>
+        @if (operation.arguments.length) {
+          <h3>Arguments</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (argument of operation.arguments; track argument.name) {
+                <tr>
+                  <td>
+                    <code>{{ argument.name }}</code>
+                  </td>
+                  <td>
+                    <code>{{ argument.type }}</code>
+                  </td>
+                  <td>{{ argument.description }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        <h3>Operation</h3>
+        <textarea
+          aria-label="GraphQL operation"
+          [value]="query() || operation.document"
+          (input)="query.set($any($event.target).value)"
+        ></textarea>
+        @if (endpoint()) {
+          <button
+            type="button"
+            class="execute"
+            (click)="execute()"
+            [disabled]="loading()"
+          >
+            {{ loading() ? "Running…" : "Run operation" }}
+          </button>
+        }
+        @if (result()) {
+          <pre><code>{{ result() }}</code></pre>
+        }
+      </article>
+    }
+    <aside>
+      <h2>Schema types</h2>
+      @for (type of types(); track type.name) {
+        <details>
+          <summary>
+            <code>{{ type.name }}</code> · {{ type.kind }}
+          </summary>
+          <pre><code>{{ type.sdl }}</code></pre>
+        </details>
+      }
+    </aside>
+  `,
 })
 export class GraphQlReference {
   readonly schema = input.required<string | GraphQLSchema>();
@@ -579,7 +654,9 @@ export class GraphQlReference {
   async execute(): Promise<void> {
     const endpoint = this.endpoint();
     const operation = this.activeOperation();
-    if (!endpoint || !operation) return;
+    if (!endpoint || !operation) {
+      return;
+    }
     this.loading.set(true);
     try {
       const result = await executeGraphQl(
@@ -588,20 +665,24 @@ export class GraphQlReference {
           query: this.query() || operation.document,
           variables: operation.variables,
         },
-        { headers: this.headers() },
+        { headers: this.headers() }
       );
       this.result.set(JSON.stringify(result, null, 2));
       const history = createGraphQlHistoryStore();
       history.add({
         endpoint,
         query: this.query() || operation.document,
-        variables: operation.variables,
         result,
+        variables: operation.variables,
       });
       this.history.set(history.entries);
     } catch (error) {
       this.result.set(
-        JSON.stringify({ error: error instanceof Error ? error.message : String(error) }, null, 2),
+        JSON.stringify(
+          { error: error instanceof Error ? error.message : String(error) },
+          null,
+          2
+        )
       );
     } finally {
       this.loading.set(false);
@@ -612,29 +693,33 @@ export class GraphQlReference {
 function operationEntry(
   kind: GraphQlOperationKind,
   field: GraphQLField<unknown, unknown>,
-  options: { maxDepth?: number; maxFields?: number } = {},
+  options: { maxDepth?: number; maxFields?: number } = {}
 ): GraphQlOperationEntry {
   const operationName = `${capitalize(field.name)}${capitalize(kind)}`;
-  const definitions = field.args.map((argument) => `$${argument.name}: ${String(argument.type)}`);
-  const argumentsList = field.args.map((argument) => `${argument.name}: $${argument.name}`);
+  const definitions = field.args.map(
+    (argument) => `$${argument.name}: ${String(argument.type)}`
+  );
+  const argumentsList = field.args.map(
+    (argument) => `${argument.name}: $${argument.name}`
+  );
   const selection = selectionForType(field.type, 0, new Set(), options);
   const document = `${kind} ${operationName}${definitions.length ? `(${definitions.join(", ")})` : ""} {\n  ${field.name}${argumentsList.length ? `(${argumentsList.join(", ")})` : ""}${selection}\n}`;
   return {
+    arguments: field.args.map((argument) => ({
+      defaultValue: argument.defaultValue,
+      description: argument.description ?? undefined,
+      name: argument.name,
+      required: isNonNullType(argument.type),
+      type: String(argument.type),
+    })),
+    deprecatedReason: field.deprecationReason ?? undefined,
+    description: field.description ?? undefined,
+    document,
     kind,
     name: field.name,
-    description: field.description ?? undefined,
     returnType: String(field.type),
-    deprecatedReason: field.deprecationReason ?? undefined,
-    arguments: field.args.map((argument) => ({
-      name: argument.name,
-      type: String(argument.type),
-      description: argument.description ?? undefined,
-      defaultValue: argument.defaultValue,
-      required: isNonNullType(argument.type),
-    })),
-    document,
     variables: Object.fromEntries(
-      field.args.map((argument) => [argument.name, sampleInput(argument.type)]),
+      field.args.map((argument) => [argument.name, sampleInput(argument.type)])
     ),
   };
 }
@@ -643,14 +728,16 @@ function selectionForType(
   type: GraphQLOutputType,
   depth = 0,
   seen = new Set<string>(),
-  options: { maxDepth?: number; maxFields?: number } = {},
+  options: { maxDepth?: number; maxFields?: number } = {}
 ): string {
   const named = getNamedType(type);
   const maxDepth = options.maxDepth ?? 3;
   const maxFields = options.maxFields ?? 8;
   if (isUnionType(named)) {
     const member = named.getTypes()[0];
-    if (!member || depth >= maxDepth) return " { __typename }";
+    if (!member || depth >= maxDepth) {
+      return " { __typename }";
+    }
     const fragment = selectionForType(member, depth + 1, seen, options);
     return ` {\n    __typename\n    ... on ${member.name}${fragment}\n  }`;
   }
@@ -663,29 +750,45 @@ function selectionForType(
   }
   const nextSeen = new Set(seen).add(named.name);
   const fields = Object.values(named.getFields())
-    .filter((field) => !field.args.some((argument) => isNonNullType(argument.type)))
+    .filter(
+      (field) => !field.args.some((argument) => isNonNullType(argument.type))
+    )
     .slice(0, maxFields)
     .map((field) => {
       const child = selectionForType(field.type, depth + 1, nextSeen, options);
       return `${field.name}${child}`;
     });
-  return fields.length ? ` {\n    ${fields.join("\n    ")}\n  }` : " { __typename }";
+  return fields.length
+    ? ` {\n    ${fields.join("\n    ")}\n  }`
+    : " { __typename }";
 }
 
 function sampleOutput(
   type: GraphQLOutputType,
   options: { maxDepth?: number; maxFields?: number },
   depth: number,
-  seen = new Set<string>(),
+  seen = new Set<string>()
 ): unknown {
-  if (isNonNullType(type)) return sampleOutput(type.ofType, options, depth, seen);
-  if (isListType(type)) return [sampleOutput(type.ofType, options, depth, seen)];
+  if (isNonNullType(type)) {
+    return sampleOutput(type.ofType, options, depth, seen);
+  }
+  if (isListType(type)) {
+    return [sampleOutput(type.ofType, options, depth, seen)];
+  }
   const named = getNamedType(type);
-  if (isEnumType(named)) return named.getValues()[0]?.name ?? null;
+  if (isEnumType(named)) {
+    return named.getValues()[0]?.name ?? null;
+  }
   if (isScalarType(named)) {
-    if (named.name === "Int" || named.name === "Float") return 0;
-    if (named.name === "Boolean") return false;
-    if (named.name === "ID") return "id";
+    if (named.name === "Int" || named.name === "Float") {
+      return 0;
+    }
+    if (named.name === "Boolean") {
+      return false;
+    }
+    if (named.name === "ID") {
+      return "id";
+    }
     return "string";
   }
   const object = isUnionType(named) ? named.getTypes()[0] : named;
@@ -693,42 +796,76 @@ function sampleOutput(
     (!isObjectType(object) && !isInterfaceType(object)) ||
     depth >= (options.maxDepth ?? 3) ||
     seen.has(object.name)
-  )
+  ) {
     return { __typename: object.name };
+  }
   const nextSeen = new Set(seen).add(object.name);
   return Object.fromEntries(
     Object.values(object.getFields())
-      .filter((field) => !field.args.some((argument) => isNonNullType(argument.type)))
+      .filter(
+        (field) => !field.args.some((argument) => isNonNullType(argument.type))
+      )
       .slice(0, options.maxFields ?? 8)
-      .map((field) => [field.name, sampleOutput(field.type, options, depth + 1, nextSeen)]),
+      .map((field) => [
+        field.name,
+        sampleOutput(field.type, options, depth + 1, nextSeen),
+      ])
   );
 }
 
 function sampleInput(type: GraphQLInputType): unknown {
-  if (isNonNullType(type)) return sampleInput(type.ofType);
-  if (isListType(type)) return [sampleInput(type.ofType)];
-  if (isEnumType(type)) return type.getValues()[0]?.name ?? null;
+  if (isNonNullType(type)) {
+    return sampleInput(type.ofType);
+  }
+  if (isListType(type)) {
+    return [sampleInput(type.ofType)];
+  }
+  if (isEnumType(type)) {
+    return type.getValues()[0]?.name ?? null;
+  }
   if (isInputObjectType(type)) {
     return Object.fromEntries(
       Object.values(type.getFields())
-        .filter((field) => isNonNullType(field.type) || field.defaultValue !== undefined)
-        .map((field) => [field.name, field.defaultValue ?? sampleInput(field.type)]),
+        .filter(
+          (field) =>
+            isNonNullType(field.type) || field.defaultValue !== undefined
+        )
+        .map((field) => [
+          field.name,
+          field.defaultValue ?? sampleInput(field.type),
+        ])
     );
   }
   if (isScalarType(type)) {
-    if (type.name === "Int" || type.name === "Float") return 0;
-    if (type.name === "Boolean") return false;
-    if (type.name === "ID") return "id";
+    if (type.name === "Int" || type.name === "Float") {
+      return 0;
+    }
+    if (type.name === "Boolean") {
+      return false;
+    }
+    if (type.name === "ID") {
+      return "id";
+    }
   }
   return "string";
 }
 
 export function getNamedTypeKind(type: GraphQLNamedType): GraphQlTypeKind {
-  if (isObjectType(type)) return "object";
-  if (isInputObjectType(type)) return "input";
-  if (isEnumType(type)) return "enum";
-  if (isInterfaceType(type)) return "interface";
-  if (isUnionType(type)) return "union";
+  if (isObjectType(type)) {
+    return "object";
+  }
+  if (isInputObjectType(type)) {
+    return "input";
+  }
+  if (isEnumType(type)) {
+    return "enum";
+  }
+  if (isInterfaceType(type)) {
+    return "interface";
+  }
+  if (isUnionType(type)) {
+    return "union";
+  }
   return "scalar";
 }
 
@@ -742,14 +879,14 @@ function capitalize(value: string): string {
 
 function slugify(value: string): string {
   return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-");
+    .replaceAll(/[^a-z0-9]+/g, "-");
 }
 
 function readHistory(
   storage: Pick<Storage, "getItem"> | undefined,
-  key: string,
+  key: string
 ): GraphQlHistoryEntry[] {
   try {
     const value = storage?.getItem(key);
@@ -760,10 +897,10 @@ function readHistory(
 }
 
 function hashText(value: string): string {
-  let hash = 2166136261;
+  let hash = 2_166_136_261;
   for (let index = 0; index < value.length; index++) {
-    hash ^= value.charCodeAt(index);
-    hash = Math.imul(hash, 16777619);
+    hash ^= value.codePointAt(index) ?? 0;
+    hash = Math.imul(hash, 16_777_619);
   }
   return (hash >>> 0).toString(36);
 }

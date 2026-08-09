@@ -1,13 +1,13 @@
-import { Component, computed, inject, signal } from "@angular/core";
 import { CONTENT_LOCALE } from "@analogjs/content";
+import { Component, computed, inject, signal } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { lucideChevronDown, lucideGlobe2 } from "@ng-icons/lucide";
 import { injectDocsConfig } from "ngxdocs-core";
 
 @Component({
-  selector: "docs-locale-picker",
   imports: [NgIcon],
   providers: [provideIcons({ lucideChevronDown, lucideGlobe2 })],
+  selector: "docs-locale-picker",
   template: `
     @if (locales().length > 1) {
       <div class="ngxdocs-locale-picker">
@@ -52,7 +52,7 @@ export class LocalePicker {
   protected readonly open = signal(false);
 
   protected readonly active = computed(
-    () => this.currentLocale ?? this.config.locales?.default ?? "",
+    () => this.currentLocale ?? this.config.locales?.default ?? ""
   );
   protected readonly activeLabel = computed(() => {
     const code = this.active();

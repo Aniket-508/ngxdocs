@@ -1,34 +1,41 @@
-import frontMatter from "front-matter";
-import { Marked } from "marked";
-import { ChangeDetectionStrategy, Component, Type, input } from "@angular/core";
+import type { Type } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 import {
   createLocalContentDevServer,
   createLocalSource,
-  type ContentIntegration,
-  type LocalContentDevServer,
-  type LocalSource,
-  type ParsedFile,
-  type SourceFile,
 } from "@ngxdocs/local-content";
-import {
-  createSource,
-  type DocsContentFile,
-  type DocsFrontmatter,
-  type DocsSource,
-  type DocsTocItem,
+import type {
+  ContentIntegration,
+  LocalContentDevServer,
+  LocalSource,
+  ParsedFile,
+  SourceFile,
+} from "@ngxdocs/local-content";
+import frontMatter from "front-matter";
+import { Marked } from "marked";
+import { createSource } from "ngxdocs-core";
+import type {
+  DocsContentFile,
+  DocsFrontmatter,
+  DocsSource,
+  DocsTocItem,
 } from "ngxdocs-core";
 import {
   MdxRuntime,
   compileMdxRuntime,
   createMarkdownPreset,
-  type CompileMdxRuntimeOptions,
-  type MarkdownPresetOptions,
-  type MdxRuntimeDocument,
+} from "ngxdocs-mdx";
+import type {
+  CompileMdxRuntimeOptions,
+  MarkdownPresetOptions,
+  MdxRuntimeDocument,
 } from "ngxdocs-mdx";
 
 export const defaultMarkdownInclude = ["**/*.{md,mdx,json}"] as const;
 
-export interface MarkdownCompileResult<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface MarkdownCompileResult<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   readonly source: string;
   readonly html: string;
   readonly frontmatter: TFrontmatter;
@@ -44,7 +51,9 @@ export interface LocalMarkdownPage<
   readonly load: () => Promise<MarkdownCompileResult<TFrontmatter>>;
 }
 
-export interface LocalMarkdownOptions<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface LocalMarkdownOptions<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   dir: string;
   include?: readonly string[];
   basePath?: string;
@@ -66,7 +75,9 @@ export interface ExecutableMdxResult<
   readonly runtime: MdxRuntimeDocument;
 }
 
-export interface MarkdownRendererResult<ModuleExports = Record<string, unknown>> {
+export interface MarkdownRendererResult<
+  ModuleExports = Record<string, unknown>,
+> {
   exports: ModuleExports;
   toc: readonly DocsTocItem[];
   body: MdxRuntimeDocument;
@@ -74,59 +85,70 @@ export interface MarkdownRendererResult<ModuleExports = Record<string, unknown>>
 
 export interface MarkdownRenderer<ModuleExports = Record<string, unknown>> {
   structuredData: {
-    headings: Array<{ id: string; content: string }>;
-    contents: Array<{ heading?: string; content: string }>;
+    headings: { id: string; content: string }[];
+    contents: { heading?: string; content: string }[];
   };
   render(
     components?: Readonly<Record<string, Type<unknown>>>,
-    context?: Record<string, unknown>,
+    context?: Record<string, unknown>
   ): Promise<MarkdownRendererResult<ModuleExports>>;
   renderSync(
     components?: Readonly<Record<string, Type<unknown>>>,
-    context?: Record<string, unknown>,
+    context?: Record<string, unknown>
   ): MarkdownRendererResult<ModuleExports>;
   serialize(): MdxRuntimeDocument;
 }
 
 export type MarkdownRendererSerializedOptions = MdxRuntimeDocument;
-export type MarkdownRendererASTOptions = { document: MdxRuntimeDocument };
-export type MarkdownRendererJSOptions = { document: MdxRuntimeDocument };
+export interface MarkdownRendererASTOptions {
+  document: MdxRuntimeDocument;
+}
+export interface MarkdownRendererJSOptions {
+  document: MdxRuntimeDocument;
+}
 
 export function rendererFromSerialized<ModuleExports = Record<string, unknown>>(
-  document: MdxRuntimeDocument,
+  document: MdxRuntimeDocument
 ): MarkdownRenderer<ModuleExports> {
   const toc: DocsTocItem[] = [];
-  const structuredData = { headings: [], contents: [] };
+  const structuredData = { contents: [], headings: [] };
   const renderSync = (): MarkdownRendererResult<ModuleExports> => ({
+    body: document,
     exports: document.exports as ModuleExports,
     toc,
-    body: document,
   });
   return {
-    structuredData,
-    renderSync,
     async render() {
       return renderSync();
     },
+    renderSync,
     serialize() {
       return document;
     },
+    structuredData,
   };
 }
 
-export interface RawPage<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface RawPage<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   path: string;
   absolutePath: string;
   content: string;
   frontmatter: TFrontmatter;
 }
 
-export async function compileExecutableMdx<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
+export async function compileExecutableMdx<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(
   source: string,
-  options: Pick<LocalMarkdownOptions<TFrontmatter>, "markdown" | "validateFrontmatter"> & {
+  options: Pick<
+    LocalMarkdownOptions<TFrontmatter>,
+    "markdown" | "validateFrontmatter"
+  > & {
     file?: string;
     runtime?: CompileMdxRuntimeOptions;
-  } = {},
+  } = {}
 ): Promise<ExecutableMdxResult<TFrontmatter>> {
   const compiled = compileMarkdown(source, options);
   return {
@@ -139,10 +161,13 @@ export async function compileExecutableMdx<TFrontmatter extends DocsFrontmatter 
 }
 
 @Component({
-  selector: "ngxdocs-local-md-renderer",
-  imports: [MdxRuntime],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ngxdocs-mdx-runtime [document]="document()" [components]="components()" />`,
+  imports: [MdxRuntime],
+  selector: "ngxdocs-local-md-renderer",
+  template: `<ngxdocs-mdx-runtime
+    [document]="document()"
+    [components]="components()"
+  />`,
 })
 export class LocalMdxRenderer {
   readonly document = input.required<MdxRuntimeDocument>();
@@ -156,7 +181,9 @@ export interface LocalMarkdownDevServerOptions<
   host?: string;
 }
 
-export interface RunningLocalMarkdown<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface RunningLocalMarkdown<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   readonly source: LocalMarkdown<TFrontmatter>;
   readonly server: LocalContentDevServer;
   close(): Promise<void>;
@@ -165,21 +192,26 @@ export interface RunningLocalMarkdown<TFrontmatter extends DocsFrontmatter = Doc
 export async function startLocalMarkdownDevServer<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
 >(
-  options: LocalMarkdownDevServerOptions<TFrontmatter>,
+  options: LocalMarkdownDevServerOptions<TFrontmatter>
 ): Promise<RunningLocalMarkdown<TFrontmatter>> {
   const source = localMd(options);
   const server = await createLocalContentDevServer(source, {
-    port: options.port,
     host: options.host,
+    port: options.port,
   });
-  return { source, server, close: () => server.close() };
+  return { close: () => server.close(), server, source };
 }
 
-export function compileMarkdown<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
+export function compileMarkdown<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(
   source: string,
-  options: Pick<LocalMarkdownOptions<TFrontmatter>, "markdown" | "validateFrontmatter"> & {
+  options: Pick<
+    LocalMarkdownOptions<TFrontmatter>,
+    "markdown" | "validateFrontmatter"
+  > & {
     file?: string;
-  } = {},
+  } = {}
 ): MarkdownCompileResult<TFrontmatter> {
   const parsed = frontMatter<Record<string, unknown>>(source);
   const file = options.file ?? "content.md";
@@ -190,31 +222,37 @@ export function compileMarkdown<TFrontmatter extends DocsFrontmatter = DocsFront
   const renderer = new Marked(...createMarkdownPreset(options.markdown));
   const rendered = renderer.parse(parsed.body, { async: false });
   if (typeof rendered !== "string") {
-    throw new TypeError("The configured Markdown extensions require asynchronous rendering.");
+    throw new TypeError(
+      "The configured Markdown extensions require asynchronous rendering."
+    );
   }
-  return { source: parsed.body, html: rendered, frontmatter, toc };
+  return { frontmatter, html: rendered, source: parsed.body, toc };
 }
 
-export function markdownIntegration<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
-  options: Omit<LocalMarkdownOptions<TFrontmatter>, "dir">,
+export function markdownIntegration<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(
+  options: Omit<LocalMarkdownOptions<TFrontmatter>, "dir">
 ): ContentIntegration<LocalMarkdownPage<TFrontmatter>, DocsFrontmatter> {
   return {
     include: options.include ?? defaultMarkdownInclude,
-    async parse(file): Promise<ParsedFile<LocalMarkdownPage<TFrontmatter>, DocsFrontmatter>> {
+    async parse(
+      file
+    ): Promise<ParsedFile<LocalMarkdownPage<TFrontmatter>, DocsFrontmatter>> {
       if (file.path.endsWith(".json")) {
         const raw = JSON.parse(await file.read()) as unknown;
         const data = options.validateMeta
           ? options.validateMeta(raw, file.absolutePath)
           : validateDocsFrontmatter(raw, file.absolutePath);
-        return { type: "meta", data };
+        return { data, type: "meta" };
       }
-      return { type: "page", data: await createMarkdownPage(file, options) };
+      return { data: await createMarkdownPage(file, options), type: "page" };
     },
   };
 }
 
 export function localMd<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
-  options: LocalMarkdownOptions<TFrontmatter>,
+  options: LocalMarkdownOptions<TFrontmatter>
 ): LocalMarkdown<TFrontmatter> {
   const source = createLocalSource({
     dir: options.dir,
@@ -227,8 +265,10 @@ export function localMd<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
       const result = await source.staticSource();
       const pages = result.files
         .filter(
-          (file): file is typeof file & { data: LocalMarkdownPage<TFrontmatter> } =>
-            file.type === "page",
+          (
+            file
+          ): file is typeof file & { data: LocalMarkdownPage<TFrontmatter> } =>
+            file.type === "page"
         )
         .map((file) => file.data);
       return createSource(pages, { basePath: options.basePath });
@@ -236,22 +276,31 @@ export function localMd<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
   });
 }
 
-export function validateDocsFrontmatter<T extends DocsFrontmatter = DocsFrontmatter>(
-  value: unknown,
-  file = "content.md",
-): T {
+export function validateDocsFrontmatter<
+  T extends DocsFrontmatter = DocsFrontmatter,
+>(value: unknown, file = "content.md"): T {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new TypeError(`Frontmatter in ${file} must be an object.`);
   }
   const result = value as DocsFrontmatter;
-  for (const key of ["title", "description", "section", "icon", "badge"] as const) {
+  for (const key of [
+    "title",
+    "description",
+    "section",
+    "icon",
+    "badge",
+  ] as const) {
     if (result[key] !== undefined && typeof result[key] !== "string") {
-      throw new TypeError(`Frontmatter \`${key}\` in ${file} must be a string.`);
+      throw new TypeError(
+        `Frontmatter \`${key}\` in ${file} must be a string.`
+      );
     }
   }
   for (const key of ["order", "sectionOrder"] as const) {
     if (result[key] !== undefined && typeof result[key] !== "number") {
-      throw new TypeError(`Frontmatter \`${key}\` in ${file} must be a number.`);
+      throw new TypeError(
+        `Frontmatter \`${key}\` in ${file} must be a number.`
+      );
     }
   }
   return result as T;
@@ -266,21 +315,29 @@ export function createMarkdownToc(source: string): DocsTocItem[] {
       fenced = !fenced;
       continue;
     }
-    if (fenced) continue;
+    if (fenced) {
+      continue;
+    }
     const match = /^(#{2,6})\s+(.+?)\s*#*$/.exec(line);
-    if (!match) continue;
-    const text = match[2].replace(/[*_`[\]]/g, "").trim();
+    if (!match) {
+      continue;
+    }
+    const text = match[2].replaceAll(/[*_`[\]]/g, "").trim();
     const base = slugify(text);
     const count = used.get(base) ?? 0;
     used.set(base, count + 1);
-    items.push({ id: count === 0 ? base : `${base}-${count}`, level: match[1].length, text });
+    items.push({
+      id: count === 0 ? base : `${base}-${count}`,
+      level: match[1].length,
+      text,
+    });
   }
   return items;
 }
 
 async function createMarkdownPage<TFrontmatter extends DocsFrontmatter>(
   file: SourceFile,
-  options: Omit<LocalMarkdownOptions<TFrontmatter>, "dir">,
+  options: Omit<LocalMarkdownOptions<TFrontmatter>, "dir">
 ): Promise<LocalMarkdownPage<TFrontmatter>> {
   const raw = await file.read();
   const compiled = compileMarkdown(raw, {
@@ -291,18 +348,20 @@ async function createMarkdownPage<TFrontmatter extends DocsFrontmatter>(
   const filename = file.path;
   const fallbackTitle = fileNameWithoutExtension(filename);
   return {
-    filename,
-    slug:
-      typeof compiled.frontmatter["slug"] === "string" ? compiled.frontmatter["slug"] : undefined,
-    content: compiled.source,
     attributes: {
       ...compiled.frontmatter,
       title: compiled.frontmatter.title ?? fallbackTitle,
     } as TFrontmatter,
-    raw,
+    content: compiled.source,
+    filename,
     html: compiled.html,
-    toc: compiled.toc,
     load: async () => compiled,
+    raw,
+    slug:
+      typeof compiled.frontmatter["slug"] === "string"
+        ? compiled.frontmatter["slug"]
+        : undefined,
+    toc: compiled.toc,
   };
 }
 
@@ -310,9 +369,9 @@ function slugify(value: string): string {
   return value
     .toLowerCase()
     .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^\p{Letter}\p{Number}]+/gu, "-")
-    .replace(/^-+|-+$/g, "");
+    .replaceAll(/[\u0300-\u036F]/g, "")
+    .replaceAll(/[^\p{Letter}\p{Number}]+/gu, "-")
+    .replaceAll(/^-+|-+$/g, "");
 }
 
 export function isMarkdownFile(file: string): boolean {
@@ -321,6 +380,6 @@ export function isMarkdownFile(file: string): boolean {
 
 function fileNameWithoutExtension(file: string): string {
   const parts = file.replaceAll("\\", "/").split("/");
-  const name = parts[parts.length - 1] ?? file;
+  const name = parts.at(-1) ?? file;
   return name.replace(/\.[^.]+$/, "");
 }

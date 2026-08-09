@@ -1,10 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <defs>
-    <linearGradient id="g" x1="8" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#f24963"/>
-      <stop offset="1" stop-color="#9f0925"/>
+    <linearGradient
+      id="ngxdocs-angular-primary"
+      x1="43.967"
+      x2="202.479"
+      y1="181.172"
+      y2="109.922"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#E40035" />
+      <stop offset=".2" stop-color="#F60A48" />
+      <stop offset=".4" stop-color="#F20755" />
+      <stop offset=".5" stop-color="#DC087D" />
+      <stop offset=".7" stop-color="#9717E7" />
+      <stop offset="1" stop-color="#6C00F5" />
+    </linearGradient>
+    <linearGradient
+      id="ngxdocs-angular-highlight"
+      x1="36.777"
+      x2="140.496"
+      y1="23.984"
+      y2="135.938"
+      gradientUnits="userSpaceOnUse"
+    >
+      <stop stop-color="#FF31D9" />
+      <stop offset="1" stop-color="#FF5BE1" stop-opacity="0" />
     </linearGradient>
   </defs>
-  <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#g)" transform="rotate(-5 32 32)"/>
-  <path d="M20 22v20M44 22v20M20 32h24" fill="none" stroke="white" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" transform="skewX(-8)"/>
+  <path
+    fill="url(#ngxdocs-angular-primary)"
+    d="m32.983 17.356 134.047.107c9.286.004 16.892 7.398 16.976 16.51l-.147 99.053-83.809 49.614L16 133.121l.186-99.075c.026-9.155 7.55-16.632 16.797-16.69"
+  />
+  <path
+    fill="url(#ngxdocs-angular-highlight)"
+    d="m32.983 17.356 134.047.107c9.286.004 16.892 7.398 16.976 16.51l-.147 99.053-83.809 49.614L16 133.121l.186-99.075c.026-9.155 7.55-16.632 16.797-16.69"
+  />
 </svg>

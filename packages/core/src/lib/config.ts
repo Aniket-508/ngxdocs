@@ -1,10 +1,10 @@
+import type { EnvironmentProviders, Provider } from "@angular/core";
 import {
-  EnvironmentProviders,
   InjectionToken,
-  Provider,
   inject,
   makeEnvironmentProviders,
 } from "@angular/core";
+
 import type { SidebarNode } from "./page-tree";
 
 export interface DocsBrandConfig {
@@ -32,13 +32,13 @@ export interface DocsLocalesConfig {
    */
   default: string;
   /** Locales the picker offers. The default locale should be included. */
-  list: ReadonlyArray<DocsLocale>;
+  list: readonly DocsLocale[];
   /**
    * Locales currently in the search index but not necessarily offered to
    * users. Used by Search to recognize indexed locale prefixes and rewrite
    * hit URLs to the reader's active locale. Defaults to the codes in `list`.
    */
-  indexed?: ReadonlyArray<string>;
+  indexed?: readonly string[];
 }
 
 export interface DocsLocalSearchConfig {
@@ -88,6 +88,73 @@ export interface DocsFooterConfig {
   legalLine?: string;
 }
 
+export interface DocsFontsConfig {
+  /** CSS font stack used by documentation prose and controls. */
+  sans?: string | readonly string[];
+  /** CSS font stack used by code and technical tokens. */
+  mono?: string | readonly string[];
+}
+
+export interface DocsFrontmatterSchema<
+  T extends Record<string, unknown> = Record<string, unknown>,
+> {
+  parse(value: unknown): T;
+}
+
+export interface DocsFrontmatterConfig {
+  /** Add project-specific defaults or derived fields before validation. */
+  extend?: (
+    base: Readonly<Record<string, unknown>>
+  ) => Readonly<Record<string, unknown>>;
+  /** Zod-compatible schema used to validate the extended frontmatter. */
+  schema?: DocsFrontmatterSchema;
+}
+
+export type DocsCommentsConfig =
+  | false
+  | {
+      provider: "giscus";
+      repo: `${string}/${string}`;
+      repoId: string;
+      category: string;
+      categoryId: string;
+      mapping?:
+        | "pathname"
+        | "url"
+        | "title"
+        | "og:title"
+        | "specific"
+        | "number";
+      reactions?: boolean;
+      inputPosition?: "top" | "bottom";
+      theme?: string;
+      lang?: string;
+    }
+  | {
+      provider: "utterances";
+      repo: `${string}/${string}`;
+      issueTerm?: "pathname" | "url" | "title" | "og:title" | string;
+      label?: string;
+      theme?: string;
+    };
+
+export type DocsAnalyticsConfig =
+  | false
+  | { provider: "vercel" }
+  | { provider: "plausible"; domain: string; scriptUrl?: string }
+  | { provider: "umami"; websiteId: string; scriptUrl: string }
+  | { provider: "ga4"; measurementId: string }
+  | { provider: "posthog"; apiKey: string; apiHost?: string };
+
+export interface DocsAiConfig {
+  /** Register read-only documentation tools through the browser WebMCP API. */
+  webMcp?: boolean;
+  /** Generated agent-readability manifest consumed by WebMCP and MCP clients. */
+  manifestUrl?: string;
+  /** URL shown by page actions for connecting an external MCP client. */
+  mcpUrl?: string;
+}
+
 export interface DocsConfig {
   brand: DocsBrandConfig;
   /** Sidebar navigation tree shown on doc pages. */
@@ -106,6 +173,16 @@ export interface DocsConfig {
   editLink?: { repository: string; branch?: string; directory?: string };
   /** Optional feedback endpoint rendered by page-level UI. */
   feedback?: { enabled: boolean; endpoint?: string };
+  /** Project-specific font stacks applied as CSS variables at runtime. */
+  fonts?: DocsFontsConfig;
+  /** Extend and validate content frontmatter before a page is rendered. */
+  frontmatter?: DocsFrontmatterConfig;
+  /** Optional Giscus or Utterances discussion thread rendered below docs pages. */
+  comments?: DocsCommentsConfig;
+  /** Optional privacy-friendly or product analytics integration. */
+  analytics?: DocsAnalyticsConfig;
+  /** Agent-readable documentation and browser WebMCP settings. */
+  ai?: DocsAiConfig;
   /**
    * Factory that returns the switch-locale callback used by the locale
    * picker. Called inside an injection context (the picker constructor),
@@ -115,14 +192,16 @@ export interface DocsConfig {
   switchLocaleFactory?: () => (code: string) => void;
 }
 
-export const NGX_DOCS_CONFIG = new InjectionToken<DocsConfig>("NGX_DOCS_CONFIG");
+export const NGX_DOCS_CONFIG = new InjectionToken<DocsConfig>(
+  "NGX_DOCS_CONFIG"
+);
 
 export function provideNgxDocs(
-  configOrFactory: DocsConfig | (() => DocsConfig),
+  configOrFactory: DocsConfig | (() => DocsConfig)
 ): EnvironmentProviders | Provider {
   // Accept a factory so $localize calls inside the config resolve
-  // against translations loaded by provideI18n's app initializer.
-  // useFactory defers evaluation until the token is first injected
+  // Against translations loaded by provideI18n's app initializer.
+  // UseFactory defers evaluation until the token is first injected
   // (a component construction), well after bootstrap.
   return makeEnvironmentProviders([
     typeof configOrFactory === "function"
@@ -133,4 +212,12 @@ export function provideNgxDocs(
 
 export function injectDocsConfig(): DocsConfig {
   return inject(NGX_DOCS_CONFIG);
+}
+
+export function resolveDocsFrontmatter<T extends Record<string, unknown>>(
+  attributes: Readonly<Record<string, unknown>>,
+  config?: DocsFrontmatterConfig
+): T {
+  const extended = config?.extend ? config.extend(attributes) : attributes;
+  return (config?.schema ? config.schema.parse(extended) : extended) as T;
 }

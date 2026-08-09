@@ -2,7 +2,10 @@
   "extends": ["@ngxdocs/tsconfig/analog.json", "../../tsconfig.base.json"],
   "files": [],
   "include": [],
-  "references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.spec.json" }],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.spec.json" }
+  ],
   "compilerOptions": {
     "target": "es2020",
     "forceConsistentCasingInFileNames": true,

@@ -2,6 +2,7 @@ import { Component, DestroyRef, inject, input } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter } from "rxjs/operators";
+
 import { SidebarDrawer } from "./components/sidebar-drawer";
 
 /**
@@ -9,8 +10,8 @@ import { SidebarDrawer } from "./components/sidebar-drawer";
  * the responsive sidebar drawer next to the routed article outlet.
  */
 @Component({
-  selector: "docs-layout-shell",
   imports: [RouterOutlet, SidebarDrawer],
+  selector: "docs-layout-shell",
   template: `
     <div class="ngxdocs-layout" [attr.data-layout]="variant()">
       <docs-sidebar-drawer />
@@ -28,11 +29,17 @@ export class DocsLayoutShell {
   selector: "ngxdocs-page-shell",
   template: `
     <div class="ngxdocs-page-shell">
-      <div class="ngxdocs-page-breadcrumb"><ng-content select="[breadcrumb]" /></div>
-      <header class="ngxdocs-page-header"><ng-content select="[header]" /></header>
+      <div class="ngxdocs-page-breadcrumb">
+        <ng-content select="[breadcrumb]" />
+      </div>
+      <header class="ngxdocs-page-header">
+        <ng-content select="[header]" />
+      </header>
       <main class="ngxdocs-page-content"><ng-content /></main>
       <aside class="ngxdocs-page-toc"><ng-content select="[toc]" /></aside>
-      <footer class="ngxdocs-page-footer"><ng-content select="[footer]" /></footer>
+      <footer class="ngxdocs-page-footer">
+        <ng-content select="[footer]" />
+      </footer>
     </div>
   `,
 })
@@ -84,7 +91,7 @@ export function redirectDocsRoot(getBase: () => string | null): void {
   router.events
     .pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      takeUntilDestroyed(inject(DestroyRef)),
+      takeUntilDestroyed(inject(DestroyRef))
     )
     .subscribe(() => redirect());
 }

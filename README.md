@@ -16,21 +16,15 @@
   <a href="https://github.com/tarkaworks/ngxdocs/issues"><img alt="Join the community on GitHub" src="https://shieldcn.dev/badge/Join_the_community-GitHub.svg?logo=github&amp;variant=branded&amp;size=xs"></a>
 </p>
 
-[ngxdocs](https://ngxdocs.dev/) is a framework for building documentation
-websites with [Angular](https://angular.dev/) and
-[Analog](https://analogjs.org/).
+[ngxdocs](https://ngxdocs.dev/) is a framework for building documentation websites with [Angular](https://angular.dev/) and [Analog](https://analogjs.org/).
 
 ## Community
 
-The ngxdocs community lives on
-[GitHub](https://github.com/tarkaworks/ngxdocs), where you can
-[report bugs, request features, and share ideas](https://github.com/tarkaworks/ngxdocs/issues).
+The ngxdocs community lives on [GitHub](https://github.com/tarkaworks/ngxdocs), where you can [report bugs, request features, and share ideas](https://github.com/tarkaworks/ngxdocs/issues).
 
 ## Contributing
 
-Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) to get the
-repository running locally and land a change. By participating, you agree to our
-[Code of Conduct](./CODE_OF_CONDUCT.md).
+Contributions are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) to get the repository running locally and land a change. By participating, you agree to our [Code of Conduct](./CODE_OF_CONDUCT.md).
 
 ## Acknowledgements
 

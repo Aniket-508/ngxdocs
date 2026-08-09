@@ -1,15 +1,22 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  signal,
+} from "@angular/core";
 import type {
   BaseTypeTableProps,
+  GenerateTypeTableOptions,
   GeneratedDoc,
   Generator,
-  GenerateTypeTableOptions,
 } from "ngxdocs-typescript";
 
 @Component({
-  selector: "ngxdocs-type-table",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-type-table" },
+  selector: "ngxdocs-type-table",
   styles: `
     :host {
       display: block;
@@ -87,9 +94,9 @@ export interface AutoTypeTableProps extends BaseTypeTableProps {
 }
 
 @Component({
-  selector: "ngxdocs-auto-type-table",
-  imports: [TypeTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TypeTable],
+  selector: "ngxdocs-auto-type-table",
   template: `
     @if (error()) {
       <p role="alert">{{ error() }}</p>
@@ -114,21 +121,27 @@ export class AutoTypeTable {
       const generation = ++this.generation;
       const generator = this.generator();
       const props: BaseTypeTableProps = {
-        path: this.path(),
         name: this.name(),
+        path: this.path(),
         type: this.type(),
       };
       void generator
         .generateTypeTable(props, this.options())
         .then((docs) => {
-          if (generation !== this.generation) return;
+          if (generation !== this.generation) {
+            return;
+          }
           this.docs.set(docs);
           this.error.set(null);
         })
         .catch((error: unknown) => {
-          if (generation !== this.generation) return;
+          if (generation !== this.generation) {
+            return;
+          }
           this.docs.set([]);
-          this.error.set(error instanceof Error ? error.message : String(error));
+          this.error.set(
+            error instanceof Error ? error.message : String(error)
+          );
         });
     });
   }

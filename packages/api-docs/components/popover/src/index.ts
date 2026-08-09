@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  signal,
+} from "@angular/core";
+
 @Component({
-  selector: "ngxdocs-api-popover",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button type="button" (click)="open.set(!open())">{{ label() }}</button>
+  selector: "ngxdocs-api-popover",
+  template: `<button type="button" (click)="open.set(!open())">
+      {{ label() }}
+    </button>
     @if (open()) {
       <div role="dialog"><ng-content /></div>
     }`,
@@ -11,4 +19,8 @@ export class Popover {
   readonly label = input("Open");
   readonly open = signal(false);
 }
-export { Popover as PopoverTrigger, Popover as PopoverContent, Popover as PopoverClose };
+export {
+  Popover as PopoverTrigger,
+  Popover as PopoverContent,
+  Popover as PopoverClose,
+};

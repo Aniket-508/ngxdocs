@@ -11,6 +11,14 @@
     "types": ["node"]
   },
   "exclude": ["src/**/*.spec.ts"],
-  "include": ["src/**/*.ts", "i18n/src/**/*.ts", "server/src/**/*.ts", "ui/src/**/*.ts"],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "include": [
+    "src/**/*.ts",
+    "i18n/src/**/*.ts",
+    "server/src/**/*.ts",
+    "ui/src/**/*.ts"
+  ],
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

@@ -5,6 +5,7 @@ import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
 import type { Transformer } from "unified";
 import { visit } from "unist-util-visit";
+
 import { resolveImageSrc } from "./image-resolver.js";
 
 const processor = remark()
@@ -19,7 +20,9 @@ function remarkResolveImage(): Transformer<Root, Root> {
       pageDir?: string;
       publicDir?: string;
     };
-    if (!pageDir || !publicDir) return;
+    if (!pageDir || !publicDir) {
+      return;
+    }
 
     visit(tree, "image", (node, index, parent) => {
       const resolved = resolveImageSrc(node.url, pageDir, publicDir);
@@ -36,11 +39,11 @@ function remarkResolveImage(): Transformer<Root, Root> {
 export async function markdownToHtml(
   markdown: string,
   pageDir: string,
-  publicDir: string,
+  publicDir: string
 ): Promise<string> {
   const result = await processor.process({
-    value: markdown,
     data: { pageDir, publicDir },
+    value: markdown,
   });
   return String(result);
 }

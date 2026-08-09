@@ -1,67 +1,91 @@
 import { CommonModule, NgComponentOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, Type, computed, input, model } from "@angular/core";
-import { SchemaForm, type SchemaFormSchema, type SchemaFormValue } from "@ngxdocs/schema-form";
-import { sampleTypeNode, type TypeNode } from "./type-tree";
+import type { Type } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  model,
+} from "@angular/core";
+import { SchemaForm } from "@ngxdocs/schema-form";
+import type { SchemaFormSchema, SchemaFormValue } from "@ngxdocs/schema-form";
+
+import { sampleTypeNode } from "./type-tree";
+import type { TypeNode } from "./type-tree";
 
 export function typeNodeToSchema(node: TypeNode): SchemaFormSchema {
   switch (node.type) {
-    case "object":
+    case "object": {
       return {
-        type: "object",
-        title: node.displayName,
+        properties: Object.fromEntries(
+          node.properties.map((property) => [
+            property.name,
+            typeNodeToSchema(property.type),
+          ])
+        ),
         required: node.properties
           .filter((property) => property.required)
           .map((property) => property.name),
-        properties: Object.fromEntries(
-          node.properties.map((property) => [property.name, typeNodeToSchema(property.type)]),
-        ),
+        title: node.displayName,
+        type: "object",
       };
-    case "array":
-      return { type: "array", items: typeNodeToSchema(node.elementType) };
-    case "enum":
+    }
+    case "array": {
+      return { items: typeNodeToSchema(node.elementType), type: "array" };
+    }
+    case "enum": {
       return {
-        type: "string",
         enum: node.members
           .map((member) => member.value)
           .filter((value): value is string | number | boolean =>
-            ["string", "number", "boolean"].includes(typeof value),
+            ["string", "number", "boolean"].includes(typeof value)
           ),
+        type: "string",
       };
-    case "literal":
+    }
+    case "literal": {
       return {
+        enum:
+          typeof node.value === "bigint" ? [String(node.value)] : [node.value],
         type:
           typeof node.value === "boolean"
             ? "boolean"
             : typeof node.value === "number"
               ? "number"
               : "string",
-        enum: typeof node.value === "bigint" ? [String(node.value)] : [node.value],
       };
-    case "boolean":
+    }
+    case "boolean": {
       return { type: "boolean" };
+    }
     case "number":
-    case "bigint":
+    case "bigint": {
       return { type: "number" };
-    case "date":
-      return { type: "string", format: "date" };
-    case "union":
+    }
+    case "date": {
+      return { format: "date", type: "string" };
+    }
+    case "union": {
       return typeNodeToSchema(node.types[0] ?? { type: "unknown" });
-    case "intersection":
+    }
+    case "intersection": {
       return typeNodeToSchema(node.intersection);
+    }
     case "string":
     case "null":
     case "undefined":
     case "unknown":
-    case "never":
+    case "never": {
       return { type: "string" };
+    }
   }
 }
 
 @Component({
-  selector: "ngxdocs-story",
-  imports: [CommonModule, NgComponentOutlet, SchemaForm],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-story" },
+  imports: [CommonModule, NgComponentOutlet, SchemaForm],
+  selector: "ngxdocs-story",
   styles: `
     :host {
       display: grid;
@@ -109,14 +133,16 @@ export interface DefineStoryOptions {
 }
 
 export function defineStory(
-  options: DefineStoryOptions,
+  options: DefineStoryOptions
 ): DefineStoryOptions & { initial: Record<string, unknown> } {
   const sample = sampleTypeNode(options.controls);
   return {
     ...options,
     initial:
       options.initial ??
-      (typeof sample === "object" && sample !== null ? (sample as Record<string, unknown>) : {}),
+      (typeof sample === "object" && sample !== null
+        ? (sample as Record<string, unknown>)
+        : {}),
   };
 }
 
@@ -125,11 +151,16 @@ export interface Cache {
   set<T>(key: string, value: T): Promise<void>;
 }
 
-export function createFileSystemCache(directory = ".ngxdocs/story-cache"): Cache {
+export function createFileSystemCache(
+  directory = ".ngxdocs/story-cache"
+): Cache {
   const pathFor = async (key: string): Promise<string> => {
     const { createHash } = await import("node:crypto");
     const { resolve } = await import("node:path");
-    return resolve(directory, `${createHash("sha256").update(key).digest("hex")}.json`);
+    return resolve(
+      directory,
+      `${createHash("sha256").update(key).digest("hex")}.json`
+    );
   };
   return {
     async get<T>(key: string): Promise<T | undefined> {
@@ -137,7 +168,9 @@ export function createFileSystemCache(directory = ".ngxdocs/story-cache"): Cache
         const { readFile } = await import("node:fs/promises");
         return JSON.parse(await readFile(await pathFor(key), "utf8")) as T;
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+          return undefined;
+        }
         throw error;
       }
     },
@@ -159,11 +192,13 @@ export interface StoryFactoryOptions {
 export interface StoryFactory {
   defineStory(
     urlOrPath: URL | string,
-    options: DefineStoryOptions,
+    options: DefineStoryOptions
   ): ReturnType<typeof defineStory> & { source: string };
 }
 
-export function defineStoryFactory(_options: StoryFactoryOptions = {}): StoryFactory {
+export function defineStoryFactory(
+  _options: StoryFactoryOptions = {}
+): StoryFactory {
   return {
     defineStory(urlOrPath, options) {
       return {

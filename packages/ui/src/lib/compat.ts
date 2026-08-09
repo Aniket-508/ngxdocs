@@ -1,20 +1,33 @@
-import type { DocsPage, SidebarNode } from "ngxdocs-core";
 import {
   BASE_UI_I18N,
   BASE_UI_SEARCH,
   BASE_UI_TREE,
+  NgxdocsSlot,
   createCopyButtonState,
   createFooterItems,
-  createSearchController,
   createScrollTopState,
+  createSearchController,
   defaultBaseUiTranslations,
   injectBaseUiI18n,
   injectBaseUiSearch,
   injectBaseUiTree,
-  NgxdocsSlot,
   provideBaseUi,
-  type BaseUiTranslations,
 } from "@ngxdocs/base-ui";
+import type { BaseUiTranslations } from "@ngxdocs/base-ui";
+import type { DocsPage, SidebarNode } from "ngxdocs-core";
+
+import {
+  Button,
+  Collapsible,
+  DynamicCodeBlock,
+  GitHubInfo,
+  Heading,
+  ImageZoom,
+  InlineToc,
+  NavigationMenu,
+  Popover,
+  ScrollArea,
+} from "./components/advanced";
 import {
   Accordion,
   Banner,
@@ -29,18 +42,6 @@ import {
   Tabs,
   TypeTable,
 } from "./components/primitives";
-import {
-  Button,
-  Collapsible,
-  DynamicCodeBlock,
-  GitHubInfo,
-  Heading,
-  ImageZoom,
-  InlineToc,
-  NavigationMenu,
-  Popover,
-  ScrollArea,
-} from "./components/advanced";
 
 export {
   BASE_UI_I18N,
@@ -98,31 +99,46 @@ export function getSidebarTabs(nodes: readonly SidebarNode[]): SidebarTab[] {
       const first = firstDoc(node.items);
       return [
         {
-          id: slugify(node.label) || `tab-${index}`,
-          label: node.label,
           href: first ? `/docs/${first.id}` : undefined,
+          id: slugify(node.label) || `tab-${index}`,
           items: node.items,
+          label: node.label,
         },
       ];
     }
-    if (node.kind === "doc")
-      return [{ id: node.id, label: node.label, href: `/docs/${node.id}`, items: [node] }];
+    if (node.kind === "doc") {
+      return [
+        {
+          href: `/docs/${node.id}`,
+          id: node.id,
+          items: [node],
+          label: node.label,
+        },
+      ];
+    }
     return [];
   });
 }
 
-export function createPageFooterItems(pages: readonly DocsPage[], slug: string) {
+export function createPageFooterItems(
+  pages: readonly DocsPage[],
+  slug: string
+) {
   return createFooterItems(pages, slug);
 }
 
 function firstDoc(
-  nodes: readonly SidebarNode[],
+  nodes: readonly SidebarNode[]
 ): Extract<SidebarNode, { kind: "doc" }> | undefined {
   for (const node of nodes) {
-    if (node.kind === "doc") return node;
+    if (node.kind === "doc") {
+      return node;
+    }
     if (node.kind === "category") {
       const nested = firstDoc(node.items);
-      if (nested) return nested;
+      if (nested) {
+        return nested;
+      }
     }
   }
   return undefined;
@@ -132,6 +148,6 @@ function slugify(value: string): string {
   return value
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
 }

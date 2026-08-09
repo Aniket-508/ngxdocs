@@ -1,13 +1,10 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to ngxdocs. This guide explains how
-to propose changes and run the project locally.
+Thank you for your interest in contributing to ngxdocs. This guide explains how to propose changes and run the project locally.
 
 ## Guidelines
 
-ngxdocs is an [Nx](https://nx.dev/) monorepo managed with
-[pnpm](https://pnpm.io/) and released with
-[Tegami](https://tegami.fuma-nama.dev/).
+ngxdocs is an [Nx](https://nx.dev/) monorepo managed with [pnpm](https://pnpm.io/) and released with [Tegami](https://tegami.fuma-nama.dev/).
 
 ### Before submitting
 
@@ -19,21 +16,15 @@ ngxdocs is an [Nx](https://nx.dev/) monorepo managed with
 
 ### New features
 
-Open a feature request before starting a significant feature. Describe the use
-case, expected behavior, and any alternatives you considered. Once the proposal
-has been discussed, submit a focused pull request.
+Open a feature request before starting a significant feature. Describe the use case, expected behavior, and any alternatives you considered. Once the proposal has been discussed, submit a focused pull request.
 
 ### Bug fixes
 
-Include clear reproduction steps and describe the expected and actual behavior.
-Link the related issue when one exists, and add or update tests that demonstrate
-the fix where practical.
+Include clear reproduction steps and describe the expected and actual behavior. Link the related issue when one exists, and add or update tests that demonstrate the fix where practical.
 
 ### Documentation
 
-Documentation contributions are welcome. Check technical accuracy, spelling,
-links, and examples before submitting. The documentation source is located in
-[`apps/docs/src/content`](./apps/docs/src/content).
+Documentation contributions are welcome. Check technical accuracy, spelling, links, and examples before submitting. The documentation source is located in [`apps/docs/src/content`](./apps/docs/src/content).
 
 ## Local development
 

@@ -1,19 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-import { createPreviewPlan, createPreviewStore, previewVitePlugin } from "./index";
+
 import {
   configSchema,
   defineConfig,
   layoutConfigSchema,
   projectConfigSchema,
 } from "../config/src/index";
+import {
+  createPreviewPlan,
+  createPreviewStore,
+  previewVitePlugin,
+} from "./index";
 
 describe("ngxdocs preview", () => {
   it("normalizes preview configuration", () => {
     const plan = createPreviewPlan({
-      root: "/project",
-      contentDir: "content",
       basePath: "/handbook/",
+      contentDir: "content",
       port: 5000,
+      root: "/project",
     });
     expect(plan.contentDir).toBe("/project/content");
     expect(plan.basePath).toBe("/handbook");
@@ -33,24 +38,36 @@ describe("ngxdocs preview", () => {
 
   it("emits a Vite custom event for content updates", () => {
     const send = vi.fn();
-    const plugin = previewVitePlugin({ root: "/project", contentDir: "content" });
-    plugin.handleHotUpdate({ file: "/project/content/guide.md", server: { ws: { send } } });
-    expect(send).toHaveBeenCalledWith(expect.objectContaining({ event: "ngxdocs:content-update" }));
+    const plugin = previewVitePlugin({
+      contentDir: "content",
+      root: "/project",
+    });
+    plugin.handleHotUpdate({
+      file: "/project/content/guide.md",
+      server: { ws: { send } },
+    });
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "ngxdocs:content-update" })
+    );
   });
 
   it("matches the public Fumadocs preview config schemas and defaults", () => {
     expect(defineConfig()).toEqual({});
     expect(configSchema.parse({})).toEqual({
-      layout: {},
-      content: { unsafe_disableFileSystemChecks: false },
       ai: { ratelimit: true },
+      content: { unsafe_disableFileSystemChecks: false },
+      layout: {},
     });
-    expect(projectConfigSchema.parse({ name: "guide", dir: "content" })).toEqual({
-      name: "guide",
+    expect(
+      projectConfigSchema.parse({ dir: "content", name: "guide" })
+    ).toEqual({
       dir: "content",
+      name: "guide",
       watch: true,
     });
-    expect(layoutConfigSchema.parse({ presets: { md: "flux" } }).presets?.md).toBe("flux");
+    expect(
+      layoutConfigSchema.parse({ presets: { md: "flux" } }).presets?.md
+    ).toBe("flux");
     expect(() => layoutConfigSchema.parse({ base: "invalid" })).toThrow();
   });
 });

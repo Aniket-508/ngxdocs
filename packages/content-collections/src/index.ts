@@ -1,9 +1,9 @@
-import {
-  createSource,
-  type DocsContentFile,
-  type DocsFrontmatter,
-  type DocsSource,
-  type DocsTocItem,
+import { createSource } from "ngxdocs-core";
+import type {
+  DocsContentFile,
+  DocsFrontmatter,
+  DocsSource,
+  DocsTocItem,
 } from "ngxdocs-core";
 
 export interface ContentCollectionMeta {
@@ -23,27 +23,32 @@ export type ContentCollectionVirtualFile<Docs, Meta> =
   | { type: "page"; data: Docs; path: string }
   | { type: "meta"; data: Meta; path: string };
 
-export function createMDXSource<Docs extends BaseDocsData, Meta extends BaseMetaData>(
+export function createMDXSource<
+  Docs extends BaseDocsData,
+  Meta extends BaseMetaData,
+>(
   allDocs: readonly Docs[],
-  allMetas: readonly Meta[],
-): { files: Array<ContentCollectionVirtualFile<Docs, Meta>> } {
+  allMetas: readonly Meta[]
+): { files: ContentCollectionVirtualFile<Docs, Meta>[] } {
   return {
     files: [
       ...allDocs.map((data) => ({
-        type: "page" as const,
         data,
         path: data._meta.filePath,
+        type: "page" as const,
       })),
       ...allMetas.map((data) => ({
-        type: "meta" as const,
         data,
         path: data._meta.filePath,
+        type: "meta" as const,
       })),
     ],
   };
 }
 
-export interface ContentCollectionDocument<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface ContentCollectionDocument<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   readonly _meta?: {
     readonly filePath?: string;
     readonly path?: string;
@@ -68,7 +73,10 @@ export interface ContentCollectionsOptions<
   basePath?: string;
   localeCodes?: readonly string[];
   fileName?: (document: TDocument, index: number) => string;
-  transform?: (document: TDocument, index: number) => DocsContentFile<TFrontmatter>;
+  transform?: (
+    document: TDocument,
+    index: number
+  ) => DocsContentFile<TFrontmatter>;
 }
 
 export interface NgxdocsCollectionConfiguration<
@@ -77,7 +85,9 @@ export interface NgxdocsCollectionConfiguration<
 > {
   readonly name: string;
   readonly options: ContentCollectionsOptions<TDocument, TFrontmatter>;
-  transform(documents: readonly TDocument[]): readonly DocsContentFile<TFrontmatter>[];
+  transform(
+    documents: readonly TDocument[]
+  ): readonly DocsContentFile<TFrontmatter>[];
 }
 
 export function defineNgxdocsCollection<
@@ -85,7 +95,7 @@ export function defineNgxdocsCollection<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
 >(
   name: string,
-  options: ContentCollectionsOptions<TDocument, TFrontmatter> = {},
+  options: ContentCollectionsOptions<TDocument, TFrontmatter> = {}
 ): NgxdocsCollectionConfiguration<TDocument, TFrontmatter> {
   return {
     name,
@@ -99,20 +109,24 @@ export function adaptContentCollection<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
 >(
   documents: readonly TDocument[],
-  options: ContentCollectionsOptions<TDocument, TFrontmatter> = {},
+  options: ContentCollectionsOptions<TDocument, TFrontmatter> = {}
 ): DocsContentFile<TFrontmatter>[] {
   return documents.map((document, index) => {
-    if (options.transform) return options.transform(document, index);
+    if (options.transform) {
+      return options.transform(document, index);
+    }
     const attributes = {
       ...(document.frontmatter ?? document.attributes),
       ...(document.title === undefined ? {} : { title: document.title }),
-      ...(document.description === undefined ? {} : { description: document.description }),
+      ...(document.description === undefined
+        ? {}
+        : { description: document.description }),
     } as TFrontmatter;
     return {
+      attributes,
+      content: document.content ?? document.body ?? document.html ?? "",
       filename: resolveDocumentFileName(document, index, options.fileName),
       slug: document.slug,
-      content: document.content ?? document.body ?? document.html ?? "",
-      attributes,
       toc: document.toc,
     };
   });
@@ -123,7 +137,7 @@ export function createContentCollectionSource<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
 >(
   documents: readonly TDocument[],
-  options: ContentCollectionsOptions<TDocument, TFrontmatter> = {},
+  options: ContentCollectionsOptions<TDocument, TFrontmatter> = {}
 ): DocsSource {
   return createSource(adaptContentCollection(documents, options), options);
 }
@@ -131,7 +145,7 @@ export function createContentCollectionSource<
 function resolveDocumentFileName<TDocument extends ContentCollectionDocument>(
   document: TDocument,
   index: number,
-  custom?: (document: TDocument, index: number) => string,
+  custom?: (document: TDocument, index: number) => string
 ): string {
   const value =
     custom?.(document, index) ??
@@ -141,7 +155,7 @@ function resolveDocumentFileName<TDocument extends ContentCollectionDocument>(
     document.slug;
   if (!value) {
     throw new TypeError(
-      `Content Collections document at index ${index} needs a slug, _meta path, or fileName adapter.`,
+      `Content Collections document at index ${index} needs a slug, _meta path, or fileName adapter.`
     );
   }
   return /\.(?:md|mdx)$/.test(value) ? value : `${value}.md`;

@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  output,
+  signal,
+} from "@angular/core";
 import { executeOpenApiRequest } from "ngxdocs-openapi";
 
 export interface FetchResponseResult {
@@ -21,8 +27,8 @@ export function createBrowserFetcher(options: BrowserFetcherOptions = {}) {
 }
 
 @Component({
-  selector: "ngxdocs-openapi-playground",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-openapi-playground",
   template: `<button type="button" (click)="send()" [disabled]="loading()">
       {{ loading() ? "Sending…" : "Send" }}
     </button>

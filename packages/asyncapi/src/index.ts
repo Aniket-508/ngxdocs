@@ -1,10 +1,11 @@
 import { Component, computed, input, signal } from "@angular/core";
-import { JsonSchemaView, resolveJsonPointer, type JsonSchema } from "@ngxdocs/api-docs";
-import {
-  createSource,
-  type DocsContentFile,
-  type DocsFrontmatter,
-  type DocsSource,
+import { JsonSchemaView, resolveJsonPointer } from "@ngxdocs/api-docs";
+import type { JsonSchema } from "@ngxdocs/api-docs";
+import { createSource } from "ngxdocs-core";
+import type {
+  DocsContentFile,
+  DocsFrontmatter,
+  DocsSource,
 } from "ngxdocs-core";
 import { parse as parseYaml } from "yaml";
 
@@ -20,9 +21,16 @@ export interface AsyncApiMessage {
   contentType?: string;
   headers?: JsonSchema;
   payload?: JsonSchema;
-  examples?: Array<{ name?: string; summary?: string; payload?: unknown; headers?: unknown }>;
-  traits?: Array<AsyncApiMessage | AsyncApiReferenceObject>;
-  correlationId?: { description?: string; location: string } | AsyncApiReferenceObject;
+  examples?: {
+    name?: string;
+    summary?: string;
+    payload?: unknown;
+    headers?: unknown;
+  }[];
+  traits?: (AsyncApiMessage | AsyncApiReferenceObject)[];
+  correlationId?:
+    | { description?: string; location: string }
+    | AsyncApiReferenceObject;
 }
 
 export interface AsyncApiChannel {
@@ -39,11 +47,11 @@ export interface AsyncApiV2Operation {
   operationId?: string;
   summary?: string;
   description?: string;
-  tags?: Array<{ name: string }>;
+  tags?: { name: string }[];
   message?:
     | AsyncApiMessage
     | AsyncApiReferenceObject
-    | { oneOf: Array<AsyncApiMessage | AsyncApiReferenceObject> };
+    | { oneOf: (AsyncApiMessage | AsyncApiReferenceObject)[] };
   bindings?: Record<string, unknown>;
 }
 
@@ -53,10 +61,10 @@ export interface AsyncApiOperation {
   title?: string;
   summary?: string;
   description?: string;
-  tags?: Array<{ name: string }>;
-  messages?: Array<AsyncApiMessage | AsyncApiReferenceObject>;
+  tags?: { name: string }[];
+  messages?: (AsyncApiMessage | AsyncApiReferenceObject)[];
   bindings?: Record<string, unknown>;
-  traits?: Array<Partial<AsyncApiOperation> | AsyncApiReferenceObject>;
+  traits?: (Partial<AsyncApiOperation> | AsyncApiReferenceObject)[];
 }
 
 export interface AsyncApiServer {
@@ -66,7 +74,10 @@ export interface AsyncApiServer {
   protocolVersion?: string;
   pathname?: string;
   description?: string;
-  variables?: Record<string, { default?: string; enum?: string[]; description?: string }>;
+  variables?: Record<
+    string,
+    { default?: string; enum?: string[]; description?: string }
+  >;
   bindings?: Record<string, unknown>;
 }
 
@@ -101,7 +112,7 @@ export interface AsyncApiOperationEntry {
 export interface AsyncApiBindingEntry {
   readonly protocol: string;
   readonly version?: string;
-  readonly values: ReadonlyArray<{ name: string; value: unknown }>;
+  readonly values: readonly { name: string; value: unknown }[];
 }
 
 export interface GeneratedAsyncApiFile {
@@ -136,11 +147,18 @@ export interface Config extends AsyncApiSourceOptions {
   output: string;
   watch?: boolean;
   index?: {
-    items: GenerateFilesIndexItem[] | ((context: BeforeWriteContext) => GenerateFilesIndexItem[]);
-    url: ((filePath: string) => string) | { baseUrl: string; contentDir: string };
+    items:
+      | GenerateFilesIndexItem[]
+      | ((context: BeforeWriteContext) => GenerateFilesIndexItem[]);
+    url:
+      | ((filePath: string) => string)
+      | { baseUrl: string; contentDir: string };
   };
   meta?: boolean | { folderStyle?: "folder" | "separator" };
-  beforeWrite?: (this: BeforeWriteContext, files: OutputFile[]) => void | Promise<void>;
+  beforeWrite?: (
+    this: BeforeWriteContext,
+    files: OutputFile[]
+  ) => void | Promise<void>;
 }
 
 export interface BeforeWriteContext {
@@ -171,13 +189,17 @@ export interface GeneratedPageProps {
 
 export async function loadAsyncApiDocument(
   input: string | AsyncApiDocument,
-  options: { fetch?: typeof fetch; cwd?: string } = {},
+  options: { fetch?: typeof fetch; cwd?: string } = {}
 ): Promise<AsyncApiDocument> {
-  if (typeof input !== "string") return input;
+  if (typeof input !== "string") {
+    return input;
+  }
   let source = input;
   if (/^https?:\/\//.test(input)) {
     const response = await (options.fetch ?? fetch)(input);
-    if (!response.ok) throw new Error(`Failed to load AsyncAPI document (${response.status})`);
+    if (!response.ok) {
+      throw new Error(`Failed to load AsyncAPI document (${response.status})`);
+    }
     source = await response.text();
   } else if (
     !input.includes("\n") &&
@@ -188,64 +210,79 @@ export async function loadAsyncApiDocument(
       import("node:fs/promises"),
       import("node:path"),
     ]);
-    source = await readFile(path.resolve(options.cwd ?? process.cwd(), input), "utf8");
+    source = await readFile(
+      path.resolve(options.cwd ?? process.cwd(), input),
+      "utf8"
+    );
   }
   const document = parseYaml(source) as AsyncApiDocument;
-  if (!document?.asyncapi) throw new Error("Invalid AsyncAPI document: missing asyncapi version");
+  if (!document?.asyncapi) {
+    throw new Error("Invalid AsyncAPI document: missing asyncapi version");
+  }
   return document;
 }
 
-export function mergeAsyncApiTraits<T extends object>(target: T, traits: readonly object[]): T {
-  return traits.reduce<T>((value, trait) => mergeTraitLayer(value, trait) as T, target);
+export function mergeAsyncApiTraits<T extends object>(
+  target: T,
+  traits: readonly object[]
+): T {
+  return traits.reduce<T>(
+    (value, trait) => mergeTraitLayer(value, trait) as T,
+    target
+  );
 }
 
 export function getAsyncApiBindings(
-  bindings: Record<string, unknown> = {},
+  bindings: Record<string, unknown> = {}
 ): AsyncApiBindingEntry[] {
   return Object.entries(bindings).map(([protocol, raw]) => {
     const record = isRecord(raw) ? raw : { value: raw };
     const version =
-      typeof record["bindingVersion"] === "string" ? record["bindingVersion"] : undefined;
+      typeof record["bindingVersion"] === "string"
+        ? record["bindingVersion"]
+        : undefined;
     return {
       protocol,
-      version,
       values: Object.entries(record)
         .filter(([name]) => name !== "bindingVersion")
         .map(([name, value]) => ({ name, value })),
+      version,
     };
   });
 }
 
 export function generateAsyncApiFiles(
   document: AsyncApiDocument,
-  options: GenerateAsyncApiFilesOptions = {},
+  options: GenerateAsyncApiFilesOptions = {}
 ): GeneratedAsyncApiFile[] {
   const operations = getAsyncApiOperations(document);
   const files = operations.map((operation) => ({
-    path: `${slugify(operation.id)}.md`,
     content: operationToMarkdown(operation),
+    path: `${slugify(operation.id)}.md`,
   }));
   if (options.includeIndex !== false) {
     files.unshift({
-      path: "index.md",
       content: `# ${document.info.title}\n\n${document.info.description ?? ""}\n\n${operations
-        .map((operation) => `- [${operation.summary}](./${slugify(operation.id)})`)
+        .map(
+          (operation) => `- [${operation.summary}](./${slugify(operation.id)})`
+        )
         .join("\n")}`,
+      path: "index.md",
     });
   }
   if (options.includeMeta) {
     files.push({
-      path: "meta.json",
       content: JSON.stringify(
         {
-          title: document.info.title,
           pages: files
             .filter((file) => file.path.endsWith(".md"))
             .map((file) => file.path.replace(/\.md$/, "")),
+          title: document.info.title,
         },
         null,
-        2,
+        2
       ),
+      path: "meta.json",
     });
   }
   return files;
@@ -254,7 +291,7 @@ export function generateAsyncApiFiles(
 export async function writeAsyncApiFiles(
   document: AsyncApiDocument,
   output: string,
-  options: GenerateAsyncApiFilesOptions = {},
+  options: GenerateAsyncApiFilesOptions = {}
 ): Promise<GeneratedAsyncApiFile[]> {
   const [{ mkdir, writeFile }, path] = await Promise.all([
     import("node:fs/promises"),
@@ -266,7 +303,7 @@ export async function writeAsyncApiFiles(
       const destination = path.join(output, file.path);
       await mkdir(path.dirname(destination), { recursive: true });
       await writeFile(destination, file.content, "utf8");
-    }),
+    })
   );
   return files;
 }
@@ -284,23 +321,27 @@ export async function generateFiles(options: Config): Promise<void> {
         const destination = path.join(options.output, file.path);
         await mkdir(path.dirname(destination), { recursive: true });
         await writeFile(destination, file.content, "utf8");
-      }),
+      })
     );
   };
 
   await write();
   if (options.watch) {
     const { watch } = await import("node:fs");
-    for (const target of options.input._getWatchPaths()) watch(target, () => void write());
+    for (const target of options.input._getWatchPaths()) {
+      watch(target, () => void write());
+    }
   }
 }
 
 export async function generateFilesOnly(
-  options: Omit<Config, "output"> & { output?: string },
+  options: Omit<Config, "output"> & { output?: string }
 ): Promise<OutputFile[]> {
   const schemas = await options.input.getSchemas();
   const schemaEntries = Object.entries(schemas);
-  if (schemaEntries.length === 0) throw new Error("No input files found.");
+  if (schemaEntries.length === 0) {
+    throw new Error("No input files found.");
+  }
 
   const files: OutputFile[] = [];
   const generated: Record<string, OutputFile[]> = {};
@@ -308,7 +349,9 @@ export async function generateFilesOnly(
   const many = schemaEntries.length > 1;
   for (const [id, schema] of schemaEntries) {
     const operations = getAsyncApiOperations(schema.bundled);
-    const prefix = many ? `${slugify(id.replace(/\.(?:ya?ml|json)$/i, ""))}/` : "";
+    const prefix = many
+      ? `${slugify(id.replace(/\.(?:ya?ml|json)$/i, ""))}/`
+      : "";
     const output = generateAsyncApiFiles(schema.bundled, {
       ...options,
       includeIndex: false,
@@ -322,7 +365,6 @@ export async function generateFilesOnly(
   const context: BeforeWriteContext = { generated, generatedEntries };
   if (options.meta) {
     files.push({
-      path: "meta.json",
       content: JSON.stringify(
         {
           pages: files
@@ -330,8 +372,9 @@ export async function generateFilesOnly(
             .map((file) => file.path.replace(/\.md$/, "")),
         },
         null,
-        2,
+        2
       ),
+      path: "meta.json",
     });
   }
   if (options.index) {
@@ -340,7 +383,8 @@ export async function generateFilesOnly(
         ? options.index.items(context)
         : options.index.items;
     for (const item of items) {
-      const candidates = item.only?.flatMap((id) => generated[id] ?? []) ?? files;
+      const candidates =
+        item.only?.flatMap((id) => generated[id] ?? []) ?? files;
       const links = candidates
         .filter((file) => file.path.endsWith(".md"))
         .map((file) => {
@@ -351,8 +395,8 @@ export async function generateFilesOnly(
           return `- [${file.path.replace(/\.md$/, "")} ](${href})`;
         });
       files.push({
-        path: /\.[a-z]+$/i.test(item.path) ? item.path : `${item.path}.md`,
         content: `# ${item.title ?? "Overview"}\n\n${item.description ?? ""}\n\n${links.join("\n")}`,
+        path: /\.[a-z]+$/i.test(item.path) ? item.path : `${item.path}.md`,
       });
     }
   }
@@ -366,26 +410,34 @@ export interface AsyncApiSourceOptions {
   groupBy?: "channel" | "tag";
 }
 
-export function getAsyncApiOperations(document: AsyncApiDocument): AsyncApiOperationEntry[] {
+export function getAsyncApiOperations(
+  document: AsyncApiDocument
+): AsyncApiOperationEntry[] {
   const output: AsyncApiOperationEntry[] = [];
   for (const [id, operation] of Object.entries(document.operations ?? {})) {
     const resolvedOperation = applyOperationTraits(document, operation);
-    const channel = resolveObject<AsyncApiChannel>(document, resolvedOperation.channel);
+    const channel = resolveObject<AsyncApiChannel>(
+      document,
+      resolvedOperation.channel
+    );
     const channelId =
-      referenceName(resolvedOperation.channel) ?? findChannelId(document, channel) ?? id;
+      referenceName(resolvedOperation.channel) ??
+      findChannelId(document, channel) ??
+      id;
     output.push({
-      id,
       action: resolvedOperation.action,
-      channelId,
       address: channel.address ?? channelId,
-      summary: resolvedOperation.summary ?? resolvedOperation.title ?? idToLabel(id),
+      bindings: resolvedOperation.bindings ?? channel.bindings,
+      channelId,
       description: resolvedOperation.description ?? channel.description,
-      tags: resolvedOperation.tags?.map((tag) => tag.name) ?? [],
+      id,
       messages: resolveMessages(
         document,
-        resolvedOperation.messages ?? Object.values(channel.messages ?? {}),
+        resolvedOperation.messages ?? Object.values(channel.messages ?? {})
       ),
-      bindings: resolvedOperation.bindings ?? channel.bindings,
+      summary:
+        resolvedOperation.summary ?? resolvedOperation.title ?? idToLabel(id),
+      tags: resolvedOperation.tags?.map((tag) => tag.name) ?? [],
     });
   }
 
@@ -395,18 +447,20 @@ export function getAsyncApiOperations(document: AsyncApiDocument): AsyncApiOpera
       ["subscribe", "receive"],
     ] as const) {
       const operation = channel[key];
-      if (!operation) continue;
+      if (!operation) {
+        continue;
+      }
       const id = operation.operationId ?? `${action}-${channelId}`;
       output.push({
-        id,
         action,
-        channelId,
         address: channel.address ?? channelId,
-        summary: operation.summary ?? idToLabel(id),
-        description: operation.description ?? channel.description,
-        tags: operation.tags?.map((tag) => tag.name) ?? [],
-        messages: resolveV2Messages(document, operation.message),
         bindings: operation.bindings ?? channel.bindings,
+        channelId,
+        description: operation.description ?? channel.description,
+        id,
+        messages: resolveV2Messages(document, operation.message),
+        summary: operation.summary ?? idToLabel(id),
+        tags: operation.tags?.map((tag) => tag.name) ?? [],
       });
     }
   }
@@ -414,117 +468,53 @@ export function getAsyncApiOperations(document: AsyncApiDocument): AsyncApiOpera
 }
 
 export function resolveAsyncApiServerUrl(server: AsyncApiServer): string {
-  const template = server.url ?? [server.host, server.pathname].filter(Boolean).join("");
+  const template =
+    server.url ?? [server.host, server.pathname].filter(Boolean).join("");
   const resolved = Object.entries(server.variables ?? {}).reduce(
     (value, [name, variable]) =>
-      value.replaceAll(`{${name}}`, variable.default ?? variable.enum?.[0] ?? `{${name}}`),
-    template,
+      value.replaceAll(
+        `{${name}}`,
+        variable.default ?? variable.enum?.[0] ?? `{${name}}`
+      ),
+    template
   );
-  return resolved.includes("://") ? resolved : `${server.protocol}://${resolved}`;
+  return resolved.includes("://")
+    ? resolved
+    : `${server.protocol}://${resolved}`;
 }
 
 export function createAsyncApiSource(
   document: AsyncApiDocument,
-  options: AsyncApiSourceOptions = {},
+  options: AsyncApiSourceOptions = {}
 ): DocsSource {
   const operations = getAsyncApiOperations(document);
-  const files: DocsContentFile<DocsFrontmatter>[] = operations.map((operation, index) => ({
-    filename: `${slugify(operation.id)}.md`,
-    slug: slugify(operation.id),
-    attributes: {
-      title: operation.summary,
-      description: operation.description,
-      section: options.groupBy === "tag" ? (operation.tags[0] ?? "AsyncAPI") : operation.channelId,
-      sectionOrder: 60,
-      order: index,
-      badge: operation.action,
-    },
-    content: operationToMarkdown(operation),
-  }));
-  return createSource(files, { basePath: options.basePath ?? "/docs/asyncapi" });
+  const files: DocsContentFile<DocsFrontmatter>[] = operations.map(
+    (operation, index) => ({
+      attributes: {
+        badge: operation.action,
+        description: operation.description,
+        order: index,
+        section:
+          options.groupBy === "tag"
+            ? (operation.tags[0] ?? "AsyncAPI")
+            : operation.channelId,
+        sectionOrder: 60,
+        title: operation.summary,
+      },
+      content: operationToMarkdown(operation),
+      filename: `${slugify(operation.id)}.md`,
+      slug: slugify(operation.id),
+    })
+  );
+  return createSource(files, {
+    basePath: options.basePath ?? "/docs/asyncapi",
+  });
 }
 
 @Component({
-  selector: "ngxdocs-asyncapi-reference",
-  imports: [JsonSchemaView],
   host: { class: "ngxdocs-asyncapi" },
-  template: `
-    <header>
-      <p>AsyncAPI {{ document().asyncapi }}</p>
-      <h1>{{ document().info.title }}</h1>
-      <span>v{{ document().info.version }}</span>
-      @if (document().info.description) {
-        <p>{{ document().info.description }}</p>
-      }
-    </header>
-    @if (servers().length) {
-      <label>
-        Server
-        <select (change)="selectedServer.set(+$any($event.target).value)">
-          @for (server of servers(); track server[0]; let index = $index) {
-            <option [value]="index">{{ server[0] }} · {{ serverUrl(server[1]) }}</option>
-          }
-        </select>
-      </label>
-    }
-    <nav aria-label="AsyncAPI operations">
-      @for (operation of operations(); track operation.id; let index = $index) {
-        <button
-          type="button"
-          (click)="selected.set(index)"
-          [attr.data-active]="selected() === index"
-        >
-          <span [attr.data-action]="operation.action">{{ operation.action }}</span>
-          <code>{{ operation.address }}</code>
-        </button>
-      }
-    </nav>
-    @if (activeOperation(); as operation) {
-      <article>
-        <p>
-          <strong>{{ operation.action }}</strong> <code>{{ operation.address }}</code>
-        </p>
-        <h2>{{ operation.summary }}</h2>
-        @if (operation.description) {
-          <p>{{ operation.description }}</p>
-        }
-        @for (binding of bindingEntries(operation.bindings); track binding.protocol) {
-          <details class="binding">
-            <summary>{{ binding.protocol }} binding {{ binding.version || "" }}</summary>
-            @for (entry of binding.values; track entry.name) {
-              <p>
-                <code>{{ entry.name }}</code
-                >: {{ displayValue(entry.value) }}
-              </p>
-            } @empty {
-              <p>No additional configuration for this binding.</p>
-            }
-          </details>
-        }
-        @for (message of operation.messages; track message.name ?? message.title ?? $index) {
-          <section class="message">
-            <p>Message</p>
-            <h3>{{ message.title || message.name || "Message" }}</h3>
-            @if (message.description) {
-              <p>{{ message.description }}</p>
-            }
-            @if (correlation(message); as value) {
-              <p>
-                <strong>Correlation ID</strong> <code>{{ value.location }}</code>
-              </p>
-            }
-            @if (message.payload; as payload) {
-              <ngxdocs-json-schema
-                [schema]="payload"
-                [document]="schemaDocument()"
-                title="Payload"
-              />
-            }
-          </section>
-        }
-      </article>
-    }
-  `,
+  imports: [JsonSchemaView],
+  selector: "ngxdocs-asyncapi-reference",
   styles: `
     :host {
       display: grid;
@@ -585,6 +575,97 @@ export function createAsyncApiSource(
       }
     }
   `,
+  template: `
+    <header>
+      <p>AsyncAPI {{ document().asyncapi }}</p>
+      <h1>{{ document().info.title }}</h1>
+      <span>v{{ document().info.version }}</span>
+      @if (document().info.description) {
+        <p>{{ document().info.description }}</p>
+      }
+    </header>
+    @if (servers().length) {
+      <label>
+        Server
+        <select (change)="selectedServer.set(+$any($event.target).value)">
+          @for (server of servers(); track server[0]; let index = $index) {
+            <option [value]="index">
+              {{ server[0] }} · {{ serverUrl(server[1]) }}
+            </option>
+          }
+        </select>
+      </label>
+    }
+    <nav aria-label="AsyncAPI operations">
+      @for (operation of operations(); track operation.id; let index = $index) {
+        <button
+          type="button"
+          (click)="selected.set(index)"
+          [attr.data-active]="selected() === index"
+        >
+          <span [attr.data-action]="operation.action">{{
+            operation.action
+          }}</span>
+          <code>{{ operation.address }}</code>
+        </button>
+      }
+    </nav>
+    @if (activeOperation(); as operation) {
+      <article>
+        <p>
+          <strong>{{ operation.action }}</strong>
+          <code>{{ operation.address }}</code>
+        </p>
+        <h2>{{ operation.summary }}</h2>
+        @if (operation.description) {
+          <p>{{ operation.description }}</p>
+        }
+        @for (
+          binding of bindingEntries(operation.bindings);
+          track binding.protocol
+        ) {
+          <details class="binding">
+            <summary>
+              {{ binding.protocol }} binding {{ binding.version || "" }}
+            </summary>
+            @for (entry of binding.values; track entry.name) {
+              <p>
+                <code>{{ entry.name }}</code
+                >: {{ displayValue(entry.value) }}
+              </p>
+            } @empty {
+              <p>No additional configuration for this binding.</p>
+            }
+          </details>
+        }
+        @for (
+          message of operation.messages;
+          track message.name ?? message.title ?? $index
+        ) {
+          <section class="message">
+            <p>Message</p>
+            <h3>{{ message.title || message.name || "Message" }}</h3>
+            @if (message.description) {
+              <p>{{ message.description }}</p>
+            }
+            @if (correlation(message); as value) {
+              <p>
+                <strong>Correlation ID</strong>
+                <code>{{ value.location }}</code>
+              </p>
+            }
+            @if (message.payload; as payload) {
+              <ngxdocs-json-schema
+                [schema]="payload"
+                [document]="schemaDocument()"
+                title="Payload"
+              />
+            }
+          </section>
+        }
+      </article>
+    }
+  `,
 })
 export class AsyncApiReference {
   readonly document = input.required<AsyncApiDocument>();
@@ -592,7 +673,9 @@ export class AsyncApiReference {
   readonly selectedServer = signal(0);
   readonly operations = computed(() => getAsyncApiOperations(this.document()));
   readonly activeOperation = computed(() => this.operations()[this.selected()]);
-  readonly servers = computed(() => Object.entries(this.document().servers ?? {}));
+  readonly servers = computed(() =>
+    Object.entries(this.document().servers ?? {})
+  );
 
   serverUrl(server: AsyncApiServer): string {
     return resolveAsyncApiServerUrl(server);
@@ -602,8 +685,12 @@ export class AsyncApiReference {
     return getAsyncApiBindings(bindings);
   }
 
-  correlation(message: AsyncApiMessage): { description?: string; location: string } | undefined {
-    if (!message.correlationId) return undefined;
+  correlation(
+    message: AsyncApiMessage
+  ): { description?: string; location: string } | undefined {
+    if (!message.correlationId) {
+      return undefined;
+    }
     return resolveObject(this.document(), message.correlationId);
   }
 
@@ -618,21 +705,30 @@ export class AsyncApiReference {
 
 function resolveMessages(
   document: AsyncApiDocument,
-  messages: Array<AsyncApiMessage | AsyncApiReferenceObject>,
+  messages: (AsyncApiMessage | AsyncApiReferenceObject)[]
 ): AsyncApiMessage[] {
-  return messages.map((message) => applyMessageTraits(document, resolveObject(document, message)));
+  return messages.map((message) =>
+    applyMessageTraits(document, resolveObject(document, message))
+  );
 }
 
 function resolveV2Messages(
   document: AsyncApiDocument,
-  message: AsyncApiV2Operation["message"],
+  message: AsyncApiV2Operation["message"]
 ): AsyncApiMessage[] {
-  if (!message) return [];
-  if ("oneOf" in message) return resolveMessages(document, message.oneOf);
+  if (!message) {
+    return [];
+  }
+  if ("oneOf" in message) {
+    return resolveMessages(document, message.oneOf);
+  }
   return resolveMessages(document, [message]);
 }
 
-function resolveObject<T>(document: AsyncApiDocument, value: T | AsyncApiReferenceObject): T {
+function resolveObject<T>(
+  document: AsyncApiDocument,
+  value: T | AsyncApiReferenceObject
+): T {
   if (value && typeof value === "object" && "$ref" in value) {
     return resolveJsonPointer(document, value.$ref) as T;
   }
@@ -641,31 +737,42 @@ function resolveObject<T>(document: AsyncApiDocument, value: T | AsyncApiReferen
 
 function applyOperationTraits(
   document: AsyncApiDocument,
-  operation: AsyncApiOperation,
+  operation: AsyncApiOperation
 ): AsyncApiOperation {
-  if (!operation.traits?.length) return operation;
+  if (!operation.traits?.length) {
+    return operation;
+  }
   const { traits, ...target } = operation;
   return mergeAsyncApiTraits(
     target,
-    traits.map((trait) => resolveObject(document, trait)),
+    traits.map((trait) => resolveObject(document, trait))
   );
 }
 
-function applyMessageTraits(document: AsyncApiDocument, message: AsyncApiMessage): AsyncApiMessage {
-  if (!message.traits?.length) return message;
+function applyMessageTraits(
+  document: AsyncApiDocument,
+  message: AsyncApiMessage
+): AsyncApiMessage {
+  if (!message.traits?.length) {
+    return message;
+  }
   const { traits, ...target } = message;
   return mergeAsyncApiTraits(
     target,
-    traits.map((trait) => resolveObject(document, trait)),
+    traits.map((trait) => resolveObject(document, trait))
   );
 }
 
-function mergeTraitLayer(target: object, trait: object): Record<string, unknown> {
+function mergeTraitLayer(
+  target: object,
+  trait: object
+): Record<string, unknown> {
   const result: Record<string, unknown> = { ...trait, ...target };
   for (const [key, traitValue] of Object.entries(trait)) {
     const targetValue = (target as Record<string, unknown>)[key];
-    if (isRecord(targetValue) && isRecord(traitValue))
+    if (isRecord(targetValue) && isRecord(traitValue)) {
       result[key] = mergeTraitLayer(targetValue, traitValue);
+    }
   }
   delete result["traits"];
   return result;
@@ -675,14 +782,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function referenceName(value: AsyncApiChannel | AsyncApiReferenceObject): string | undefined {
-  if (!("$ref" in value)) return undefined;
+function referenceName(
+  value: AsyncApiChannel | AsyncApiReferenceObject
+): string | undefined {
+  if (!("$ref" in value)) {
+    return undefined;
+  }
   const parts = value.$ref.split("/");
-  return parts[parts.length - 1];
+  return parts.at(-1);
 }
 
-function findChannelId(document: AsyncApiDocument, target: AsyncApiChannel): string | undefined {
-  return Object.entries(document.channels ?? {}).find(([, channel]) => channel === target)?.[0];
+function findChannelId(
+  document: AsyncApiDocument,
+  target: AsyncApiChannel
+): string | undefined {
+  return Object.entries(document.channels ?? {}).find(
+    ([, channel]) => channel === target
+  )?.[0];
 }
 
 function operationToMarkdown(operation: AsyncApiOperationEntry): string {
@@ -693,13 +809,13 @@ function operationToMarkdown(operation: AsyncApiOperationEntry): string {
 }
 
 function idToLabel(value: string): string {
-  return value.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[-_]+/g, " ");
+  return value.replaceAll(/([a-z])([A-Z])/g, "$1 $2").replaceAll(/[-_]+/g, " ");
 }
 
 function slugify(value: string): string {
   return value
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replaceAll(/([a-z0-9])([A-Z])/g, "$1-$2")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
 }

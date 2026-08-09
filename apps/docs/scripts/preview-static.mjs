@@ -4,9 +4,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const dirname = fileURLToPath(new URL(".", import.meta.url));
+const { dirname } = import.meta;
 const publicDir = resolve(dirname, "../../../dist/apps/docs/analog/public");
 const port = Number(process.argv[2] ?? process.env.PORT ?? 4400);
 const host = "127.0.0.1";
@@ -32,26 +30,34 @@ function pathInsidePublicDir(pathname) {
 
 async function resolveFile(pathname) {
   const candidate = pathInsidePublicDir(pathname);
-  if (!candidate) return undefined;
+  if (!candidate) {
+    return undefined;
+  }
 
   try {
     const info = await stat(candidate);
-    if (info.isFile()) return candidate;
+    if (info.isFile()) {
+      return candidate;
+    }
     if (info.isDirectory()) {
       const index = resolve(candidate, "index.html");
-      if ((await stat(index)).isFile()) return index;
+      if ((await stat(index)).isFile()) {
+        return index;
+      }
     }
   } catch {
     // Extensionless documentation URLs map to their prerendered index file.
     try {
       const index = resolve(candidate, "index.html");
-      if ((await stat(index)).isFile()) return index;
+      if ((await stat(index)).isFile()) {
+        return index;
+      }
     } catch {
-      return undefined;
+      return;
     }
   }
 
-  return undefined;
+  return;
 }
 
 const server = createServer(async (request, response) => {
@@ -70,10 +76,14 @@ const server = createServer(async (request, response) => {
     }
 
     response.writeHead(200, {
-      "Content-Type": contentTypes.get(extname(file)) ?? "application/octet-stream",
+      "Content-Type":
+        contentTypes.get(extname(file)) ?? "application/octet-stream",
     });
-    if (request.method === "HEAD") response.end();
-    else createReadStream(file).pipe(response);
+    if (request.method === "HEAD") {
+      response.end();
+    } else {
+      createReadStream(file).pipe(response);
+    }
   } catch (error) {
     response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
     response.end(error instanceof Error ? error.message : "Bad request");

@@ -1,8 +1,16 @@
-import { ChangeDetectionStrategy, Component, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  signal,
+} from "@angular/core";
+
 @Component({
-  selector: "ngxdocs-collapsible",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<button type="button" (click)="open.set(!open())">{{ label() }}</button>
+  selector: "ngxdocs-collapsible",
+  template: `<button type="button" (click)="open.set(!open())">
+      {{ label() }}
+    </button>
     @if (open()) {
       <ng-content />
     }`,

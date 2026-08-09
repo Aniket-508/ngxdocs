@@ -1,25 +1,32 @@
-import { ChangeDetectionStrategy, Component, Type, computed, input } from "@angular/core";
-import { DomSanitizer, type SafeHtml } from "@angular/platform-browser";
+import type { Type } from "@angular/core";
 import {
-  compileMarkdown,
-  type LocalMarkdownOptions,
-  type MarkdownCompileResult,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from "@angular/core";
+import { DomSanitizer, type SafeHtml } from "@angular/platform-browser";
+import { compileMarkdown } from "@ngxdocs/local-md";
+import type {
+  LocalMarkdownOptions,
+  MarkdownCompileResult,
 } from "@ngxdocs/local-md";
 import type { DocsFrontmatter } from "ngxdocs-core";
-import {
-  MdxRuntime,
-  compileMdxRuntime,
-  type CompileMdxRuntimeOptions,
-  type MdxRuntimeDocument,
-} from "ngxdocs-mdx";
+import { MdxRuntime, compileMdxRuntime } from "ngxdocs-mdx";
+import type { CompileMdxRuntimeOptions, MdxRuntimeDocument } from "ngxdocs-mdx";
 
-export type ResolvePlugins<T = unknown> = readonly T[] | ((plugins: T[]) => T[]);
+export type ResolvePlugins<T = unknown> =
+  | readonly T[]
+  | ((plugins: T[]) => T[]);
 
 export function pluginOption<T>(
-  defaults: (plugins: T[]) => Array<T | false | null | undefined>,
-  options: ResolvePlugins<T> = [],
+  defaults: (plugins: T[]) => (T | false | null | undefined)[],
+  options: ResolvePlugins<T> = []
 ): T[] {
-  const plugins = defaults(Array.isArray(options) ? [...options] : []).filter(Boolean) as T[];
+  const plugins = defaults(Array.isArray(options) ? [...options] : []).filter(
+    Boolean
+  ) as T[];
   return typeof options === "function" ? options(plugins) : plugins;
 }
 
@@ -28,10 +35,12 @@ export function parseFrontmatter(content: string): {
   content: string;
 } {
   const compiled = compileMarkdown(content);
-  return { frontmatter: compiled.frontmatter, content: compiled.source };
+  return { content: compiled.source, frontmatter: compiled.frontmatter };
 }
 
-export type MdxContent = (props?: { components?: Readonly<Record<string, unknown>> }) => unknown;
+export type MdxContent = (props?: {
+  components?: Readonly<Record<string, unknown>>;
+}) => unknown;
 
 export interface ExecuteMdxOptions {
   scope?: Record<string, unknown>;
@@ -42,11 +51,12 @@ export interface ExecuteMdxOptions {
 export async function executeMdx(
   compiled: string,
   scopeOrOptions: Record<string, unknown> | ExecuteMdxOptions = {},
-  legacyBaseUrl?: string | URL,
+  legacyBaseUrl?: string | URL
 ): Promise<{ default: MdxContent; toc?: unknown[] }> {
   const options = normalizeExecutionOptions(scopeOrOptions, legacyBaseUrl);
   const fullScope = executionScope(options);
-  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor as new (
+  const AsyncFunction = Object.getPrototypeOf(async () => {})
+    .constructor as new (
     ...args: string[]
   ) => (...values: unknown[]) => Promise<unknown>;
   const hydrate = new AsyncFunction(...Object.keys(fullScope), compiled);
@@ -58,14 +68,19 @@ export async function executeMdx(
 
 export function executeMdxSync(
   compiled: string,
-  options: ExecuteMdxOptions = {},
+  options: ExecuteMdxOptions = {}
 ): { default: MdxContent; toc?: unknown[] } {
   const fullScope = executionScope(options);
   const hydrate = new Function(...Object.keys(fullScope), compiled);
-  return hydrate(...Object.values(fullScope)) as { default: MdxContent; toc?: unknown[] };
+  return hydrate(...Object.values(fullScope)) as {
+    default: MdxContent;
+    toc?: unknown[];
+  };
 }
 
-export interface CompileMdxOptions<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface CompileMdxOptions<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   source: string;
   filePath?: string;
   components?: Readonly<Record<string, unknown>>;
@@ -75,8 +90,9 @@ export interface CompileMdxOptions<TFrontmatter extends DocsFrontmatter = DocsFr
   validateFrontmatter?: LocalMarkdownOptions<TFrontmatter>["validateFrontmatter"];
 }
 
-export type CompileMDXOptions<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> =
-  CompileMdxOptions<TFrontmatter>;
+export type CompileMDXOptions<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> = CompileMdxOptions<TFrontmatter>;
 
 export interface FumadocsPresetOptions {
   preset?: "fumadocs";
@@ -91,7 +107,9 @@ export interface FumadocsPresetOptions {
   remarkImageOptions?: unknown | false;
 }
 
-export type CompilerOptions = FumadocsPresetOptions | { preset: "minimal"; [key: string]: unknown };
+export type CompilerOptions =
+  | FumadocsPresetOptions
+  | { preset: "minimal"; [key: string]: unknown };
 export type MDXOptions = CompilerOptions;
 
 export interface CompileMdxResult<
@@ -104,7 +122,9 @@ export interface CompileMdxResult<
   readonly exports: { default: MdxContent; toc: readonly unknown[] } | null;
 }
 
-export interface RemoteMdxVFile<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> {
+export interface RemoteMdxVFile<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> {
   value: string;
   path?: string;
   data: {
@@ -114,8 +134,9 @@ export interface RemoteMdxVFile<TFrontmatter extends DocsFrontmatter = DocsFront
   toString(): string;
 }
 
-export type CompileMDXResult<TFrontmatter extends DocsFrontmatter = DocsFrontmatter> =
-  CompileMdxResult<TFrontmatter>;
+export type CompileMDXResult<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+> = CompileMdxResult<TFrontmatter>;
 
 export interface CompileRemoteMdxRuntimeOptions<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
@@ -152,7 +173,9 @@ export class RemoteMdxCache {
 
   get(key: string): RemoteMdxCacheEntry | undefined {
     const entry = this.entries.get(key);
-    if (!entry) return undefined;
+    if (!entry) {
+      return undefined;
+    }
     this.entries.delete(key);
     this.entries.set(key, entry);
     return entry;
@@ -163,49 +186,61 @@ export class RemoteMdxCache {
     this.entries.set(key, value);
     while (this.entries.size > this.maxEntries) {
       const oldest = this.entries.keys().next().value as string | undefined;
-      if (!oldest) break;
+      if (!oldest) {
+        break;
+      }
       this.entries.delete(oldest);
     }
   }
 
   invalidate(key?: string): void {
-    if (key) this.entries.delete(key);
-    else this.entries.clear();
+    if (key) {
+      this.entries.delete(key);
+    } else {
+      this.entries.clear();
+    }
   }
 }
 
-export function createCompiler<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
-  defaults: Omit<CompileMdxOptions<TFrontmatter>, "source"> = {},
-) {
+export function createCompiler<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(defaults: Omit<CompileMdxOptions<TFrontmatter>, "source"> = {}) {
   return {
-    compile(options: CompileMdxOptions<TFrontmatter>): CompileMdxResult<TFrontmatter> {
+    compile(
+      options: CompileMdxOptions<TFrontmatter>
+    ): CompileMdxResult<TFrontmatter> {
       return compileMDX({ ...defaults, ...options });
     },
     async compileFile(
-      from: string | { value: string | Uint8Array; path?: string },
+      from: string | { value: string | Uint8Array; path?: string }
     ): Promise<RemoteMdxVFile<TFrontmatter>> {
       const source = typeof from === "string" ? from : String(from.value);
       return compileMDX({
         ...defaults,
+        filePath:
+          typeof from === "string"
+            ? defaults.filePath
+            : (from.path ?? defaults.filePath),
         source,
-        filePath: typeof from === "string" ? defaults.filePath : (from.path ?? defaults.filePath),
       }).vfile;
     },
     render(
       compiled: string,
       scope?: Record<string, unknown>,
-      filePath?: string,
+      filePath?: string
     ): Promise<{ default: MdxContent; toc?: unknown[] }> {
-      return executeMdx(compiled, { scope, baseUrl: filePath });
+      return executeMdx(compiled, { baseUrl: filePath, scope });
     },
   };
 }
 
 function normalizeExecutionOptions(
   value: Record<string, unknown> | ExecuteMdxOptions,
-  baseUrl?: string | URL,
+  baseUrl?: string | URL
 ): ExecuteMdxOptions {
-  if (baseUrl !== undefined) return { scope: value as Record<string, unknown>, baseUrl };
+  if (baseUrl !== undefined) {
+    return { baseUrl, scope: value as Record<string, unknown> };
+  }
   if ("scope" in value || "baseUrl" in value || "jsxRuntime" in value) {
     return value as ExecuteMdxOptions;
   }
@@ -224,9 +259,9 @@ function executionScope(options: ExecuteMdxOptions): Record<string, unknown> {
   };
 }
 
-export function compileMDX<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
-  options: CompileMdxOptions<TFrontmatter>,
-): CompileMdxResult<TFrontmatter> {
+export function compileMDX<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(options: CompileMdxOptions<TFrontmatter>): CompileMdxResult<TFrontmatter> {
   const result = compileMarkdown<TFrontmatter>(options.source, {
     file: options.filePath,
     markdown: options.markdown,
@@ -240,28 +275,34 @@ export function compileMDX<TFrontmatter extends DocsFrontmatter = DocsFrontmatte
         toc: result.toc,
       };
   const vfile: RemoteMdxVFile<TFrontmatter> = {
-    value: compiled,
-    path: options.filePath,
     data: { frontmatter: result.frontmatter, toc: result.toc },
+    path: options.filePath,
     toString: () => compiled,
+    value: compiled,
   };
   return {
     ...result,
+    body: (props) => {
+      if (!exports) {
+        throw new Error(
+          "Body cannot be rendered when `skipRender` is set to true"
+        );
+      }
+      return exports.default({
+        components: { ...options.components, ...props?.components },
+      });
+    },
     compiled,
+    exports,
     filePath: options.filePath,
     vfile,
-    exports,
-    body: (props) => {
-      if (!exports) throw new Error("Body cannot be rendered when `skipRender` is set to true");
-      return exports.default({ components: { ...options.components, ...props?.components } });
-    },
   };
 }
 
 export async function compileRemoteMdxRuntime<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
 >(
-  options: CompileRemoteMdxRuntimeOptions<TFrontmatter>,
+  options: CompileRemoteMdxRuntimeOptions<TFrontmatter>
 ): Promise<CompileRemoteMdxRuntimeResult<TFrontmatter>> {
   const compiled = compileMDX(options);
   return {
@@ -273,11 +314,13 @@ export async function compileRemoteMdxRuntime<
   };
 }
 
-export async function fetchRemoteMdxRuntime<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
+export async function fetchRemoteMdxRuntime<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(
   url: string | URL,
   options: RemoteMdxFetchOptions<TFrontmatter> & {
     runtime?: Omit<CompileMdxRuntimeOptions, "markdown">;
-  } = {},
+  } = {}
 ): Promise<CompileRemoteMdxRuntimeResult<TFrontmatter>> {
   const result = await fetchRemoteMdx(url, options);
   return {
@@ -289,18 +332,24 @@ export async function fetchRemoteMdxRuntime<TFrontmatter extends DocsFrontmatter
   };
 }
 
-export async function fetchRemoteMdx<TFrontmatter extends DocsFrontmatter = DocsFrontmatter>(
+export async function fetchRemoteMdx<
+  TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
+>(
   url: string | URL,
-  options: RemoteMdxFetchOptions<TFrontmatter> = {},
+  options: RemoteMdxFetchOptions<TFrontmatter> = {}
 ): Promise<CompileMdxResult<TFrontmatter>> {
   const key = String(url);
   const now = Date.now();
-  const cache = options.cache;
+  const { cache } = options;
   const cached = cache?.get(key);
-  if (cached && cached.expiresAt > now) return cached.result as CompileMdxResult<TFrontmatter>;
+  if (cached && cached.expiresAt > now) {
+    return cached.result as CompileMdxResult<TFrontmatter>;
+  }
 
   const headers = new Headers(options.headers);
-  if (cached?.etag) headers.set("If-None-Match", cached.etag);
+  if (cached?.etag) {
+    headers.set("If-None-Match", cached.etag);
+  }
   const fetcher = options.fetch ?? globalThis.fetch;
   const response = await fetcher(url, { headers, signal: options.signal });
   if (response.status === 304 && cached) {
@@ -312,44 +361,48 @@ export async function fetchRemoteMdx<TFrontmatter extends DocsFrontmatter = Docs
   }
   if (!response.ok) {
     throw new Error(
-      `Unable to load remote MDX from ${key}: ${response.status} ${response.statusText}`,
+      `Unable to load remote MDX from ${key}: ${response.status} ${response.statusText}`
     );
   }
   const result = compileMDX<TFrontmatter>({
-    source: await response.text(),
     filePath: options.filePath ?? key,
     markdown: options.markdown,
+    source: await response.text(),
     validateFrontmatter: options.validateFrontmatter,
   });
   cache?.set(key, {
-    result,
     etag: response.headers.get("etag") ?? undefined,
     expiresAt: now + (options.ttlMs ?? 60_000),
+    result,
   });
   return result;
 }
 
 @Component({
-  selector: "ngxdocs-remote-mdx",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-remote-mdx" },
+  selector: "ngxdocs-remote-mdx",
   template: `<article data-remote-mdx [innerHTML]="safeHtml()"></article>`,
 })
 export class RemoteMdx {
+  private readonly sanitizer = inject(DomSanitizer);
   readonly document = input<CompileMdxResult | null>(null);
   readonly html = input<string | null>(null);
   readonly safeHtml = computed<SafeHtml>(() =>
-    this.sanitizer.bypassSecurityTrustHtml(this.document()?.html ?? this.html() ?? ""),
+    this.sanitizer.bypassSecurityTrustHtml(
+      this.document()?.html ?? this.html() ?? ""
+    )
   );
-
-  constructor(private readonly sanitizer: DomSanitizer) {}
 }
 
 @Component({
-  selector: "ngxdocs-remote-mdx-runtime",
-  imports: [MdxRuntime],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<ngxdocs-mdx-runtime [document]="document()" [components]="components()" />`,
+  imports: [MdxRuntime],
+  selector: "ngxdocs-remote-mdx-runtime",
+  template: `<ngxdocs-mdx-runtime
+    [document]="document()"
+    [components]="components()"
+  />`,
 })
 export class RemoteMdxRuntime {
   readonly document = input.required<MdxRuntimeDocument>();

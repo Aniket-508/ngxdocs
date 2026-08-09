@@ -1,16 +1,15 @@
-import {
-  createDocsSource,
-  createSource,
-  type DocsContentFile,
-  type DocsFrontmatter,
-} from "./source";
+import { createDocsSource, createSource } from "./source";
+import type { DocsContentFile, DocsFrontmatter } from "./source";
 
-function file(slug: string, attributes: DocsFrontmatter): DocsContentFile<DocsFrontmatter> {
+function file(
+  slug: string,
+  attributes: DocsFrontmatter
+): DocsContentFile<DocsFrontmatter> {
   return {
+    attributes,
+    content: `Body for ${attributes.title}`,
     filename: `${slug}.md`,
     slug,
-    content: `Body for ${attributes.title}`,
-    attributes,
   };
 }
 
@@ -18,7 +17,7 @@ describe("createDocsSource", () => {
   it("normalizes nested index and locale paths", () => {
     const [page] = createDocsSource(
       [file("/src/content/de/guides/index.md", { title: "Guides" })],
-      { basePath: "/handbook", localeCodes: ["de"] },
+      { basePath: "/handbook", localeCodes: ["de"] }
     );
 
     expect(page.slug).toBe("guides");
@@ -27,9 +26,9 @@ describe("createDocsSource", () => {
 
   it("filters drafts and sorts visible pages", () => {
     const pages = createDocsSource([
-      file("second", { title: "Second", order: 2 }),
-      file("draft", { title: "Draft", draft: true, order: 0 }),
-      file("first", { title: "First", order: 1 }),
+      file("second", { order: 2, title: "Second" }),
+      file("draft", { draft: true, order: 0, title: "Draft" }),
+      file("first", { order: 1, title: "First" }),
     ]);
 
     expect(pages.map((page) => page.title)).toEqual(["First", "Second"]);
@@ -37,11 +36,18 @@ describe("createDocsSource", () => {
 
   it("exposes page-tree and static-param APIs through a headless source", () => {
     const source = createSource([
-      file("guides/start", { title: "Start", section: "Guides", sectionOrder: 2 }),
+      file("guides/start", {
+        section: "Guides",
+        sectionOrder: 2,
+        title: "Start",
+      }),
     ]);
 
     expect(source.getPage(["guides", "start"])?.title).toBe("Start");
-    expect(source.getPageTree()[0]).toMatchObject({ kind: "category", label: "Guides" });
+    expect(source.getPageTree()[0]).toMatchObject({
+      kind: "category",
+      label: "Guides",
+    });
     expect(source.generateParams()).toEqual([{ slug: ["guides", "start"] }]);
   });
 });

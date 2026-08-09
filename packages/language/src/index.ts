@@ -107,9 +107,9 @@ export interface TranslationPreset {
 
 const simplifiedChinese: TranslationMessages = {
   accessToken: "访问令牌",
+  askAi: "询问 AI",
   authorization: "授权",
   authorize: "授权",
-  askAi: "询问 AI",
   backToHome: "返回首页",
   badRequest: "错误的请求",
   bindings: "绑定",
@@ -125,12 +125,12 @@ const simplifiedChinese: TranslationMessages = {
   closeSearch: "关闭搜索",
   closeSidebar: "关闭侧边栏",
   collapseSidebar: "收起侧边栏",
+  cookies: "Cookie",
+  copiedText: "已复制文字",
   copyAnchorLink: "复制锚点链接",
   copyLink: "复制链接",
   copyMarkdown: "复制 Markdown",
   copyText: "复制文字",
-  copiedText: "已复制文字",
-  cookies: "Cookie",
   correlationId: "关联 ID",
   darkTheme: "深色",
   defaultValue: "默认值",
@@ -163,13 +163,14 @@ const simplifiedChinese: TranslationMessages = {
   openClaude: "在 Claude 中打开",
   openCursor: "在 Cursor 中打开",
   openGitHub: "在 GitHub 中打开",
+  openIdConnect: "OpenID Connect",
   openImage: "打开图片",
   openScira: "在 Scira AI 中打开",
-  openIdConnect: "OpenID Connect",
   openSearch: "开启搜索",
   openSidebar: "开启侧边栏",
   pageNotFound: "找不到页面",
-  pageNotFoundDescription: "你要查找的页面可能已被移除、名称已变更，或暂时无法使用。",
+  pageNotFoundDescription:
+    "你要查找的页面可能已被移除、名称已变更，或暂时无法使用。",
   parameters: "参数",
   password: "密码",
   path: "路径",
@@ -191,8 +192,8 @@ const simplifiedChinese: TranslationMessages = {
   successful: "成功",
   systemTheme: "系统",
   tableOfContents: "目录",
-  toggleTheme: "切换主题",
   toggleMenu: "切换菜单",
+  toggleTheme: "切换主题",
   type: "类型",
   unauthorized: "未授权",
   unset: "无",
@@ -203,9 +204,9 @@ const simplifiedChinese: TranslationMessages = {
 
 const traditionalChinese: TranslationMessages = {
   accessToken: "存取權杖",
+  askAi: "詢問 AI",
   authorization: "授權",
   authorize: "授權",
-  askAi: "詢問 AI",
   backToHome: "返回首頁",
   badRequest: "錯誤的請求",
   bindings: "繫結",
@@ -221,12 +222,12 @@ const traditionalChinese: TranslationMessages = {
   closeSearch: "關閉搜尋",
   closeSidebar: "關閉側邊欄",
   collapseSidebar: "收合側邊欄",
+  cookies: "Cookie",
+  copiedText: "已複製文字",
   copyAnchorLink: "複製錨點連結",
   copyLink: "複製連結",
   copyMarkdown: "複製 Markdown",
   copyText: "複製文字",
-  copiedText: "已複製文字",
-  cookies: "Cookie",
   correlationId: "關聯 ID",
   darkTheme: "深色",
   defaultValue: "預設值",
@@ -259,13 +260,14 @@ const traditionalChinese: TranslationMessages = {
   openClaude: "在 Claude 中開啟",
   openCursor: "在 Cursor 中開啟",
   openGitHub: "在 GitHub 中開啟",
+  openIdConnect: "OpenID Connect",
   openImage: "開啟圖片",
   openScira: "在 Scira AI 中開啟",
-  openIdConnect: "OpenID Connect",
   openSearch: "開啟搜尋",
   openSidebar: "開啟側邊欄",
   pageNotFound: "找不到頁面",
-  pageNotFoundDescription: "你要尋找的頁面可能已被移除、名稱已變更，或暫時無法使用。",
+  pageNotFoundDescription:
+    "你要尋找的頁面可能已被移除、名稱已變更，或暫時無法使用。",
   parameters: "參數",
   password: "密碼",
   path: "路徑",
@@ -287,8 +289,8 @@ const traditionalChinese: TranslationMessages = {
   successful: "成功",
   systemTheme: "系統",
   tableOfContents: "目錄",
-  toggleTheme: "切換主題",
   toggleMenu: "切換選單",
+  toggleTheme: "切換主題",
   type: "型別",
   unauthorized: "未授權",
   unset: "無",
@@ -298,11 +300,19 @@ const traditionalChinese: TranslationMessages = {
 };
 
 export function zhCN(): TranslationPreset {
-  return { locale: "zh-CN", displayName: "简体中文", messages: simplifiedChinese };
+  return {
+    displayName: "简体中文",
+    locale: "zh-CN",
+    messages: simplifiedChinese,
+  };
 }
 
 export function zhTW(): TranslationPreset {
-  return { locale: "zh-TW", displayName: "繁體中文", messages: traditionalChinese };
+  return {
+    displayName: "繁體中文",
+    locale: "zh-TW",
+    messages: traditionalChinese,
+  };
 }
 
 export function toDocsLocale(preset: TranslationPreset): DocsLocale {
@@ -312,11 +322,12 @@ export function toDocsLocale(preset: TranslationPreset): DocsLocale {
 export function translate(
   preset: TranslationPreset,
   key: TranslationKey,
-  variables: Record<string, string | number> = {},
+  variables: Record<string, string | number> = {}
 ): string {
   return Object.entries(variables).reduce(
-    (value, [name, replacement]) => value.replaceAll(`{${name}}`, String(replacement)),
-    preset.messages[key],
+    (value, [name, replacement]) =>
+      value.replaceAll(`{${name}}`, String(replacement)),
+    preset.messages[key]
   );
 }
 
@@ -335,7 +346,13 @@ export const primitiveTranslationKeys = {
   "image-zoom": ["openImage", "closeImage"],
   "inline-toc": ["tableOfContents", "noHeadings"],
   "navigation-menu": ["toggleMenu"],
-  "page-actions": ["copyMarkdown", "editOnGitHub", "viewMarkdown", "openChatGpt", "openClaude"],
+  "page-actions": [
+    "copyMarkdown",
+    "editOnGitHub",
+    "viewMarkdown",
+    "openChatGpt",
+    "openClaude",
+  ],
   popover: [],
   "scroll-area": [],
   steps: [],
@@ -347,17 +364,24 @@ export const primitiveTranslationKeys = {
 export interface LanguageRuntime {
   readonly preset: TranslationPreset;
   t(key: TranslationKey, variables?: Record<string, string | number>): string;
-  messagesFor(primitive: keyof typeof primitiveTranslationKeys): Partial<TranslationMessages>;
+  messagesFor(
+    primitive: keyof typeof primitiveTranslationKeys
+  ): Partial<TranslationMessages>;
 }
 
-export function createLanguageRuntime(preset: TranslationPreset): LanguageRuntime {
+export function createLanguageRuntime(
+  preset: TranslationPreset
+): LanguageRuntime {
   return {
-    preset,
-    t: (key, variables) => translate(preset, key, variables),
     messagesFor(primitive) {
       return Object.fromEntries(
-        primitiveTranslationKeys[primitive].map((key) => [key, preset.messages[key]]),
+        primitiveTranslationKeys[primitive].map((key) => [
+          key,
+          preset.messages[key],
+        ])
       ) as Partial<TranslationMessages>;
     },
+    preset,
+    t: (key, variables) => translate(preset, key, variables),
   };
 }

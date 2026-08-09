@@ -23,44 +23,66 @@ export interface NativeFlexSearchIndex {
   add(record: FlexSearchRecord): void;
   search(
     query: string,
-    options?: { limit?: number; tag?: string; locale?: string },
+    options?: { limit?: number; tag?: string; locale?: string }
   ): Promise<FlexSearchHit[]>;
   export(): Promise<SerializedFlexSearchIndex>;
   import(data: SerializedFlexSearchIndex): Promise<void>;
 }
 
-type FlexDocument = {
+interface FlexDocument {
   add(id: string, value: Record<string, unknown>): void;
   get(id: string): FlexSearchRecord | undefined;
   searchAsync(
     query: string,
-    options: Record<string, unknown>,
-  ): Promise<Array<{ field: string; result: Array<string | number | { id: string | number }> }>>;
+    options: Record<string, unknown>
+  ): Promise<
+    {
+      field: string;
+      result: (string | number | { id: string | number })[];
+    }[]
+  >;
   export(callback: (key: string, data: string) => void): Promise<void> | void;
   import(key: string, data: string): Promise<void> | void;
-};
+}
 
 export function createNativeFlexSearchIndex(
   options: {
     tokenize?: "strict" | "forward" | "reverse" | "full";
     encoder?: "latin" | "cjk";
-  } = {},
+  } = {}
 ): NativeFlexSearchIndex {
   const charset =
-    options.encoder === "cjk" ? FlexSearch.Charset.CJK : FlexSearch.Charset.LatinBalance;
+    options.encoder === "cjk"
+      ? FlexSearch.Charset.CJK
+      : FlexSearch.Charset.LatinBalance;
   const index = new FlexSearch.Document({
-    tokenize: options.tokenize ?? "full",
-    encoder: charset,
     document: {
       id: "id",
       index: ["title", "description", "content"],
-      tag: ["tags", "locale"],
       store: true,
+      tag: ["tags", "locale"],
     },
+    encoder: charset,
+    tokenize: options.tokenize ?? "full",
   }) as unknown as FlexDocument;
   return {
     add(record) {
       index.add(record.id, { ...record, tags: [...(record.tags ?? [])] });
+    },
+    async export() {
+      const raw: Record<string, string> = {};
+      await index.export((key, data) => {
+        raw[key] = data;
+      });
+      return { raw, version: 1 };
+    },
+    async import(data) {
+      if (data.version !== 1) {
+        throw new Error(`Unsupported FlexSearch snapshot v${data.version}`);
+      }
+      for (const [key, value] of Object.entries(data.raw)) {
+        await index.import(key, value);
+      }
     },
     async search(query, searchOptions = {}) {
       const tag = {
@@ -77,25 +99,18 @@ export function createNativeFlexSearchIndex(
       for (const [groupIndex, group] of groups.entries()) {
         for (const entry of group.result) {
           const id = String(typeof entry === "object" ? entry.id : entry);
-          if (seen.has(id)) continue;
+          if (seen.has(id)) {
+            continue;
+          }
           const record = index.get(id);
-          if (!record) continue;
+          if (!record) {
+            continue;
+          }
           seen.add(id);
           hits.push({ ...record, score: groups.length - groupIndex });
         }
       }
       return hits.slice(0, searchOptions.limit ?? 20);
-    },
-    async export() {
-      const raw: Record<string, string> = {};
-      await index.export((key, data) => {
-        raw[key] = data;
-      });
-      return { version: 1, raw };
-    },
-    async import(data) {
-      if (data.version !== 1) throw new Error(`Unsupported FlexSearch snapshot v${data.version}`);
-      for (const [key, value] of Object.entries(data.raw)) await index.import(key, value);
     },
   };
 }
@@ -126,8 +141,8 @@ export function generateOgSvg(options: OgImageOptions): string {
 export function generateOgImageResponse(options: OgImageOptions): Response {
   return new Response(generateOgSvg(options), {
     headers: {
-      "content-type": "image/svg+xml; charset=utf-8",
       "cache-control": "public, max-age=31536000, immutable",
+      "content-type": "image/svg+xml; charset=utf-8",
     },
   });
 }
@@ -147,7 +162,7 @@ export interface RepositoryMetadata {
 
 export async function fetchRepositoryMetadata(
   repository: string,
-  options: { fetch?: typeof fetch; token?: string; apiUrl?: string } = {},
+  options: { fetch?: typeof fetch; token?: string; apiUrl?: string } = {}
 ): Promise<RepositoryMetadata> {
   const { owner, name } = parseGitHubRepository(repository);
   const response = await (options.fetch ?? fetch)(
@@ -157,31 +172,36 @@ export async function fetchRepositoryMetadata(
         accept: "application/vnd.github+json",
         ...(options.token ? { authorization: `Bearer ${options.token}` } : {}),
       },
-    },
+    }
   );
-  if (!response.ok) throw new Error(`Repository metadata request failed (${response.status})`);
+  if (!response.ok) {
+    throw new Error(`Repository metadata request failed (${response.status})`);
+  }
   const data = (await response.json()) as Record<string, unknown>;
   return {
-    provider: "github",
-    owner,
-    repository: name,
-    url: String(data["html_url"] ?? `https://github.com/${owner}/${name}`),
     defaultBranch: String(data["default_branch"] ?? "main"),
-    stars: Number(data["stargazers_count"] ?? 0),
+    description:
+      typeof data["description"] === "string" ? data["description"] : undefined,
     forks: Number(data["forks_count"] ?? 0),
     issues: Number(data["open_issues_count"] ?? 0),
-    description: typeof data["description"] === "string" ? data["description"] : undefined,
     license:
       data["license"] && typeof data["license"] === "object"
-        ? String((data["license"] as Record<string, unknown>)["spdx_id"] ?? "") || undefined
+        ? String(
+            (data["license"] as Record<string, unknown>)["spdx_id"] ?? ""
+          ) || undefined
         : undefined,
+    owner,
+    provider: "github",
+    repository: name,
+    stars: Number(data["stargazers_count"] ?? 0),
+    url: String(data["html_url"] ?? `https://github.com/${owner}/${name}`),
   };
 }
 
 export function repositoryFileUrl(
   repository: string,
   file: string,
-  options: { branch?: string; action?: "blob" | "edit" } = {},
+  options: { branch?: string; action?: "blob" | "edit" } = {}
 ): string {
   const { owner, name } = parseGitHubRepository(repository);
   const path = file.replace(/^\/+/, "");
@@ -195,12 +215,14 @@ export interface HeadlessDisclosureState {
   close(): HeadlessDisclosureState;
 }
 
-export function createDisclosureState(expanded = false): HeadlessDisclosureState {
+export function createDisclosureState(
+  expanded = false
+): HeadlessDisclosureState {
   const create = (value: boolean): HeadlessDisclosureState => ({
-    expanded: value,
-    toggle: () => create(!value),
-    open: () => create(true),
     close: () => create(false),
+    expanded: value,
+    open: () => create(true),
+    toggle: () => create(!value),
   });
   return create(expanded);
 }
@@ -212,7 +234,10 @@ export interface HeadlessRovingFocusState {
   select(index: number): HeadlessRovingFocusState;
 }
 
-export function createRovingFocusState(count: number, active = 0): HeadlessRovingFocusState {
+export function createRovingFocusState(
+  count: number,
+  active = 0
+): HeadlessRovingFocusState {
   const create = (index: number): HeadlessRovingFocusState => ({
     active: count ? (index + count) % count : 0,
     count,
@@ -226,19 +251,21 @@ function parseGitHubRepository(value: string): { owner: string; name: string } {
   const normalized = value
     .replace(/^https?:\/\/github\.com\//, "")
     .replace(/\.git$/, "")
-    .replace(/^\/+|\/+$/g, "");
+    .replaceAll(/^\/+|\/+$/g, "");
   const [owner, name] = normalized.split("/");
-  if (!owner || !name) throw new Error(`Invalid GitHub repository: ${value}`);
-  return { owner, name };
+  if (!owner || !name) {
+    throw new Error(`Invalid GitHub repository: ${value}`);
+  }
+  return { name, owner };
 }
 
 function escapeXml(value: string): string {
   const entities: Record<string, string> = {
+    '"': "&quot;",
     "&": "&amp;",
+    "'": "&apos;",
     "<": "&lt;",
     ">": "&gt;",
-    '"': "&quot;",
-    "'": "&apos;",
   };
-  return value.replace(/[&<>"']/g, (character) => entities[character]);
+  return value.replaceAll(/[&<>"']/g, (character) => entities[character]);
 }

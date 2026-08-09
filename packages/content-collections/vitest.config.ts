@@ -1,10 +1,13 @@
-import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
+
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
     alias: {
-      "ngxdocs-core": fileURLToPath(new URL("../core/src/index.ts", import.meta.url)),
+      "ngxdocs-core": fileURLToPath(
+        new URL("../core/src/index.ts", import.meta.url)
+      ),
     },
   },
   test: {

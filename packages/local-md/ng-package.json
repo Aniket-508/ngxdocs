@@ -3,5 +3,9 @@
   "dest": "../../dist/packages/local-md",
   "lib": { "entryFile": "src/index.ts" },
   "assets": ["bin.mjs"],
-  "allowedNonPeerDependencies": ["@ngxdocs/local-content", "ngxdocs-core", "ngxdocs-mdx"]
+  "allowedNonPeerDependencies": [
+    "@ngxdocs/local-content",
+    "ngxdocs-core",
+    "ngxdocs-mdx"
+  ]
 }

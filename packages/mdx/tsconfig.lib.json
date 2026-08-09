@@ -22,5 +22,8 @@
     "vite/**/*.ts",
     "webpack/**/*.ts"
   ],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

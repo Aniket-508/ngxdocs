@@ -1,13 +1,15 @@
-import { provideRouter, Router } from "@angular/router";
 import { TestBed } from "@angular/core/testing";
+import { Router, provideRouter } from "@angular/router";
+import { NGX_DOCS_CONFIG } from "ngxdocs-core";
+import type { DocsConfig } from "ngxdocs-core";
 import { describe, expect, it } from "vitest";
-import { NGX_DOCS_CONFIG, type DocsConfig } from "ngxdocs-core";
+
 import { Footer } from "./footer";
 
 function setup(config: DocsConfig) {
   TestBed.configureTestingModule({
     providers: [
-      provideRouter([{ path: "**", children: [] }]),
+      provideRouter([{ children: [], path: "**" }]),
       { provide: NGX_DOCS_CONFIG, useValue: config },
     ],
   });
@@ -17,7 +19,12 @@ function setup(config: DocsConfig) {
 }
 
 const localizedConfig: DocsConfig = {
-  brand: { name: "Demo", logoSrc: "" },
+  brand: { logoSrc: "", name: "Demo" },
+  footer: {
+    columns: [
+      { items: [{ label: "Intro", routerLink: "/docs/intro" }], title: "Docs" },
+    ],
+  },
   locales: {
     default: "en",
     list: [
@@ -25,24 +32,21 @@ const localizedConfig: DocsConfig = {
       { code: "de", label: "Deutsch" },
     ],
   },
-  footer: {
-    columns: [{ title: "Docs", items: [{ label: "Intro", routerLink: "/docs/intro" }] }],
-  },
 };
 
 describe("Footer", () => {
   it("renders the column titles and items from config", () => {
     const fixture = setup({
-      brand: { name: "Demo", logoSrc: "" },
+      brand: { logoSrc: "", name: "Demo" },
       footer: {
         columns: [
           {
-            title: "Docs",
             items: [{ label: "Intro", routerLink: "/docs/intro" }],
+            title: "Docs",
           },
           {
+            items: [{ href: "https://github.com", label: "GitHub" }],
             title: "More",
-            items: [{ label: "GitHub", href: "https://github.com" }],
           },
         ],
         legalLine: "© 2099 Demo.",
@@ -56,27 +60,31 @@ describe("Footer", () => {
   });
 
   it("omits the columns container when no columns are configured", () => {
-    const fixture = setup({ brand: { name: "Demo", logoSrc: "" } });
+    const fixture = setup({ brand: { logoSrc: "", name: "Demo" } });
     expect(fixture.nativeElement.querySelector(".mx-auto.grid")).toBeNull();
   });
 
   it("keeps internal links unprefixed on the default locale", () => {
     const fixture = setup(localizedConfig);
-    const href = fixture.nativeElement.querySelector("a[href]").getAttribute("href");
+    const href = fixture.nativeElement
+      .querySelector("a[href]")
+      .getAttribute("href");
     expect(href).toBe("/docs/intro");
   });
 
   it("prefixes internal links with the active non-default locale", async () => {
     TestBed.configureTestingModule({
       providers: [
-        provideRouter([{ path: "**", children: [] }]),
+        provideRouter([{ children: [], path: "**" }]),
         { provide: NGX_DOCS_CONFIG, useValue: localizedConfig },
       ],
     });
     await TestBed.inject(Router).navigateByUrl("/de/docs/intro");
     const fixture = TestBed.createComponent(Footer);
     fixture.detectChanges();
-    const href = fixture.nativeElement.querySelector("a[href]").getAttribute("href");
+    const href = fixture.nativeElement
+      .querySelector("a[href]")
+      .getAttribute("href");
     expect(href).toBe("/de/docs/intro");
   });
 });

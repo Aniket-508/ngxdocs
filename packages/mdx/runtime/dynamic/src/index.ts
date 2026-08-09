@@ -8,13 +8,14 @@ export interface LazyEntry<Data = unknown> {
   load?: () => Promise<unknown>;
 }
 
-export type CreateDynamic<Config, TC extends InternalTypeConfig = InternalTypeConfig> = Awaited<
-  ReturnType<typeof dynamic<Config, TC>>
->;
+export type CreateDynamic<
+  Config,
+  TC extends InternalTypeConfig = InternalTypeConfig,
+> = Awaited<ReturnType<typeof dynamic<Config, TC>>>;
 
-export async function dynamic<Config, _TC extends InternalTypeConfig = InternalTypeConfig>(
-  configExports: Config,
-  _options: Record<string, unknown> = {},
-) {
+export async function dynamic<
+  Config,
+  _TC extends InternalTypeConfig = InternalTypeConfig,
+>(configExports: Config, _options: Record<string, unknown> = {}) {
   return { config: configExports, ...server<Config>() };
 }

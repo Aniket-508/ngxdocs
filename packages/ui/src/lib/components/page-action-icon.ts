@@ -14,9 +14,9 @@ export type PageActionIconName =
 
 /** Brand marks used by the documentation page-action menu. */
 @Component({
-  selector: "ngxdocs-page-action-icon",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "aria-hidden": "true", class: "ngxdocs-page-action-brand-icon" },
+  selector: "ngxdocs-page-action-icon",
   template: `
     @switch (name()) {
       @case ("markdown") {

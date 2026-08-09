@@ -5,8 +5,8 @@ export function anchorSegments(...segments: string[]): string {
       value
         .trim()
         .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, ""),
+        .replaceAll(/[^a-z0-9]+/g, "-")
+        .replaceAll(/^-|-$/g, "")
     )
     .join("--");
 }

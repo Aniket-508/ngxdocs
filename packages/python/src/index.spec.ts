@@ -1,7 +1,9 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { afterEach, describe, expect, it } from "vitest";
+
 import {
   convert,
   frontmatter,
@@ -9,42 +11,43 @@ import {
   pythonModuleToMarkdown,
   pythonReferenceToStructuredData,
   write,
-  type ModuleInterface,
-  type PythonModule,
 } from "./index";
+import type { ModuleInterface, PythonModule } from "./index";
 
 const moduleFixture: PythonModule = {
-  name: "acme.docs",
-  qualifiedName: "acme.docs",
-  kind: "module",
   docstring: "Documentation helpers.",
-  version: "1.0.0",
+  kind: "module",
   members: [
     {
-      name: "Client",
-      qualifiedName: "acme.docs.Client",
-      kind: "class",
-      signature: "Client(token: str)",
       docstring: "API client.",
-      parameters: [{ name: "token", annotation: "str" }],
+      kind: "class",
       members: [
         {
+          kind: "method",
           name: "fetch",
           qualifiedName: "acme.docs.Client.fetch",
-          kind: "method",
-          signature: "fetch(path: str) -> dict",
           returns: "dict",
+          signature: "fetch(path: str) -> dict",
         },
       ],
+      name: "Client",
+      parameters: [{ annotation: "str", name: "token" }],
+      qualifiedName: "acme.docs.Client",
+      signature: "Client(token: str)",
     },
   ],
+  name: "acme.docs",
+  qualifiedName: "acme.docs",
+  version: "1.0.0",
 };
 
 describe("ngxdocs Python", () => {
   const directories: string[] = [];
   afterEach(async () => {
     await Promise.all(
-      directories.splice(0).map((path) => rm(path, { recursive: true, force: true })),
+      directories
+        .splice(0)
+        .map((path) => rm(path, { force: true, recursive: true }))
     );
   });
   it("converts a typed introspection tree to Markdown", () => {
@@ -55,31 +58,37 @@ describe("ngxdocs Python", () => {
   });
 
   it("supports split class output and structured search data", () => {
-    expect(pythonModuleToFiles(moduleFixture, { splitClasses: true })).toHaveLength(2);
-    expect(pythonReferenceToStructuredData(moduleFixture)).toContain("acme.docs.Client.fetch");
+    expect(
+      pythonModuleToFiles(moduleFixture, { splitClasses: true })
+    ).toHaveLength(2);
+    expect(pythonReferenceToStructuredData(moduleFixture)).toContain(
+      "acme.docs.Client.fetch"
+    );
   });
 
   it("matches Fumadocs Python conversion and YAML writer contracts", async () => {
     const module: ModuleInterface = {
-      name: "acme",
-      path: "acme",
-      description: "Python docs.",
-      docstring: null,
-      modules: {},
       attributes: [],
       classes: {},
+      description: "Python docs.",
+      docstring: null,
       functions: {
         greet: {
-          name: "greet",
-          path: "acme.greet",
-          signature: "greet(name: str)",
           description: "Say hello.",
           docstring: [],
-          parameters: [{ name: "name", annotation: "str", description: "Recipient." }],
-          returns: { name: "", annotation: "str", description: "Greeting." },
+          name: "greet",
+          parameters: [
+            { annotation: "str", description: "Recipient.", name: "name" },
+          ],
+          path: "acme.greet",
+          returns: { annotation: "str", description: "Greeting.", name: "" },
+          signature: "greet(name: str)",
           source: "def greet(name): return f'Hello {name}'",
         },
       },
+      modules: {},
+      name: "acme",
+      path: "acme",
     };
     const output = convert(module, { baseUrl: "/reference" });
     expect(output[0].path).toBe("acme/index.mdx");
@@ -89,6 +98,8 @@ describe("ngxdocs Python", () => {
     const outDir = await mkdtemp(join(tmpdir(), "ngxdocs-python-"));
     directories.push(outDir);
     await write(output, { outDir });
-    expect(await readFile(join(outDir, "index.mdx"), "utf8")).toContain("title: acme");
+    expect(await readFile(join(outDir, "index.mdx"), "utf8")).toContain(
+      "title: acme"
+    );
   });
 });

@@ -13,6 +13,7 @@
     "@ng-icons/lucide",
     "@ngxdocs/base-ui",
     "@spartan-ng/brain",
+    "mermaid",
     "ngxdocs-core",
     "ngxdocs-search"
   ]

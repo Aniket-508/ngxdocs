@@ -1,0 +1,24 @@
+{
+  "root": true,
+  "title": "API Packages",
+  "description": "OpenAPI, GraphQL, and AsyncAPI",
+  "icon": "webhook",
+  "order": 5,
+  "pages": [
+    {
+      "page": "../openapi",
+      "slug": "openapi",
+      "title": "OpenAPI"
+    },
+    {
+      "page": "../graphql",
+      "slug": "graphql",
+      "title": "GraphQL"
+    },
+    {
+      "page": "../asyncapi",
+      "slug": "asyncapi",
+      "title": "AsyncAPI"
+    }
+  ]
+}

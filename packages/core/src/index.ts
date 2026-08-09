@@ -2,18 +2,27 @@ export {
   NGX_DOCS_CONFIG,
   injectDocsConfig,
   provideNgxDocs,
+  resolveDocsFrontmatter,
+  type DocsAiConfig,
   type DocsAlgoliaSearchConfig,
+  type DocsAnalyticsConfig,
   type DocsBrandConfig,
+  type DocsCommentsConfig,
   type DocsConfig,
+  type DocsFontsConfig,
   type DocsFooterBrand,
   type DocsFooterColumn,
   type DocsFooterConfig,
+  type DocsFrontmatterConfig,
+  type DocsFrontmatterSchema,
   type DocsLocale,
   type DocsLocalesConfig,
   type DocsLocalSearchConfig,
   type DocsNavLink,
   type DocsSearchConfig,
 } from "./lib/config";
+
+export * from "./lib/web-mcp";
 
 export {
   findSidebarIndex,

@@ -16,49 +16,60 @@ export interface ObsidianTransformResult {
 
 export function transformObsidianMarkdown(
   input: string,
-  options: ObsidianTransformOptions = {},
+  options: ObsidianTransformOptions = {}
 ): ObsidianTransformResult {
   const links: string[] = [];
   const embeds: string[] = [];
-  let markdown = input.replace(/%%[\s\S]*?%%/g, "");
+  let markdown = input.replaceAll(/%%[\s\S]*?%%/g, "");
 
-  markdown = markdown.replace(/!\[\[([^\]]+)\]\]/g, (_match, raw: string) => {
-    const [target, label] = raw.split("|").map((part) => part.trim());
-    embeds.push(target);
-    const resolved = options.resolveAsset?.(target) ?? target;
-    if (/\.md(?:#.*)?$/i.test(target) || !/\.[a-z0-9]+(?:#.*)?$/i.test(target)) {
+  markdown = markdown.replaceAll(
+    /!\[\[([^\]]+)\]\]/g,
+    (_match, raw: string) => {
+      const [target, label] = raw.split("|").map((part) => part.trim());
+      embeds.push(target);
+      const resolved = options.resolveAsset?.(target) ?? target;
+      if (
+        /\.md(?:#.*)?$/i.test(target) ||
+        !/\.[a-z0-9]+(?:#.*)?$/i.test(target)
+      ) {
+        const link = resolveLink(target, options.resolveLink);
+        return `[${label || link.label}](${link.href})`;
+      }
+      return `![${label || assetAlt(target)}](${resolved})`;
+    }
+  );
+
+  markdown = markdown.replaceAll(
+    /(?<!!)\[\[([^\]]+)\]\]/g,
+    (_match, raw: string) => {
+      const [target, label] = raw.split("|").map((part) => part.trim());
+      links.push(target);
       const link = resolveLink(target, options.resolveLink);
       return `[${label || link.label}](${link.href})`;
     }
-    return `![${label || assetAlt(target)}](${resolved})`;
-  });
-
-  markdown = markdown.replace(/(?<!!)\[\[([^\]]+)\]\]/g, (_match, raw: string) => {
-    const [target, label] = raw.split("|").map((part) => part.trim());
-    links.push(target);
-    const link = resolveLink(target, options.resolveLink);
-    return `[${label || link.label}](${link.href})`;
-  });
-
-  markdown = transformCallouts(markdown);
-  markdown = markdown.replace(
-    /^(.*?)(?:\s+\^([a-zA-Z0-9-]+))\s*$/gm,
-    (_match, line: string, id: string) => {
-      return `<span id="${id}"></span>\n${line}`;
-    },
   );
 
-  return { markdown: markdown.trim(), links, embeds };
+  markdown = transformCallouts(markdown);
+  markdown = markdown.replaceAll(
+    /^(.*?)(?:\s+\^([a-zA-Z0-9-]+))\s*$/gm,
+    (_match, line: string, id: string) => `<span id="${id}"></span>\n${line}`
+  );
+
+  return { embeds, links, markdown: markdown.trim() };
 }
 
 function resolveLink(
   raw: string,
-  resolver: ObsidianTransformOptions["resolveLink"],
+  resolver: ObsidianTransformOptions["resolveLink"]
 ): { href: string; label: string } {
   const [path, fragment] = raw.replace(/\.md$/i, "").split("#");
   const resolved = resolver?.(path);
-  const slug = typeof resolved === "string" ? resolved : (resolved?.slug ?? slugify(path));
-  const label = typeof resolved === "object" ? (resolved.title ?? humanize(path)) : humanize(path);
+  const slug =
+    typeof resolved === "string" ? resolved : (resolved?.slug ?? slugify(path));
+  const label =
+    typeof resolved === "object"
+      ? (resolved.title ?? humanize(path))
+      : humanize(path);
   return { href: `/${slug}${fragment ? `#${slugify(fragment)}` : ""}`, label };
 }
 
@@ -71,7 +82,9 @@ function transformCallouts(value: string): string {
       output.push(lines[index]);
       continue;
     }
-    output.push(`:::${match[1].toLowerCase()}${match[2] ? ` ${match[2]}` : ""}`);
+    output.push(
+      `:::${match[1].toLowerCase()}${match[2] ? ` ${match[2]}` : ""}`
+    );
     while (index + 1 < lines.length && lines[index + 1].startsWith(">")) {
       output.push(lines[++index].replace(/^> ?/, ""));
     }
@@ -85,15 +98,20 @@ function slugify(value: string): string {
     .replaceAll("\\", "/")
     .toLowerCase()
     .trim()
-    .replace(/[^\p{L}\p{N}/]+/gu, "-")
-    .replace(/^[-/]+|[-/]+$/g, "");
+    .replaceAll(/[^\p{L}\p{N}/]+/gu, "-")
+    .replaceAll(/^[-/]+|[-/]+$/g, "");
 }
 
 function humanize(value: string): string {
   const last = value.split(/[\\/]/).pop() ?? value;
-  return last.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return last
+    .replaceAll(/[-_]/g, " ")
+    .replaceAll(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function assetAlt(value: string): string {
-  return decodeURIComponent(value.split(/[\\/]/).pop() ?? value).replace(/\.[^.]+$/, "");
+  return decodeURIComponent(value.split(/[\\/]/).pop() ?? value).replace(
+    /\.[^.]+$/,
+    ""
+  );
 }

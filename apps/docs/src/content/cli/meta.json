@@ -1,0 +1,16 @@
+{
+  "root": true,
+  "title": "CLI",
+  "description": "Project and authoring tools",
+  "icon": "terminal",
+  "order": 4,
+  "pages": [
+    {
+      "page": "../cli",
+      "slug": "cli",
+      "title": "Overview"
+    },
+    "create-ngxdocs-app",
+    "preview"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "root": true,
+  "title": "UI",
+  "description": "Angular components and layouts",
+  "icon": "boxes",
+  "order": 1,
+  "pages": [
+    "---Overview---",
+    {
+      "page": "../ui",
+      "slug": "ui",
+      "title": "UI"
+    },
+    "component-library",
+    "components",
+    "layouts",
+    "search",
+    "theme",
+    "translations"
+  ]
+}

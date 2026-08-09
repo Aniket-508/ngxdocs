@@ -1,20 +1,32 @@
 import { spawn } from "node:child_process";
-import { resolve, relative } from "node:path";
+import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { watch, type ChokidarOptions, type FSWatcher } from "chokidar";
-import picomatch, { type Matcher } from "picomatch";
+
 import {
-  decodeDevClientEvent,
   DEV_SERVER_PATH,
+  decodeDevClientEvent,
   encodeDevEvent,
   setDevServerUrlInEnv,
-  type DevServerEvent,
-  type DevWatchEvent,
-  type WatchDirOptions,
 } from "@ngxdocs/local-content/dev/ws";
-import { WebSocket, WebSocketServer, type RawData } from "ws";
+import type {
+  DevServerEvent,
+  DevWatchEvent,
+  WatchDirOptions,
+} from "@ngxdocs/local-content/dev/ws";
+import { watch } from "chokidar";
+import type { ChokidarOptions, FSWatcher } from "chokidar";
+import picomatch from "picomatch";
+import type { Matcher } from "picomatch";
+import { WebSocket, WebSocketServer } from "ws";
+import type { RawData } from "ws";
 
-const WATCH_EVENTS = new Set<DevWatchEvent>(["add", "addDir", "change", "unlink", "unlinkDir"]);
+const WATCH_EVENTS = new Set<DevWatchEvent>([
+  "add",
+  "addDir",
+  "change",
+  "unlink",
+  "unlinkDir",
+]);
 
 export interface DevServerOptions {
   port: number;
@@ -32,17 +44,23 @@ export interface DevServerHandle {
 }
 
 /** Start the standalone watcher used when a framework runs multiple workers. */
-export async function startDevServer(options: DevServerOptions): Promise<DevServerHandle> {
+export async function startDevServer(
+  options: DevServerOptions
+): Promise<DevServerHandle> {
   const host = options.host ?? "127.0.0.1";
   const clients = new Set<Client>();
   let watchOptions: ChokidarOptions = {
-    ignoreInitial: true,
     followSymlinks: false,
+    ignoreInitial: true,
     ignored(file, stats) {
-      if (!stats?.isFile()) return false;
+      if (!stats?.isFile()) {
+        return false;
+      }
       for (const client of clients) {
         for (const [dir, entry] of client.watching) {
-          if (entry.matcher(relative(dir, file))) return false;
+          if (entry.matcher(relative(dir, file))) {
+            return false;
+          }
         }
       }
       return true;
@@ -51,7 +69,11 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
   watchOptions = options.watchOptions?.(watchOptions) ?? watchOptions;
 
   const watcher = watch([], watchOptions);
-  const server = new WebSocketServer({ path: DEV_SERVER_PATH, port: options.port, host });
+  const server = new WebSocketServer({
+    host,
+    path: DEV_SERVER_PATH,
+    port: options.port,
+  });
 
   const broadcast = (event: DevServerEvent): void => {
     const encoded = encodeDevEvent(event);
@@ -69,32 +91,40 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
     clients.add(client);
     socket.on("message", (data) => {
       const event = decodeDevClientEvent(rawDataToString(data));
-      if (!event || event.type !== "watch-dir") return;
+      if (!event || event.type !== "watch-dir") {
+        return;
+      }
       const dir = resolve(event.dir);
-      if (client.watching.has(dir)) return;
+      if (client.watching.has(dir)) {
+        return;
+      }
       client.addWatching(dir, event);
       watcher.add(dir);
     });
     socket.on("close", () => {
       clients.delete(client);
-      for (const dir of client.watching.keys()) removeWatchDir(dir);
+      for (const dir of client.watching.keys()) {
+        removeWatchDir(dir);
+      }
     });
   });
 
   watcher.on("all", (event, filePath) => {
-    if (!WATCH_EVENTS.has(event as DevWatchEvent)) return;
+    if (!WATCH_EVENTS.has(event as DevWatchEvent)) {
+      return;
+    }
     broadcast({
-      type: "change",
-      event: event as DevWatchEvent,
       absolutePath: filePath,
+      event: event as DevWatchEvent,
       timestamp: Date.now(),
+      type: "change",
     });
   });
   watcher.on("error", (error) => {
     broadcast({
-      type: "error",
       message: error instanceof Error ? error.message : String(error),
       timestamp: Date.now(),
+      type: "error",
     });
   });
 
@@ -106,28 +136,33 @@ export async function startDevServer(options: DevServerOptions): Promise<DevServ
     });
   });
   const address = server.address();
-  const port = typeof address === "object" && address ? address.port : options.port;
+  const port =
+    typeof address === "object" && address ? address.port : options.port;
   const url = `ws://${host}:${port}${DEV_SERVER_PATH}`;
   console.log(`[@ngxdocs/local-content] dev server is ready at ${url}`);
 
   return {
-    url,
-    port,
-    host,
-    watcher,
     async close() {
-      for (const client of clients) client.close();
+      for (const client of clients) {
+        client.close();
+      }
       clients.clear();
       await watcher.close();
       await new Promise<void>((resolvePromise, reject) => {
         server.close((error) => (error ? reject(error) : resolvePromise()));
       });
     },
+    host,
+    port,
+    url,
+    watcher,
   };
 
   function removeWatchDir(dir: string): void {
     for (const client of clients) {
-      if (client.watching.has(dir)) return;
+      if (client.watching.has(dir)) {
+        return;
+      }
     }
     void watcher.unwatch(dir);
   }
@@ -148,9 +183,15 @@ class Client {
 }
 
 function rawDataToString(data: RawData): string {
-  if (typeof data === "string") return data;
-  if (data instanceof ArrayBuffer) return Buffer.from(data).toString("utf8");
-  if (Array.isArray(data)) return Buffer.concat(data).toString("utf8");
+  if (typeof data === "string") {
+    return data;
+  }
+  if (data instanceof ArrayBuffer) {
+    return Buffer.from(data).toString("utf8");
+  }
+  if (Array.isArray(data)) {
+    return Buffer.concat(data).toString("utf8");
+  }
   return data.toString("utf8");
 }
 
@@ -175,13 +216,13 @@ export async function runDevServerCli({
 
   try {
     ({ values, positionals } = parseArgs({
+      allowPositionals: true,
       args: own,
       options: {
-        port: { type: "string", short: "p" },
-        help: { type: "boolean", short: "h" },
-        version: { type: "boolean", short: "V" },
+        help: { short: "h", type: "boolean" },
+        port: { short: "p", type: "string" },
+        version: { short: "V", type: "boolean" },
       },
-      allowPositionals: true,
     }));
   } catch (error) {
     console.error((error as Error).message);
@@ -197,16 +238,21 @@ export async function runDevServerCli({
     return exit(values.help ? 0 : 1);
   }
   const port = values.port === undefined ? defaultPort : Number(values.port);
-  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+  if (!Number.isInteger(port) || port < 0 || port > 65_535) {
     console.error(`invalid port: ${values.port}`);
     return exit(1);
   }
 
   const handle = await startDevServer({ port });
   setDevServerUrlInEnv(handle.url);
-  const child = spawn(command[0], command.slice(1), { stdio: "inherit", env: process.env });
+  const child = spawn(command[0], command.slice(1), {
+    env: process.env,
+    stdio: "inherit",
+  });
   const forwardSignal = (signal: NodeJS.Signals): void => {
-    if (child.exitCode === null && child.signalCode === null) child.kill(signal);
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill(signal);
+    }
   };
   process.on("SIGINT", forwardSignal);
   process.on("SIGTERM", forwardSignal);
@@ -221,7 +267,7 @@ export async function runDevServerCli({
   } finally {
     process.off("SIGINT", forwardSignal);
     process.off("SIGTERM", forwardSignal);
-    await handle.close().catch(() => undefined);
+    await handle.close().catch(() => {});
   }
   return exit(exitCode);
 }
@@ -246,7 +292,11 @@ function exit(code: number): never {
 }
 
 function signalToExitCode(signal: NodeJS.Signals): number {
-  if (signal === "SIGINT") return 130;
-  if (signal === "SIGTERM") return 143;
+  if (signal === "SIGINT") {
+    return 130;
+  }
+  if (signal === "SIGTERM") {
+    return 143;
+  }
   return 1;
 }

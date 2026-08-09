@@ -1,5 +1,5 @@
 import { isPlatformBrowser } from "@angular/common";
-import { inject, Injectable, PLATFORM_ID } from "@angular/core";
+import { Injectable, PLATFORM_ID, inject } from "@angular/core";
 import { NavigationEnd, NavigationStart, Router } from "@angular/router";
 import { filter } from "rxjs/operators";
 
@@ -27,7 +27,9 @@ export class ScrollRestorer {
   private firstNavigation = true;
 
   start(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
     }
@@ -49,9 +51,9 @@ export class ScrollRestorer {
       .subscribe((e) => {
         const url = e.urlAfterRedirects;
         const hashIdx = url.indexOf("#");
-        const anchor = hashIdx >= 0 ? url.slice(hashIdx + 1) : null;
+        const anchor = hashIdx !== -1 ? url.slice(hashIdx + 1) : null;
         // On the initial load (post-reload included) restore from
-        // session-stored position even though the trigger is imperative.
+        // Session-stored position even though the trigger is imperative.
         const consider = this.nextIsPopstate || this.firstNavigation;
         const saved = consider ? this.positions.get(url) : undefined;
         this.nextIsPopstate = false;
@@ -66,8 +68,8 @@ export class ScrollRestorer {
         }
       });
 
-    // pagehide fires on reloads and tab close — capture the latest
-    // position so the next load can pick it up.
+    // Pagehide fires on reloads and tab close — capture the latest
+    // Position so the next load can pick it up.
     window.addEventListener("pagehide", () => {
       this.positions.set(this.router.url, window.scrollY);
       this.persist();
@@ -77,7 +79,9 @@ export class ScrollRestorer {
   private loadPositions(): Map<string, number> {
     try {
       const raw = sessionStorage.getItem(STORAGE_KEY);
-      if (!raw) return new Map();
+      if (!raw) {
+        return new Map();
+      }
       const obj = JSON.parse(raw) as Record<string, number>;
       return new Map(Object.entries(obj));
     } catch {
@@ -88,10 +92,12 @@ export class ScrollRestorer {
   private persist(): void {
     try {
       const obj: Record<string, number> = {};
-      for (const [k, v] of this.positions) obj[k] = v;
+      for (const [k, v] of this.positions) {
+        obj[k] = v;
+      }
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
     } catch {
-      /* storage full or unavailable — skip */
+      /* Storage full or unavailable — skip */
     }
   }
 
@@ -111,7 +117,7 @@ export class ScrollRestorer {
   private scrollToAnchorWhenReady(anchor: string): void {
     const deadline = Date.now() + 1500;
     const tick = () => {
-      const el = document.getElementById(anchor);
+      const el = document.querySelector(`#${anchor}`);
       if (el || Date.now() > deadline) {
         el?.scrollIntoView({ behavior: "auto" });
         return;

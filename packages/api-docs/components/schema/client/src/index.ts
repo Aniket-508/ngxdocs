@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
-import { JsonSchemaView, type JsonSchema } from "@ngxdocs/api-docs";
+import { JsonSchemaView } from "@ngxdocs/api-docs";
+import type { JsonSchema } from "@ngxdocs/api-docs";
 @Component({
-  selector: "ngxdocs-schema-ui",
-  imports: [JsonSchemaView],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [JsonSchemaView],
+  selector: "ngxdocs-schema-ui",
   template: `<ngxdocs-json-schema [schema]="schema()" [title]="name()" />`,
 })
 export class SchemaUI {
@@ -12,8 +13,8 @@ export class SchemaUI {
   readonly required = input(false);
 }
 @Component({
-  selector: "ngxdocs-inline-tag",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-inline-tag",
   template: `<span><ng-content /></span>`,
 })
 export class InlineTag {}

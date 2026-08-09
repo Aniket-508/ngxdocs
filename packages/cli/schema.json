@@ -22,7 +22,15 @@
       "default": "spartan"
     },
     "framework": {
-      "enum": ["analog", "angular", "next", "astro", "waku", "react-router", "tanstack-start"]
+      "enum": [
+        "analog",
+        "angular",
+        "next",
+        "astro",
+        "waku",
+        "react-router",
+        "tanstack-start"
+      ]
     },
     "commands": {
       "type": "object",

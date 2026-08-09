@@ -1,21 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
+
 import {
+  NotionRichText,
   blocksToStructuredData,
   blocksToToc,
+  createNotion,
   createNotionFileHandler,
   createNotionFileUrlResolver,
-  createNotion,
-  NotionRichText,
   renderNotionBlocksToHtml,
-  type NotionBlock,
-  type NotionClientLike,
 } from "./index";
+import type { NotionBlock, NotionClientLike } from "./index";
 
 describe("Notion adapter", () => {
   it("paginates pages, hydrates child blocks, and creates a source", async () => {
     const query = vi
       .fn()
       .mockResolvedValueOnce({
+        has_more: true,
+        next_cursor: "next",
         results: [
           {
             id: "page",
@@ -25,22 +27,26 @@ describe("Notion adapter", () => {
             },
           },
         ],
-        has_more: true,
-        next_cursor: "next",
       })
       .mockResolvedValueOnce({
-        results: [{ id: "other", properties: { Name: { title: [{ plain_text: "API" }] } } }],
         has_more: false,
+        results: [
+          {
+            id: "other",
+            properties: { Name: { title: [{ plain_text: "API" }] } },
+          },
+        ],
       });
     const list = vi.fn(async ({ block_id }: { block_id: string }) => ({
+      has_more: false,
       results:
         block_id === "page"
           ? [
               {
-                id: "heading",
-                type: "heading_2",
                 has_children: true,
                 heading_2: { rich_text: [{ plain_text: "Install" }] },
+                id: "heading",
+                type: "heading_2",
               },
             ]
           : block_id === "heading"
@@ -52,18 +58,22 @@ describe("Notion adapter", () => {
                 },
               ]
             : [],
-      has_more: false,
     }));
     const source = createNotion({
-      client: { dataSources: { query }, blocks: { children: { list } } } as NotionClientLike,
+      client: {
+        blocks: { children: { list } },
+        dataSources: { query },
+      } as NotionClientLike,
       dataSourceId: "db",
     });
     expect(await source.load()).toHaveLength(2);
-    expect((await source.toDocsSource()).getPage("guide")?.toc[0].text).toBe("Install");
+    expect((await source.toDocsSource()).getPage("guide")?.toc[0].text).toBe(
+      "Install"
+    );
     const [virtual] = await source.dynamicSource({ baseDir: "notion" }).files();
     expect(virtual.path).toBe("notion/guide.mdx");
     expect(await virtual.data.structuredData()).toMatchObject({
-      headings: [{ id: "heading", content: "Install" }],
+      headings: [{ content: "Install", id: "heading" }],
     });
     expect(query).toHaveBeenCalledTimes(2);
   });
@@ -71,9 +81,9 @@ describe("Notion adapter", () => {
   it("renders common blocks and extracts headings", () => {
     const blocks = [
       {
+        heading_2: { rich_text: [{ plain_text: "Angular & Analog" }] },
         id: "1",
         type: "heading_2",
-        heading_2: { rich_text: [{ plain_text: "Angular & Analog" }] },
       },
     ];
     expect(blocksToToc(blocks)).toEqual([
@@ -81,8 +91,8 @@ describe("Notion adapter", () => {
     ]);
     expect(renderNotionBlocksToHtml(blocks)).toContain("Angular &amp; Analog");
     expect(blocksToStructuredData(blocks).headings[0]).toEqual({
-      id: "1",
       content: "Angular & Analog",
+      id: "1",
     });
     expect(NotionRichText).toBeTypeOf("function");
   });
@@ -93,32 +103,38 @@ describe("Notion adapter", () => {
     const dataSourceId = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
     const block: NotionBlock = {
       id: blockId,
-      type: "image",
-      parent: { type: "page_id", page_id: pageId },
       image: {
+        file: {
+          url: "https://files.notion-static.com/image?X-Amz-Signature=test",
+        },
         type: "file",
-        file: { url: "https://files.notion-static.com/image?X-Amz-Signature=test" },
       },
+      parent: { page_id: pageId, type: "page_id" },
+      type: "image",
     };
     const client = {
-      dataSources: { query: vi.fn() },
       blocks: {
         children: { list: vi.fn() },
         retrieve: vi.fn().mockResolvedValue(block),
       },
+      dataSources: { query: vi.fn() },
       pages: {
         retrieve: vi.fn().mockResolvedValue({
           id: pageId,
-          parent: { type: "data_source_id", data_source_id: dataSourceId },
+          parent: { data_source_id: dataSourceId, type: "data_source_id" },
         }),
       },
     } as unknown as NotionClientLike;
     const notion = createNotion({ client, dataSourceId });
     const resolver = createNotionFileUrlResolver({ pageId });
-    expect(resolver(block)).toBe(`/api/notion/file?page=${pageId}&block=${blockId}`);
+    expect(resolver(block)).toBe(
+      `/api/notion/file?page=${pageId}&block=${blockId}`
+    );
 
     const response = await createNotionFileHandler(notion)(
-      new Request(`https://docs.test/api/notion/file?page=${pageId}&block=${blockId}`),
+      new Request(
+        `https://docs.test/api/notion/file?page=${pageId}&block=${blockId}`
+      )
     );
     expect(response.status).toBe(302);
     expect(response.headers.get("Location")).toContain("notion-static.com");
@@ -127,13 +143,20 @@ describe("Notion adapter", () => {
 
   it("rejects invalid file proxy requests and paths", async () => {
     const client = {
-      dataSources: { query: vi.fn() },
       blocks: { children: { list: vi.fn() } },
+      dataSources: { query: vi.fn() },
     } as unknown as NotionClientLike;
-    const handler = createNotionFileHandler(createNotion({ client, dataSourceId: "source" }));
-    expect((await handler(new Request("https://docs.test/api/notion/file"))).status).toBe(400);
+    const handler = createNotionFileHandler(
+      createNotion({ client, dataSourceId: "source" })
+    );
+    expect(
+      (await handler(new Request("https://docs.test/api/notion/file"))).status
+    ).toBe(400);
     expect(() =>
-      createNotionFileUrlResolver({ pageId: "page", path: "/api/notion/file?unsafe=1" }),
+      createNotionFileUrlResolver({
+        pageId: "page",
+        path: "/api/notion/file?unsafe=1",
+      })
     ).toThrow("cannot include a query or hash");
   });
 });

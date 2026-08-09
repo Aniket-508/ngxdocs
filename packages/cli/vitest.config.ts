@@ -1,4 +1,5 @@
 import { resolve } from "node:path";
+
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
@@ -14,5 +15,9 @@ export default defineConfig({
       },
     ],
   },
-  test: { globals: true, environment: "node", include: ["packages/cli/src/**/*.spec.ts"] },
+  test: {
+    environment: "node",
+    globals: true,
+    include: ["packages/cli/src/**/*.spec.ts"],
+  },
 });

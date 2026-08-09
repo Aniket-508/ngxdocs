@@ -5,9 +5,19 @@
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
-    "paths": { "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"] }
+    "paths": {
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"]
+    }
   },
   "exclude": ["src/**/*.spec.ts"],
-  "include": ["src/**/*.ts", "source/src/**/*.ts", "renderer/src/**/*.ts", "file/src/**/*.ts"],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "include": [
+    "src/**/*.ts",
+    "source/src/**/*.ts",
+    "renderer/src/**/*.ts",
+    "file/src/**/*.ts"
+  ],
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

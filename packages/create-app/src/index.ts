@@ -1,6 +1,7 @@
+import { spawn } from "node:child_process";
 import { access, mkdir, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import { spawn } from "node:child_process";
+
 import { versionCatalog } from "create-ngxdocs-versions";
 
 export type NgxdocsPackageManager = "pnpm" | "npm" | "yarn" | "bun";
@@ -61,14 +62,17 @@ export interface TemplatePlugin {
   name?: string;
   template?: (
     this: Pick<TemplatePluginContext, "dest">,
-    info: TemplateInfo,
+    info: TemplateInfo
   ) => Awaitable<void | TemplateInfo>;
   packageJson?: (
     this: TemplatePluginContext,
-    packageJson: PackageJsonType,
+    packageJson: PackageJsonType
   ) => Awaitable<void | PackageJsonType>;
   afterWrite?: (this: TemplatePluginContext) => Awaitable<void>;
-  readme?: (this: TemplatePluginContext, content: string) => Awaitable<void | string>;
+  readme?: (
+    this: TemplatePluginContext,
+    content: string
+  ) => Awaitable<void | string>;
 }
 
 export interface PlannedFile {
@@ -89,13 +93,15 @@ export function validateProjectName(value: string): string {
   const name = value.trim();
   if (!/^[a-z][a-z0-9-]*$/.test(name)) {
     throw new Error(
-      "Project name must start with a lowercase letter and contain only lowercase letters, digits, or hyphens",
+      "Project name must start with a lowercase letter and contain only lowercase letters, digits, or hyphens"
     );
   }
   return name;
 }
 
-export function createProjectPlan(options: CreateNgxdocsOptions): CreateProjectPlan {
+export function createProjectPlan(
+  options: CreateNgxdocsOptions
+): CreateProjectPlan {
   const name = validateProjectName(options.name);
   const packageManager = options.packageManager ?? "pnpm";
   const template = options.template ?? "docs";
@@ -116,7 +122,8 @@ export function createProjectPlan(options: CreateNgxdocsOptions): CreateProjectP
     "zone.js": versionCatalog["zone.js"],
   };
   const devDependencies: Record<string, string> = {
-    "@analogjs/vite-plugin-angular": versionCatalog["@analogjs/vite-plugin-angular"],
+    "@analogjs/vite-plugin-angular":
+      versionCatalog["@analogjs/vite-plugin-angular"],
     "@angular/compiler-cli": versionCatalog["@angular/compiler-cli"],
     typescript: versionCatalog.typescript,
     vite: versionCatalog.vite,
@@ -127,82 +134,95 @@ export function createProjectPlan(options: CreateNgxdocsOptions): CreateProjectP
   }
   const files: PlannedFile[] = [
     {
+      content: `${JSON.stringify({ dependencies, devDependencies, name, private: true, scripts: { build: "vite build", dev: "vite", preview: "vite preview" }, type: "module" }, null, 2)}\n`,
       path: "package.json",
-      content: `${JSON.stringify({ name, private: true, type: "module", scripts: { dev: "vite", build: "vite build", preview: "vite preview" }, dependencies, devDependencies }, null, 2)}\n`,
     },
-    { path: "vite.config.ts", content: viteConfig(tailwind) },
+    { content: viteConfig(tailwind), path: "vite.config.ts" },
     {
+      content: `${JSON.stringify({ compilerOptions: { experimentalDecorators: true, module: "ESNext", moduleResolution: "Bundler", skipLibCheck: true, strict: true, target: "ES2022", useDefineForClassFields: false }, include: ["src/**/*.ts"] }, null, 2)}\n`,
       path: "tsconfig.json",
-      content: `${JSON.stringify({ compilerOptions: { target: "ES2022", useDefineForClassFields: false, experimentalDecorators: true, module: "ESNext", moduleResolution: "Bundler", strict: true, skipLibCheck: true }, include: ["src/**/*.ts"] }, null, 2)}\n`,
     },
     {
-      path: "index.html",
       content:
         '<!doctype html>\n<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>ngxdocs</title></head><body><app-root></app-root><script type="module" src="/src/main.ts"></script></body></html>\n',
+      path: "index.html",
     },
     {
-      path: "src/main.ts",
       content:
         'import "zone.js";\nimport { bootstrapApplication } from "@angular/platform-browser";\nimport App from "./app/app";\nbootstrapApplication(App);\n',
+      path: "src/main.ts",
     },
-    { path: "src/app/app.ts", content: appComponent(name, template) },
-    { path: "src/content/index.md", content: templateContent(template) },
+    { content: appComponent(name, template), path: "src/app/app.ts" },
+    { content: templateContent(template), path: "src/content/index.md" },
     {
-      path: "src/styles.css",
       content: tailwind
         ? '@import "tailwindcss";\n@import "ngxdocs-ui/styles.css";\n'
         : ":root { font-family: system-ui, sans-serif; }\n",
+      path: "src/styles.css",
     },
-    { path: ".gitignore", content: "node_modules\ndist\n.analog\n.env\n" },
+    { content: "node_modules\ndist\n.analog\n.env\n", path: ".gitignore" },
     {
-      path: "README.md",
       content: `# ${name}\n\nGenerated with create-ngxdocs-app.\n\n\`${getInstallCommand(packageManager).join(" ")}\`\n`,
+      path: "README.md",
     },
   ];
   return {
+    devCommand: `${packageManager} dev`,
     directory,
-    packageManager,
-    template,
     files,
     installCommand: getInstallCommand(packageManager),
-    devCommand: `${packageManager} dev`,
+    packageManager,
+    template,
   };
 }
 
-export async function createNgxdocsApp(options: CreateNgxdocsOptions): Promise<CreateProjectPlan> {
+export async function createNgxdocsApp(
+  options: CreateNgxdocsOptions
+): Promise<CreateProjectPlan> {
   const plugins = options.plugins ?? [];
-  let template: TemplateInfo = { value: options.template ?? "docs", appDir: "src" };
-  const initialDirectory = resolve(options.cwd ?? process.cwd(), validateProjectName(options.name));
+  let template: TemplateInfo = {
+    appDir: "src",
+    value: options.template ?? "docs",
+  };
+  const initialDirectory = resolve(
+    options.cwd ?? process.cwd(),
+    validateProjectName(options.name)
+  );
   for (const plugin of plugins) {
-    template = (await plugin.template?.call({ dest: initialDirectory }, template)) ?? template;
+    template =
+      (await plugin.template?.call({ dest: initialDirectory }, template)) ??
+      template;
   }
 
   const basePlan = createProjectPlan({ ...options, template: template.value });
   const context: TemplatePluginContext = {
-    template,
-    dest: basePlan.directory,
     appDir: join(basePlan.directory, template.appDir),
+    dest: basePlan.directory,
     log: options.log ?? console.log,
+    template,
   };
   const files = [...basePlan.files];
   const packageIndex = files.findIndex((file) => file.path === "package.json");
-  if (packageIndex >= 0) {
-    let packageJson = JSON.parse(files[packageIndex].content) as PackageJsonType;
+  if (packageIndex !== -1) {
+    let packageJson = JSON.parse(
+      files[packageIndex].content
+    ) as PackageJsonType;
     for (const plugin of plugins) {
-      packageJson = (await plugin.packageJson?.call(context, packageJson)) ?? packageJson;
+      packageJson =
+        (await plugin.packageJson?.call(context, packageJson)) ?? packageJson;
     }
     files[packageIndex] = {
-      path: "package.json",
       content: `${JSON.stringify(packageJson, null, 2)}\n`,
+      path: "package.json",
     };
   }
   const readmeIndex = files.findIndex((file) => file.path === "README.md");
-  if (readmeIndex >= 0) {
-    let content = files[readmeIndex].content;
+  if (readmeIndex !== -1) {
+    let { content } = files[readmeIndex];
     for (const plugin of plugins) {
       content = (await plugin.readme?.call(context, content)) ?? content;
     }
-    files[readmeIndex] = { path: "README.md", content };
+    files[readmeIndex] = { content, path: "README.md" };
   }
   const plan: CreateProjectPlan = { ...basePlan, files };
   await assertWritableTarget(plan.directory, options.force ?? false);
@@ -212,9 +232,16 @@ export async function createNgxdocsApp(options: CreateNgxdocsOptions): Promise<C
     await mkdir(resolve(destination, ".."), { recursive: true });
     await writeFile(destination, file.content);
   }
-  for (const plugin of plugins) await plugin.afterWrite?.call(context);
-  if (options.install)
-    await run(plan.installCommand[0], plan.installCommand.slice(1), plan.directory);
+  for (const plugin of plugins) {
+    await plugin.afterWrite?.call(context);
+  }
+  if (options.install) {
+    await run(
+      plan.installCommand[0],
+      plan.installCommand.slice(1),
+      plan.directory
+    );
+  }
   if (options.git) {
     await run("git", ["init"], plan.directory);
     await run("git", ["add", "."], plan.directory);
@@ -225,37 +252,49 @@ export async function createNgxdocsApp(options: CreateNgxdocsOptions): Promise<C
 /** Reference-compatible creator entry point. */
 export async function create(options: Options): Promise<void> {
   await createNgxdocsApp({
-    name: basename(options.outputDir),
     cwd: dirname(options.outputDir),
-    template: options.template,
-    packageManager: options.packageManager,
-    install: options.installDeps,
     git: options.initializeGit,
+    install: options.installDeps,
     log: options.log,
+    name: basename(options.outputDir),
+    packageManager: options.packageManager,
     plugins: options.plugins,
+    template: options.template,
   });
 }
 
-export function getInstallCommand(packageManager: NgxdocsPackageManager): readonly string[] {
+export function getInstallCommand(
+  packageManager: NgxdocsPackageManager
+): readonly string[] {
   return packageManager === "yarn" ? ["yarn"] : [packageManager, "install"];
 }
 
-async function assertWritableTarget(directory: string, force: boolean): Promise<void> {
+async function assertWritableTarget(
+  directory: string,
+  force: boolean
+): Promise<void> {
   try {
     await access(directory);
   } catch {
     return;
   }
-  if (!force && (await readdir(directory)).length > 0)
+  if (!force && (await readdir(directory)).length > 0) {
     throw new Error(`Target directory is not empty: ${directory}`);
+  }
 }
 
-function run(command: string, args: readonly string[], cwd: string): Promise<void> {
+function run(
+  command: string,
+  args: readonly string[],
+  cwd: string
+): Promise<void> {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(command, args, { cwd, stdio: "inherit" });
     child.once("error", reject);
     child.once("exit", (code) =>
-      code === 0 ? resolvePromise() : reject(new Error(`${command} exited with code ${code}`)),
+      code === 0
+        ? resolvePromise()
+        : reject(new Error(`${command} exited with code ${code}`))
     );
   });
 }

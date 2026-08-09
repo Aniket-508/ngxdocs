@@ -6,15 +6,25 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/img/favicon.svg" />
-    <meta name="description" content="A documentation framework built for Angular and Analog." />
+    <meta
+      name="description"
+      content="A documentation framework built for Angular and Analog."
+    />
     <link href="/src/styles.css" rel="stylesheet" />
     <script>
       (function () {
         try {
           var t = localStorage.getItem("docs-theme");
-          if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+          if (
+            t === "dark" ||
+            (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)
+          ) {
             document.documentElement.classList.add("dark");
           }
+          document.documentElement.style.colorScheme =
+            document.documentElement.classList.contains("dark")
+              ? "dark"
+              : "light";
         } catch (e) {
           /* localStorage unavailable */
         }

@@ -1,4 +1,5 @@
 import { rm } from "node:fs/promises";
+
 import { createFileSystemGeneratorCache } from "./cache/fs-cache.js";
 import type { Cache } from "./cache/index.js";
 
@@ -23,7 +24,7 @@ export class FileSystemDocCache implements Cache {
 
   constructor(
     private readonly directory = ".ngxdocs/cache/typescript",
-    _version = 1,
+    _version = 1
   ) {
     this.cache = createFileSystemGeneratorCache(directory);
   }
@@ -37,6 +38,6 @@ export class FileSystemDocCache implements Cache {
   }
 
   clear(): Promise<void> {
-    return rm(this.directory, { recursive: true, force: true });
+    return rm(this.directory, { force: true, recursive: true });
   }
 }

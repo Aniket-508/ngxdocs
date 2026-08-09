@@ -1,11 +1,9 @@
 import { isPlatformBrowser } from "@angular/common";
+import type { AfterViewInit, ElementRef, OnDestroy } from "@angular/core";
 import {
-  AfterViewInit,
   Component,
-  effect,
-  ElementRef,
-  OnDestroy,
   PLATFORM_ID,
+  effect,
   inject,
   input,
   signal,
@@ -14,7 +12,11 @@ import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter, map, startWith } from "rxjs/operators";
 
-export type Heading = { level: number; text: string; id: string };
+export interface Heading {
+  level: number;
+  text: string;
+  id: string;
+}
 
 /** Extract a serializable table of contents from rendered Markdown. */
 
@@ -30,7 +32,9 @@ export function extractHeadings(html: string): Heading[] {
   let m: RegExpExecArray | null;
   while ((m = re.exec(html)) !== null) {
     const text = stripTags(m[3]).trim();
-    if (text) out.push({ level: Number(m[1]), text, id: m[2] });
+    if (text) {
+      out.push({ id: m[2], level: Number(m[1]), text });
+    }
   }
   return out;
 }
@@ -45,7 +49,7 @@ function stripTags(html: string): string {
   let out = html;
   do {
     prev = out;
-    out = out.replace(/<[^>]*>/g, "");
+    out = out.replaceAll(/<[^>]*>/g, "");
   } while (out !== prev);
   return out;
 }
@@ -97,9 +101,9 @@ export class Toc implements AfterViewInit, OnDestroy {
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map(() => this.router.url.split("?")[0].split("#")[0]),
-      startWith(this.router.url.split("?")[0].split("#")[0]),
+      startWith(this.router.url.split("?")[0].split("#")[0])
     ),
-    { initialValue: this.router.url.split("?")[0].split("#")[0] },
+    { initialValue: this.router.url.split("?")[0].split("#")[0] }
   );
 
   private mutationObserver?: MutationObserver;
@@ -116,7 +120,9 @@ export class Toc implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit(): void {
-    if (!this.isBrowser) return;
+    if (!this.isBrowser) {
+      return;
+    }
     const el = this.articleRef().nativeElement;
     this.collectHeadings(el);
     this.watchHeadings(el);
@@ -134,7 +140,7 @@ export class Toc implements AfterViewInit, OnDestroy {
 
   protected scrollTo(event: MouseEvent, id: string): void {
     event.preventDefault();
-    const el = document.getElementById(id);
+    const el = document.querySelector(`#${id}`);
     if (el) {
       history.replaceState(null, "", `${window.location.pathname}#${id}`);
       el.scrollIntoView({ behavior: "smooth" });
@@ -142,20 +148,20 @@ export class Toc implements AfterViewInit, OnDestroy {
   }
 
   private collectHeadings(article: HTMLElement): void {
-    const els = Array.from(article.querySelectorAll<HTMLElement>(HEADING_SELECTOR));
+    const els = [...article.querySelectorAll<HTMLElement>(HEADING_SELECTOR)];
     const list: Heading[] = els.map((h) => {
       const text = headingText(h);
       if (!h.id) {
         h.id = text
           .toLowerCase()
           .trim()
-          .replace(/[^\w\s-]/g, "")
-          .replace(/\s+/g, "-");
+          .replaceAll(/[^\w\s-]/g, "")
+          .replaceAll(/\s+/g, "-");
       }
       return {
+        id: h.id,
         level: Number(h.tagName.substring(1)),
         text,
-        id: h.id,
       };
     });
     this.headings.set(list);
@@ -167,13 +173,19 @@ export class Toc implements AfterViewInit, OnDestroy {
       (entries) => {
         const top = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-        if (top) this.active.set(top.target.id);
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top
+          )[0];
+        if (top) {
+          this.active.set(top.target.id);
+        }
       },
-      { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] },
+      { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] }
     );
     this.intersectionObserver = observer;
-    article.querySelectorAll<HTMLElement>(HEADING_SELECTOR).forEach((h) => observer.observe(h));
+    article
+      .querySelectorAll<HTMLElement>(HEADING_SELECTOR)
+      .forEach((h) => observer.observe(h));
   }
 }
 

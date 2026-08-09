@@ -1,4 +1,5 @@
-import { Node, Type, TypeChecker, TypeFormatFlags } from "ts-morph";
+import type { Node, Type, TypeChecker } from "ts-morph";
+import { TypeFormatFlags } from "ts-morph";
 
 interface TypeSimplifierContext {
   type: Type;
@@ -8,7 +9,7 @@ interface TypeSimplifierContext {
 
 export interface TypeSimplifierOptions {
   /**
-   * whether the simplified names should be preferred over the type names.
+   * Whether the simplified names should be preferred over the type names.
    *
    * Default: always prefer simplified ones.
    */
@@ -21,23 +22,32 @@ export function getSimpleForm(
   type: Type,
   checker: TypeChecker,
   location?: Node,
-  options: TypeSimplifierOptions = {},
+  options: TypeSimplifierOptions = {}
 ): string {
   const { override, shouldSimplify, noUndefined = false } = options;
 
-  if (type.isUndefined() && noUndefined) return "";
+  if (type.isUndefined() && noUndefined) {
+    return "";
+  }
 
-  const overridden = override?.({ checker, type, location });
-  if (overridden) return overridden;
+  const overridden = override?.({ checker, location, type });
+  if (overridden) {
+    return overridden;
+  }
 
-  if (shouldSimplify && !shouldSimplify({ checker, type, location })) {
-    return type.getText(location, TypeFormatFlags.UseAliasDefinedOutsideCurrentScope);
+  if (shouldSimplify && !shouldSimplify({ checker, location, type })) {
+    return type.getText(
+      location,
+      TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
+    );
   }
 
   const alias = type.getAliasSymbol();
   if (alias) {
     const args = type.getAliasTypeArguments();
-    if (args.length === 0) return alias.getName();
+    if (args.length === 0) {
+      return alias.getName();
+    }
 
     const nextOptions = { ...options, noUndefined: false };
     return `${alias.getName()}<${args.map((arg) => getSimpleForm(arg, checker, location, nextOptions)).join(", ")}>`;
@@ -46,8 +56,12 @@ export function getSimpleForm(
   if (type.isUnion()) {
     if (noUndefined) {
       const members = type.getUnionTypes().filter((t) => !t.isUndefined());
-      if (members.length === 0) return "undefined";
-      if (members.length === 1) return getSimpleForm(members[0], checker, location, options);
+      if (members.length === 0) {
+        return "undefined";
+      }
+      if (members.length === 1) {
+        return getSimpleForm(members[0], checker, location, options);
+      }
     }
 
     return "union";
@@ -57,7 +71,9 @@ export function getSimpleForm(
     const types: string[] = [];
     for (const t of type.getIntersectionTypes()) {
       const str = getSimpleForm(t, checker, location, options);
-      if (str.length > 0 && str !== "never") types.unshift(str);
+      if (str.length > 0 && str !== "never") {
+        types.unshift(str);
+      }
     }
 
     return dedupe(types).join(" & ");
@@ -79,7 +95,10 @@ export function getSimpleForm(
     return "object";
   }
 
-  return type.getText(location, TypeFormatFlags.UseAliasDefinedOutsideCurrentScope);
+  return type.getText(
+    location,
+    TypeFormatFlags.UseAliasDefinedOutsideCurrentScope
+  );
 }
 
 function dedupe<T>(arr: T[]): T[] {

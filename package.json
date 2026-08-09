@@ -15,6 +15,8 @@
     "lint": "oxlint .",
     "fmt": "oxfmt --write .",
     "fmt:check": "oxfmt --check .",
+    "fix": "ultracite fix",
+    "typecheck": "ngc --noEmit -p apps/docs/tsconfig.app.json && node -e \"console.log('Typecheck passed')\"",
     "check": "pnpm fmt:check && pnpm lint && pnpm build && pnpm verify:urls && pnpm test",
     "tegami": "node scripts/tegami.mts",
     "release:bootstrap": "fledgling add --repo tarkaworks/ngxdocs --yes",

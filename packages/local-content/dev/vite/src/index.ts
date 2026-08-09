@@ -1,7 +1,9 @@
 import { isAbsolute, relative, resolve } from "node:path";
-import picomatch, { type Matcher } from "picomatch";
-import type { Plugin, ViteDevServer } from "vite";
+
 import type { WatchableSource } from "@ngxdocs/local-content";
+import picomatch from "picomatch";
+import type { Matcher } from "picomatch";
+import type { Plugin, ViteDevServer } from "vite";
 
 export type { WatchableSource } from "@ngxdocs/local-content";
 
@@ -20,7 +22,9 @@ interface ViteRegistry {
 const REGISTRY_KEY = Symbol.for("ngxdocs.local-content.vite-registry");
 
 function getRegistry(): ViteRegistry {
-  const holder = globalThis as typeof globalThis & { [REGISTRY_KEY]?: ViteRegistry };
+  const holder = globalThis as typeof globalThis & {
+    [REGISTRY_KEY]?: ViteRegistry;
+  };
   return (holder[REGISTRY_KEY] ??= { sources: new Set() });
 }
 
@@ -28,8 +32,8 @@ function getRegistry(): ViteRegistry {
 export function watchWithVite(source: WatchableSource): () => void {
   const registry = getRegistry();
   const entry: RegisteredSource = {
-    source,
     matcher: picomatch([...source.include]),
+    source,
   };
   registry.sources.add(entry);
   registry.server?.watcher.add(source.dir);
@@ -42,27 +46,36 @@ export interface LocalContentPluginOptions {
 }
 
 /** Vite plugin that invalidates all registered local-content sources. */
-export function localContentPlugin({ reload = true }: LocalContentPluginOptions = {}): Plugin {
+export function localContentPlugin({
+  reload = true,
+}: LocalContentPluginOptions = {}): Plugin {
   return {
-    name: "ngxdocs-local-content",
     apply: "serve",
     configureServer(server) {
       const registry = getRegistry();
       registry.server = server;
-      for (const { source } of registry.sources) server.watcher.add(source.dir);
+      for (const { source } of registry.sources) {
+        server.watcher.add(source.dir);
+      }
 
       const onChange = (file: string): void => {
         const absolutePath = resolve(file);
         let changed = false;
         for (const { source, matcher } of registry.sources) {
           const sourcePath = relative(source.dir, absolutePath);
-          if (sourcePath.startsWith("..") || isAbsolute(sourcePath) || !matcher(sourcePath)) {
+          if (
+            sourcePath.startsWith("..") ||
+            isAbsolute(sourcePath) ||
+            !matcher(sourcePath)
+          ) {
             continue;
           }
           source.invalidateFile(absolutePath);
           changed = true;
         }
-        if (changed && reload) server.hot.send({ type: "full-reload" });
+        if (changed && reload) {
+          server.hot.send({ type: "full-reload" });
+        }
       };
 
       for (const event of ["add", "change", "unlink"] as const) {
@@ -72,5 +85,6 @@ export function localContentPlugin({ reload = true }: LocalContentPluginOptions 
         registry.server = undefined;
       };
     },
+    name: "ngxdocs-local-content",
   };
 }

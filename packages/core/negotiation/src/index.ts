@@ -1,1 +1,5 @@
-export { isMarkdownPreferred, negotiateLanguage, rewritePath } from "ngxdocs-core";
+export {
+  isMarkdownPreferred,
+  negotiateLanguage,
+  rewritePath,
+} from "ngxdocs-core";

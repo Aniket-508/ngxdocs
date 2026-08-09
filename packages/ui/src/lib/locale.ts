@@ -1,8 +1,9 @@
-import { inject, type Signal } from "@angular/core";
+import { inject } from "@angular/core";
+import type { Signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { NavigationEnd, Router } from "@angular/router";
-import { filter, map, startWith } from "rxjs/operators";
 import { injectDocsConfig } from "ngxdocs-core";
+import { filter, map, startWith } from "rxjs/operators";
 
 function extractLocale(path: string, codes: Set<string>): string | null {
   const first = path.split("?")[0].split("/").filter(Boolean)[0];
@@ -13,7 +14,9 @@ function nonDefaultLocaleCodes(): Set<string> {
   const config = injectDocsConfig();
   const defaultCode = config.locales?.default;
   const list = config.locales?.list ?? [];
-  return new Set(list.map((l) => l.code).filter((code) => code !== defaultCode));
+  return new Set(
+    list.map((l) => l.code).filter((code) => code !== defaultCode)
+  );
 }
 
 /**
@@ -30,8 +33,8 @@ export function useLocaleSignal(): Signal<string | null> {
     router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
       map(() => extractLocale(router.url, codes)),
-      startWith(initial),
+      startWith(initial)
     ),
-    { initialValue: initial },
+    { initialValue: initial }
   );
 }

@@ -1,10 +1,13 @@
 import { NgComponentOutlet } from "@angular/common";
-import { ChangeDetectionStrategy, Component, Type, input } from "@angular/core";
-import { Marked, type MarkedExtension } from "marked";
+import type { Type } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
+import { Marked } from "marked";
+import type { MarkedExtension } from "marked";
+
 import { admonitionExtension } from "./admonition.js";
+import type { MarkdownPresetOptions } from "./preset.js";
 import { stepsExtension } from "./steps.js";
 import { mdxTabsExtension } from "./tabs.js";
-import type { MarkdownPresetOptions } from "./preset.js";
 
 export interface MdxPlugin<T> {
   readonly name: string;
@@ -44,18 +47,20 @@ export function defineMdxConfig(config: NgxdocsMdxConfig): NgxdocsMdxConfig {
 }
 
 export function createMdxPluginPipeline<T>(
-  plugins: readonly MdxPlugin<T>[],
+  plugins: readonly MdxPlugin<T>[]
 ): (value: T) => Promise<T> {
   return async (value) => {
     let current = value;
-    for (const plugin of plugins) current = await plugin.transform(current);
+    for (const plugin of plugins) {
+      current = await plugin.transform(current);
+    }
     return current;
   };
 }
 
 export async function compileMdxRuntime(
   source: string,
-  options: CompileMdxRuntimeOptions = {},
+  options: CompileMdxRuntimeOptions = {}
 ): Promise<MdxRuntimeDocument> {
   const imported = resolveImports(source, options.modules ?? {});
   const baseScope = { ...options.scope, ...imported.values };
@@ -71,18 +76,25 @@ export async function compileMdxRuntime(
   const pattern = /<([A-Z][\w.]*)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(transformed)) !== null) {
-    if (!components[match[1]]) continue;
-    await appendHtml(segments, transformed.slice(cursor, match.index), renderer, rehype);
+    if (!components[match[1]]) {
+      continue;
+    }
+    await appendHtml(
+      segments,
+      transformed.slice(cursor, match.index),
+      renderer,
+      rehype
+    );
     segments.push({
+      children: match[3]?.trim() || undefined,
+      inputs: parseInputs(match[2], scope),
       kind: "component",
       name: match[1],
-      inputs: parseInputs(match[2], scope),
-      children: match[3]?.trim() || undefined,
     });
     cursor = match.index + match[0].length;
   }
   await appendHtml(segments, transformed.slice(cursor), renderer, rehype);
-  return { segments, exports: exported.values, scope };
+  return { exports: exported.values, scope, segments };
 }
 
 function runtimePreset(options: CompileMdxRuntimeOptions): MarkedExtension[] {
@@ -100,7 +112,7 @@ export function generateMdxSourceConfig(
     contentDir?: string;
     outputFile?: string;
     configImport?: string;
-  } = {},
+  } = {}
 ): string {
   const contentDir = config.contentDir ?? "src/content";
   const outputFile = config.outputFile ?? ".ngxdocs/source.generated.ts";
@@ -109,9 +121,9 @@ export function generateMdxSourceConfig(
 }
 
 @Component({
-  selector: "ngxdocs-mdx-runtime",
-  imports: [NgComponentOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgComponentOutlet],
+  selector: "ngxdocs-mdx-runtime",
   template: `
     @for (segment of document().segments; track $index) {
       @if (segment.kind === "html") {
@@ -126,41 +138,55 @@ export function generateMdxSourceConfig(
 })
 export class MdxRuntime {
   readonly document = input.required<MdxRuntimeDocument>();
-  readonly components = input.required<Readonly<Record<string, Type<unknown>>>>();
-  readonly componentFor = (segment: MdxRuntimeSegment): Type<unknown> | undefined =>
+  readonly components =
+    input.required<Readonly<Record<string, Type<unknown>>>>();
+  readonly componentFor = (
+    segment: MdxRuntimeSegment
+  ): Type<unknown> | undefined =>
     segment.kind === "component" ? this.components()[segment.name] : undefined;
-  readonly componentInputs = (segment: MdxRuntimeSegment): Record<string, unknown> =>
-    segment.kind === "component" ? { ...segment.inputs, children: segment.children } : {};
+  readonly componentInputs = (
+    segment: MdxRuntimeSegment
+  ): Record<string, unknown> =>
+    segment.kind === "component"
+      ? { ...segment.inputs, children: segment.children }
+      : {};
 }
 
 async function appendHtml(
   segments: MdxRuntimeSegment[],
   markdown: string,
   renderer: Marked,
-  rehype: (value: string) => Promise<string>,
+  rehype: (value: string) => Promise<string>
 ): Promise<void> {
-  if (!markdown.trim()) return;
+  if (!markdown.trim()) {
+    return;
+  }
   const html = renderer.parse(markdown, { async: false });
-  if (typeof html !== "string")
+  if (typeof html !== "string") {
     throw new TypeError("Asynchronous Marked extensions are not supported");
-  segments.push({ kind: "html", html: await rehype(html) });
+  }
+  segments.push({ html: await rehype(html), kind: "html" });
 }
 
 function resolveImports(
   source: string,
-  modules: Readonly<Record<string, Readonly<Record<string, unknown>>>>,
+  modules: Readonly<Record<string, Readonly<Record<string, unknown>>>>
 ): { source: string; values: Record<string, unknown> } {
   const values: Record<string, unknown> = {};
-  const output = source.replace(
+  const output = source.replaceAll(
     /^import\s+(.+?)\s+from\s+["']([^"']+)["'];?\s*$/gm,
     (_statement, clause: string, specifier: string) => {
       const module = modules[specifier];
-      if (!module) throw new Error(`No MDX runtime module was provided for ${specifier}`);
+      if (!module) {
+        throw new Error(`No MDX runtime module was provided for ${specifier}`);
+      }
       const trimmed = clause.trim();
       if (trimmed.startsWith("{")) {
         for (const part of trimmed.slice(1, -1).split(",")) {
           const [importedName, localName] = part.trim().split(/\s+as\s+/);
-          if (importedName) values[localName || importedName] = module[importedName];
+          if (importedName) {
+            values[localName || importedName] = module[importedName];
+          }
         }
       } else if (trimmed.startsWith("* as ")) {
         values[trimmed.slice(5).trim()] = module;
@@ -168,50 +194,67 @@ function resolveImports(
         values[trimmed] = module["default"];
       }
       return "";
-    },
+    }
   );
   return { source: output, values };
 }
 
 function resolveExports(
   source: string,
-  scope: Readonly<Record<string, unknown>>,
+  scope: Readonly<Record<string, unknown>>
 ): { source: string; values: Record<string, unknown> } {
   const values: Record<string, unknown> = {};
-  const output = source.replace(
+  const output = source.replaceAll(
     /^export\s+const\s+([A-Za-z_$][\w$]*)\s*=\s*(.+?);?\s*$/gm,
     (_statement, name: string, expression: string) => {
-      values[name] = evaluate(expression.replace(/;$/, ""), { ...scope, ...values });
+      values[name] = evaluate(expression.replace(/;$/, ""), {
+        ...scope,
+        ...values,
+      });
       return "";
-    },
+    }
   );
-  return { source: output.replace(/^export\s+default\s+.+?;?\s*$/gm, ""), values };
+  return {
+    source: output.replaceAll(/^export\s+default\s+.+?;?\s*$/gm, ""),
+    values,
+  };
 }
 
-function interpolate(source: string, scope: Readonly<Record<string, unknown>>): string {
-  return source.replace(/\{\{([\s\S]*?)\}\}/g, (_match, expression: string) =>
-    String(evaluate(expression, scope) ?? ""),
+function interpolate(
+  source: string,
+  scope: Readonly<Record<string, unknown>>
+): string {
+  return source.replaceAll(
+    /\{\{([\s\S]*?)\}\}/g,
+    (_match, expression: string) => String(evaluate(expression, scope) ?? "")
   );
 }
 
 function parseInputs(
   source: string,
-  scope: Readonly<Record<string, unknown>>,
+  scope: Readonly<Record<string, unknown>>
 ): Record<string, unknown> {
   const inputs: Record<string, unknown> = {};
-  const pattern = /([A-Za-z_$][\w$-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g;
+  const pattern =
+    /([A-Za-z_$][\w$-]*)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|\{([^}]*)\}))?/g;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(source)) !== null) {
     inputs[match[1]] =
-      match[4] !== undefined ? evaluate(match[4], scope) : (match[2] ?? match[3] ?? true);
+      match[4] === undefined
+        ? (match[2] ?? match[3] ?? true)
+        : evaluate(match[4], scope);
   }
   return inputs;
 }
 
-function evaluate(expression: string, scope: Readonly<Record<string, unknown>>): unknown {
+function evaluate(
+  expression: string,
+  scope: Readonly<Record<string, unknown>>
+): unknown {
   const names = Object.keys(scope);
-  const fn = new Function(...names, `"use strict"; return (${expression});`) as (
-    ...values: unknown[]
-  ) => unknown;
+  const fn = new Function(
+    ...names,
+    `"use strict"; return (${expression});`
+  ) as (...values: unknown[]) => unknown;
   return fn(...names.map((name) => scope[name]));
 }

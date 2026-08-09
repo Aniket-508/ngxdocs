@@ -9,11 +9,10 @@ import {
   lucideFileText,
   lucidePalette,
   lucideSearch,
-  lucideZap,
 } from "@ng-icons/lucide";
 
 @Component({
-  selector: "docs-home",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon, RouterLink],
   providers: [
     provideIcons({
@@ -24,38 +23,48 @@ import {
       lucideFileText,
       lucidePalette,
       lucideSearch,
-      lucideZap,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "docs-home",
   template: `
     <main class="landing">
       <section class="landing-hero-shell">
         <div class="landing-hero-orb" aria-hidden="true"></div>
         <div class="landing-hero-copy">
-          <a routerLink="/docs/introduction" class="landing-eyebrow">
+          <a routerLink="/docs" class="landing-eyebrow">
             <span></span>
             Angular-native documentation
             <ng-icon name="lucideArrowRight" size="13" aria-hidden="true" />
           </a>
           <h1>Documentation that feels <em>at home in Angular.</em></h1>
           <p>
-            A complete documentation framework for Analog with typed content, beautiful layouts,
-            fast search, and static delivery—all composed with Angular.
+            A complete documentation framework for Analog with typed content,
+            beautiful layouts, fast search, and static delivery—all composed
+            with Angular.
           </p>
           <div class="landing-hero-actions">
-            <a routerLink="/docs/getting-started" class="landing-button is-primary">
+            <a routerLink="/docs" class="landing-button is-primary">
               Get started
               <ng-icon name="lucideArrowRight" size="15" aria-hidden="true" />
             </a>
-            <a routerLink="/docs/components/overview" class="landing-button">Explore components</a>
+            <a routerLink="/docs/ui/components" class="landing-button"
+              >Explore components</a
+            >
           </div>
         </div>
 
-        <div class="landing-product-preview" aria-label="ngxdocs documentation interface preview">
+        <div
+          class="landing-product-preview"
+          aria-label="ngxdocs documentation interface preview"
+        >
           <div class="landing-preview-topbar">
             <div class="landing-preview-brand">
-              <img src="/img/logos/ngxdocs-logo.svg" alt="" width="22" height="22" />
+              <img
+                src="/img/logos/ngxdocs-logo.svg"
+                alt=""
+                width="22"
+                height="22"
+              />
               <strong>ngxdocs</strong>
             </div>
             <div class="landing-preview-search">
@@ -67,35 +76,42 @@ import {
           </div>
           <div class="landing-preview-grid">
             <aside class="landing-preview-sidebar" aria-hidden="true">
-              <span class="is-active">Introduction</span>
-              <span>Getting Started</span>
-              <span>Configuration</span>
-              <strong>Core concepts</strong>
-              <span>Source API</span>
-              <span>Page tree</span>
-              <strong>Components</strong>
-              <span>Overview</span>
+              <span class="is-active">Quick Start</span>
+              <span>What is ngxdocs?</span>
+              <span>Comparisons</span>
+              <strong>Writing</strong>
+              <span>Page conventions</span>
               <span>Markdown</span>
+              <strong>UI</strong>
+              <span>Components</span>
+              <span>Layouts</span>
             </aside>
             <article class="landing-preview-article">
               <span class="landing-preview-pill">Start here</span>
-              <h2>Introduction</h2>
+              <h2>Quick Start</h2>
               <p class="landing-preview-lead">
-                Build fast, beautiful documentation with Angular's application model and Analog's
-                full-stack foundation.
+                Build fast, beautiful documentation with Angular's application
+                model and Analog's full-stack foundation.
               </p>
-              <div class="landing-preview-actions"><span>Copy Page</span><span>⌄</span></div>
+              <div class="landing-preview-actions">
+                <span>Copy Page</span><span>⌄</span>
+              </div>
               <hr />
               <p>
-                ngxdocs combines a framework-agnostic content model with Angular-native components
-                and a polished default theme.
+                ngxdocs combines a framework-agnostic content model with
+                Angular-native components and a polished default theme.
               </p>
               <div class="landing-preview-callout">
                 <strong>Angular by default</strong>
-                <span>Signals, standalone components, providers, and dependency injection.</span>
+                <span
+                  >Signals, standalone components, providers, and dependency
+                  injection.</span
+                >
               </div>
               <h3>Why ngxdocs?</h3>
-              <div class="landing-preview-lines"><span></span><span></span><span></span></div>
+              <div class="landing-preview-lines">
+                <span></span><span></span><span></span>
+              </div>
             </article>
             <aside class="landing-preview-toc" aria-hidden="true">
               <strong>On this page</strong>
@@ -109,16 +125,22 @@ import {
 
       <section class="landing-intro">
         <p class="landing-kicker">One coherent toolkit</p>
-        <h2>Everything needed to turn content into a great documentation experience.</h2>
+        <h2>
+          Everything needed to turn content into a great documentation
+          experience.
+        </h2>
         <p>
-          Start with polished defaults, replace any layer, or consume the headless primitives in
-          your own Angular design system.
+          Start with polished defaults, replace any layer, or consume the
+          headless primitives in your own Angular design system.
         </p>
       </section>
 
       <section class="landing-feature-grid" aria-label="Framework features">
         @for (feature of features; track feature.title; let index = $index) {
-          <article class="landing-feature" [class.is-wide]="index === 0 || index === 5">
+          <article
+            class="landing-feature"
+            [class.is-wide]="index === 0 || index === 5"
+          >
             <span class="landing-feature-icon">
               <ng-icon [name]="feature.icon" size="18" aria-hidden="true" />
             </span>
@@ -128,14 +150,15 @@ import {
             </div>
             @if (index === 0) {
               <div class="landing-search-demo" aria-hidden="true">
-                <ng-icon name="lucideSearch" size="15" />
+                <ng-icon name="lucideSearch" size="15" aria-hidden="true" />
                 <span>Search pages, headings, and APIs…</span>
                 <kbd>⌘K</kbd>
               </div>
             }
             @if (index === 5) {
               <div class="landing-output-demo" aria-hidden="true">
-                <span>llms.txt</span><span>sitemap.xml</span><span>static HTML</span>
+                <span>llms.txt</span><span>sitemap.xml</span
+                ><span>static HTML</span>
               </div>
             }
           </article>
@@ -147,10 +170,11 @@ import {
           <p class="landing-kicker">Framework, not a template</p>
           <h2>Own every layer from Markdown to pixels.</h2>
           <p>
-            Content adapters normalize your sources. Core builds navigation, search, and metadata.
-            UI provides accessible Angular components. Each boundary is typed and replaceable.
+            Content adapters normalize your sources. Core builds navigation,
+            search, and metadata. UI provides accessible Angular components.
+            Each boundary is typed and replaceable.
           </p>
-          <a routerLink="/docs/core-concepts/source-api">
+          <a routerLink="/docs/headless/source-api">
             Read the architecture guide
             <ng-icon name="lucideArrowRight" size="14" aria-hidden="true" />
           </a>
@@ -173,9 +197,12 @@ import {
         <div>
           <p>Designed for the Angular ecosystem.</p>
           <h2>Give your documentation the same care as your product.</h2>
-          <span>Build on Analog. Compose with Angular. Ship static, fast, and accessible.</span>
+          <span
+            >Build on Analog. Compose with Angular. Ship static, fast, and
+            accessible.</span
+          >
         </div>
-        <a routerLink="/docs/getting-started" class="landing-button is-light">
+        <a routerLink="/docs" class="landing-button is-light">
           Start building
           <ng-icon name="lucideArrowRight" size="15" aria-hidden="true" />
         </a>
@@ -186,40 +213,54 @@ import {
 export default class HomePage {
   readonly features = [
     {
+      description:
+        "Keyboard-first local search generated from your content collection.",
       icon: "lucideSearch",
       title: "Instant search",
-      description: "Keyboard-first local search generated from your content collection.",
     },
     {
+      description:
+        "A normalized source API for Markdown, CMS data, and custom adapters.",
       icon: "lucideFileText",
       title: "Content sources",
-      description: "A normalized source API for Markdown, CMS data, and custom adapters.",
     },
     {
+      description:
+        "Shiki, tabs, callouts, typed APIs, tables, and composable transforms.",
       icon: "lucideBraces",
       title: "Rich authoring",
-      description: "Shiki, tabs, callouts, typed APIs, tables, and composable transforms.",
     },
     {
+      description:
+        "Signals, standalone components, CDK behavior, and dependency injection.",
       icon: "lucideBlocks",
       title: "Angular primitives",
-      description: "Signals, standalone components, CDK behavior, and dependency injection.",
     },
     {
+      description:
+        "Accessible responsive layouts with semantic tokens and dark mode.",
       icon: "lucidePalette",
       title: "Themeable UI",
-      description: "Accessible responsive layouts with semantic tokens and dark mode.",
     },
     {
+      description:
+        "Static pages, metadata, LLM exports, sitemaps, and link validation.",
       icon: "lucideBot",
       title: "Ready for every reader",
-      description: "Static pages, metadata, LLM exports, sitemaps, and link validation.",
     },
   ] as const;
 
   readonly layers = [
-    { name: "Content", detail: "Load, validate, transform", package: "@ngxdocs/content" },
-    { name: "Core", detail: "Page trees, search, i18n", package: "ngxdocs-core" },
-    { name: "UI", detail: "Layouts and components", package: "ngxdocs-ui" },
+    {
+      detail: "Load, validate, transform",
+      name: "Content",
+      package: "@ngxdocs/content",
+    },
+    {
+      detail: "Page trees, search, i18n",
+      name: "Core",
+      package: "ngxdocs-core",
+    },
+    { detail: "Layouts and components", name: "UI", package: "ngxdocs-ui" },
   ] as const;
 }

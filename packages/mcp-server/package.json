@@ -1,0 +1,27 @@
+{
+  "name": "@ngxdocs/mcp-server",
+  "version": "0.1.0",
+  "description": "Read-only Model Context Protocol server for ngxdocs sites.",
+  "license": "MIT",
+  "author": "Tarkaworks",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tarkaworks/ngxdocs.git"
+  },
+  "bin": {
+    "ngxdocs-mcp": "./bin/ngxdocs-mcp.mjs"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.29.0",
+    "zod": "^4.4.3"
+  }
+}

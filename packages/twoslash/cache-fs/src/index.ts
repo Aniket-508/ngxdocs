@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import * as process from "node:process";
+
 import type { TwoslashTypesCache } from "@shikijs/twoslash";
 
 export interface FileSystemTypeResultCacheOptions {
@@ -19,7 +20,7 @@ export interface FileSystemTypeResultCacheOptions {
 }
 
 export function createFileSystemTypesCache(
-  options: FileSystemTypeResultCacheOptions = {},
+  options: FileSystemTypeResultCacheOptions = {}
 ): TwoslashTypesCache {
   const { cwd = process.cwd() } = options;
   const dir = path.join(cwd, options.dir ?? ".next/cache/twoslash");
@@ -29,7 +30,7 @@ export function createFileSystemTypesCache(
       try {
         fs.mkdirSync(dir, { recursive: true });
       } catch {
-        // skip
+        // Skip
       }
     },
     read(code) {
@@ -38,13 +39,13 @@ export function createFileSystemTypesCache(
       if (!fs.existsSync(filePath)) {
         return null;
       }
-      return JSON.parse(fs.readFileSync(filePath, "utf-8"));
+      return JSON.parse(fs.readFileSync(filePath, "utf8"));
     },
     write(code, data) {
       const hash = createHash("SHA256").update(code).digest("hex").slice(0, 12);
       const filePath = path.join(dir, `${hash}.json`);
       const json = JSON.stringify(data);
-      fs.writeFileSync(filePath, json, "utf-8");
+      fs.writeFileSync(filePath, json, "utf8");
     },
   };
 }

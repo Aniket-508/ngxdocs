@@ -25,8 +25,8 @@ describe("fumadocs-mdx compatibility entrypoints", () => {
     const docsCollection = defineDocs({ dir: "content" });
     const config = defineConfig({ collections: { docs: docsCollection } });
     expect(buildConfig(config, "/repo")).toMatchObject({
+      collections: { docs: { dir: "content", type: "docs" } },
       cwd: "/repo",
-      collections: { docs: { type: "docs", dir: "content" } },
     });
     expect(defineMacroCollections({ docs: { dir: "content" } })).toEqual({
       docs: { dir: "content" },
@@ -34,16 +34,26 @@ describe("fumadocs-mdx compatibility entrypoints", () => {
   });
 
   it("loads browser, server, dynamic, and macro runtime collections", async () => {
-    const client = createClientLoader({ "./guide.mdx": async () => ({ title: "Guide" }) });
+    const client = createClientLoader({
+      "./guide.mdx": async () => ({ title: "Guide" }),
+    });
     expect(client.paths()).toEqual(["guide.mdx"]);
     await expect(client.load("guide.mdx")).resolves.toEqual({ title: "Guide" });
 
     const runtime = server<{ docs: unknown }>();
     await expect(
-      runtime.doc("docs", "/content", { "./guide.mdx": { title: "Guide", default: "body" } }),
-    ).resolves.toMatchObject([{ title: "Guide", body: "body", info: { path: "guide.mdx" } }]);
-    await expect(dynamic({ docs: {} })).resolves.toMatchObject({ config: { docs: {} } });
-    await expect(docs({ docs: { "guide.mdx": { default: "body" } } })).resolves.toMatchObject({
+      runtime.doc("docs", "/content", {
+        "./guide.mdx": { default: "body", title: "Guide" },
+      })
+    ).resolves.toMatchObject([
+      { body: "body", info: { path: "guide.mdx" }, title: "Guide" },
+    ]);
+    await expect(dynamic({ docs: {} })).resolves.toMatchObject({
+      config: { docs: {} },
+    });
+    await expect(
+      docs({ docs: { "guide.mdx": { default: "body" } } })
+    ).resolves.toMatchObject({
       docs: [{ body: "body" }],
     });
   });
@@ -52,23 +62,34 @@ describe("fumadocs-mdx compatibility entrypoints", () => {
     expect(fumadocsMdx()[0].name).toBe("ngxdocs-mdx");
     expect(rolldown()[0].name).toBe("ngxdocs-mdx");
     expect(createMdxPlugin().name).toBe("ngxdocs-mdx");
-    expect(createMDX()({ name: "analog" }).ngxdocsMdx[0].name).toBe("ngxdocs-mdx");
-    expect(runMdxCli(["--content=articles"])).toContain('contentDir = "articles"');
+    expect(createMDX()({ name: "analog" }).ngxdocsMdx[0].name).toBe(
+      "ngxdocs-mdx"
+    );
+    expect(runMdxCli(["--content=articles"])).toContain(
+      'contentDir = "articles"'
+    );
 
     const index = indexFile({ index: "readme" });
     expect(index.index).toBe("readme");
     await expect(
-      Promise.resolve(jsonSchema({ insert: true, schema: { type: "object" } }).transform("body")),
+      Promise.resolve(
+        jsonSchema({ insert: true, schema: { type: "object" } }).transform(
+          "body"
+        )
+      )
     ).resolves.toContain("json-schema");
-    await expect(Promise.resolve(lastModified({ date: 42 }).transform("body"))).resolves.toContain(
-      "42",
-    );
+    await expect(
+      Promise.resolve(lastModified({ date: 42 }).transform("body"))
+    ).resolves.toContain("42");
     expect(metaLoader("---\ntitle: Demo\n---\nBody")).toContain("title: Demo");
   });
 
   it("supports macro IDs and loader registration", () => {
     const id = macroId("./source.config.ts", "docs");
-    expect(parseMacroId(id)).toEqual({ config: "./source.config.ts", name: "docs" });
+    expect(parseMacroId(id)).toEqual({
+      config: "./source.config.ts",
+      name: "docs",
+    });
     const unregister = register({ outDir: ".generated" });
     expect(getRegisteredOptions()).toEqual({ outDir: ".generated" });
     unregister();

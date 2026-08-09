@@ -8,7 +8,9 @@ export const layoutConfigSchema = z.object({
     .custom<() => Awaitable<PreviewLayoutProps>>()
     .refine((value) => typeof value === "function")
     .or(
-      z.custom<PreviewLayoutProps>().refine((value) => typeof value === "object" && value !== null),
+      z
+        .custom<PreviewLayoutProps>()
+        .refine((value) => typeof value === "object" && value !== null)
     )
     .optional(),
   presets: z
@@ -19,10 +21,10 @@ export const layoutConfigSchema = z.object({
 });
 
 export const projectConfigSchema = z.object({
-  name: z.string(),
+  assetsDir: z.array(z.string()).optional(),
   dir: z.string(),
   include: z.array(z.string()).optional(),
-  assetsDir: z.array(z.string()).optional(),
+  name: z.string(),
   watch: z.boolean().default(true),
 });
 
@@ -37,9 +39,9 @@ export const aiConfigSchema = z.object({
 });
 
 export const configSchema = z.object({
-  layout: layoutConfigSchema.default(() => layoutConfigSchema.parse({})),
-  content: contentConfigSchema.default(() => contentConfigSchema.parse({})),
   ai: aiConfigSchema.default(() => aiConfigSchema.parse({})),
+  content: contentConfigSchema.default(() => contentConfigSchema.parse({})),
+  layout: layoutConfigSchema.default(() => layoutConfigSchema.parse({})),
 });
 
 export type LayoutConfig = z.infer<typeof layoutConfigSchema>;

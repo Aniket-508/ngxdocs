@@ -6,7 +6,9 @@
     "declarationMap": true,
     "inlineSources": true,
     "paths": {
-      "@ngxdocs/schema-form": ["dist/packages/schema-form/types/ngxdocs-schema-form.d.ts"]
+      "@ngxdocs/schema-form": [
+        "dist/packages/schema-form/types/ngxdocs-schema-form.d.ts"
+      ]
     },
     "types": ["node"]
   },
@@ -19,5 +21,8 @@
     "vite/**/*.ts",
     "webpack/**/*.ts"
   ],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

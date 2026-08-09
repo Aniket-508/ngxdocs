@@ -1,5 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
+
 import type { TemplatePlugin } from "create-ngxdocs-app";
 
 const config = `import angular from "angular-eslint";
@@ -13,22 +14,22 @@ export default tseslint.config(
 
 export function eslint(): TemplatePlugin {
   return {
+    async afterWrite() {
+      await writeFile(join(this.dest, "eslint.config.mjs"), config);
+      this.log("Configured ESLint");
+    },
     name: "eslint",
     packageJson(packageJson) {
       return {
         ...packageJson,
-        scripts: { ...packageJson.scripts, lint: "eslint ." },
         devDependencies: {
           ...packageJson.devDependencies,
-          eslint: "latest",
           "angular-eslint": "latest",
+          eslint: "latest",
           "typescript-eslint": "latest",
         },
+        scripts: { ...packageJson.scripts, lint: "eslint ." },
       };
-    },
-    async afterWrite() {
-      await writeFile(join(this.dest, "eslint.config.mjs"), config);
-      this.log("Configured ESLint");
     },
   };
 }

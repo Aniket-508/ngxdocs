@@ -1,0 +1,21 @@
+{
+  "root": true,
+  "title": "Headless Core",
+  "description": "Content and navigation primitives",
+  "icon": "layers",
+  "order": 2,
+  "pages": [
+    {
+      "page": "../headless",
+      "slug": "headless",
+      "title": "Overview"
+    },
+    "content-collections",
+    "page-tree",
+    "source-api",
+    "components",
+    "search",
+    "mdx",
+    "utils"
+  ]
+}

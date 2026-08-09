@@ -1,24 +1,21 @@
+import type { Provider, Signal } from "@angular/core";
 import {
   DestroyRef,
   InjectionToken,
-  Provider,
-  Signal,
   computed,
   inject,
   signal,
 } from "@angular/core";
-import {
-  DataEngine,
-  getDefaultValue,
-  type DataEngineListener,
-  type DefaultValue,
-  type FieldKey,
-} from "./data-engine";
 
-export const SCHEMA_FORM_ENGINE = new InjectionToken<DataEngine>("SCHEMA_FORM_ENGINE");
+import { DataEngine, getDefaultValue } from "./data-engine";
+import type { DataEngineListener, DefaultValue, FieldKey } from "./data-engine";
+
+export const SCHEMA_FORM_ENGINE = new InjectionToken<DataEngine>(
+  "SCHEMA_FORM_ENGINE"
+);
 
 export function provideSchemaForm(
-  defaultValues: DefaultValue<Record<string, unknown> | unknown[]> = {},
+  defaultValues: DefaultValue<Record<string, unknown> | unknown[]> = {}
 ): Provider {
   return {
     provide: SCHEMA_FORM_ENGINE,
@@ -38,7 +35,7 @@ export interface InjectedField<T> {
 
 export function injectField<T>(
   field: FieldKey,
-  options: { engine?: DataEngine; defaultValue?: DefaultValue<T> } = {},
+  options: { engine?: DataEngine; defaultValue?: DefaultValue<T> } = {}
 ): InjectedField<T> {
   const engine = options.engine ?? injectSchemaForm();
   const destroyRef = inject(DestroyRef);
@@ -49,20 +46,22 @@ export function injectField<T>(
   const value = signal(initial, { equal: () => false });
   const stop = engine.listen({
     field,
+    onDelete: () => value.set(undefined as T),
     onInit: () => value.set(engine.get(field) as T),
     onUpdate: () => value.set(engine.get(field) as T),
-    onDelete: () => value.set(undefined as T),
   });
   destroyRef.onDestroy(stop);
 
   return {
-    value: value.asReadonly(),
     set: (next) => engine.update(field, next),
     update: (updater) => engine.update(field, updater(value())),
+    value: value.asReadonly(),
   };
 }
 
-export function injectListener(listener: DataEngineListener & { engine?: DataEngine }): () => void {
+export function injectListener(
+  listener: DataEngineListener & { engine?: DataEngine }
+): () => void {
   const engine = listener.engine ?? injectSchemaForm();
   const destroyRef = inject(DestroyRef);
   const stop = engine.listen(listener);
@@ -77,28 +76,33 @@ export interface InjectedArrayItem {
 
 export function injectArray(
   field: FieldKey,
-  options: { engine?: DataEngine; defaultValue?: DefaultValue<unknown[]> } = {},
+  options: { engine?: DataEngine; defaultValue?: DefaultValue<unknown[]> } = {}
 ) {
   const engine = options.engine ?? injectSchemaForm();
   const state = injectField<unknown[]>(field, {
-    engine,
     defaultValue: options.defaultValue ?? [],
+    engine,
   });
   const items = computed<InjectedArrayItem[]>(() =>
     (Array.isArray(state.value()) ? state.value() : []).map((_item, index) => ({
       field: [...field, index],
       index,
-    })),
+    }))
   );
   return {
-    items,
     insertItem(value?: unknown) {
       const current = engine.get(field);
-      return engine.update(field, [...(Array.isArray(current) ? current : []), value]);
+      return engine.update(field, [
+        ...(Array.isArray(current) ? current : []),
+        value,
+      ]);
     },
+    items,
     removeItem(index: number) {
       const current = engine.get(field);
-      if (!Array.isArray(current) || index < 0 || index >= current.length) return undefined;
+      if (!Array.isArray(current) || index < 0 || index >= current.length) {
+        return undefined;
+      }
       const next = [...current];
       const [removed] = next.splice(index, 1);
       engine.update(field, next);
@@ -120,52 +124,79 @@ export function injectObject<T>(
     properties: Record<string, T>;
     patternProperties?: Record<string, T>;
     fallback?: T;
-  },
+  }
 ) {
   const engine = options.engine ?? injectSchemaForm();
   const state = injectField<Record<string, unknown>>(field, {
-    engine,
     defaultValue: options.defaultValue ?? {},
+    engine,
   });
   const properties = computed<InjectedProperty<T>[]>(() => {
     const current = state.value();
     const keys = new Set(
-      current && typeof current === "object" && !Array.isArray(current) ? Object.keys(current) : [],
+      current && typeof current === "object" && !Array.isArray(current)
+        ? Object.keys(current)
+        : []
     );
     const output: InjectedProperty<T>[] = [];
     for (const [key, info] of Object.entries(options.properties)) {
-      if (options.lazy && !keys.has(key)) continue;
+      if (options.lazy && !keys.has(key)) {
+        continue;
+      }
       keys.delete(key);
-      output.push({ kind: "fixed", field: [...field, key], key, info });
+      output.push({ field: [...field, key], info, key, kind: "fixed" });
     }
-    for (const [pattern, info] of Object.entries(options.patternProperties ?? {})) {
+    for (const [pattern, info] of Object.entries(
+      options.patternProperties ?? {}
+    )) {
       const matcher = new RegExp(pattern);
-      for (const key of [...keys]) {
-        if (!matcher.test(key)) continue;
+      for (const key of keys) {
+        if (!matcher.test(key)) {
+          continue;
+        }
         keys.delete(key);
-        output.push({ kind: "pattern", field: [...field, key], key, pattern, info });
+        output.push({
+          field: [...field, key],
+          info,
+          key,
+          kind: "pattern",
+          pattern,
+        });
       }
     }
     if (options.fallback !== undefined) {
       for (const key of keys) {
-        output.push({ kind: "fallback", field: [...field, key], key, info: options.fallback });
+        output.push({
+          field: [...field, key],
+          info: options.fallback,
+          key,
+          kind: "fallback",
+        });
       }
     }
     return output;
   });
   return {
-    properties,
     append(name: string, value?: unknown) {
       const key = name.trim();
-      if (!key) return false;
+      if (!key) {
+        return false;
+      }
       const current = engine.get(field);
       const object =
-        current && typeof current === "object" && !Array.isArray(current) ? current : {};
+        current && typeof current === "object" && !Array.isArray(current)
+          ? current
+          : {};
       return engine.update(field, { ...object, [key]: value });
     },
     delete(name: string) {
       const current = engine.get(field);
-      if (!current || typeof current !== "object" || Array.isArray(current) || !(name in current)) {
+      if (
+        !current ||
+        typeof current !== "object" ||
+        Array.isArray(current) ||
+        !(name in current)
+      ) {
         return undefined;
       }
       const next: Record<string, unknown> = { ...current };
@@ -174,6 +205,7 @@ export function injectObject<T>(
       engine.update(field, next);
       return removed;
     },
+    properties,
   };
 }
 
@@ -184,6 +216,7 @@ export function injectNamespace(options: {
 }): DataEngine {
   const engine = options.engine ?? injectSchemaForm();
   return engine.namespace(options.namespace, options.initial, {
-    reset: ({ engine: namespace }) => namespace.update([], getDefaultValue(options.initial ?? {})),
+    reset: ({ engine: namespace }) =>
+      namespace.update([], getDefaultValue(options.initial ?? {})),
   });
 }

@@ -18,7 +18,12 @@ import {
   BrnCollapsibleContent,
   BrnCollapsibleTrigger,
 } from "@spartan-ng/brain/collapsible";
-import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from "@spartan-ng/brain/tabs";
+import {
+  BrnTabs,
+  BrnTabsContent,
+  BrnTabsList,
+  BrnTabsTrigger,
+} from "@spartan-ng/brain/tabs";
 import type { DocsTocItem, SidebarNode } from "ngxdocs-core";
 
 export type BaseLayoutVariant = "docs" | "home" | "notebook" | "glass" | "flux";
@@ -30,13 +35,15 @@ export class NgxdocsSlot {
 }
 
 @Component({
-  selector: "ngxdocs-base-layout",
-  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[attr.data-layout]": "variant()" },
+  imports: [NgTemplateOutlet],
+  selector: "ngxdocs-base-layout",
   template: `
     @if (slot("banner"); as banner) {
-      <aside data-slot="banner"><ng-container [ngTemplateOutlet]="banner.template" /></aside>
+      <aside data-slot="banner">
+        <ng-container [ngTemplateOutlet]="banner.template" />
+      </aside>
     }
     <header data-slot="header">
       @if (slot("header"); as header) {
@@ -71,10 +78,10 @@ export class BaseLayout {
 }
 
 @Component({
-  selector: "ngxdocs-base-page",
-  imports: [NgTemplateOutlet],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[attr.data-full]": "full() || null" },
+  imports: [NgTemplateOutlet],
+  selector: "ngxdocs-base-page",
   template: `
     <nav aria-label="Breadcrumb" data-slot="breadcrumb">
       @if (slot("breadcrumb"); as breadcrumb) {
@@ -109,8 +116,9 @@ export class BasePage {
 }
 
 @Component({
-  selector: "ngxdocs-base-sidebar",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [NgTemplateOutlet],
+  selector: "ngxdocs-base-sidebar",
   template: `
     <nav [attr.aria-label]="label()">
       <ng-container
@@ -127,7 +135,10 @@ export class BasePage {
               <details [open]="node.defaultOpen">
                 <summary>{{ node.label }}</summary>
                 <ng-container
-                  *ngTemplateOutlet="tree; context: { $implicit: node.items, depth: depth + 1 }"
+                  *ngTemplateOutlet="
+                    tree;
+                    context: { $implicit: node.items, depth: depth + 1 }
+                  "
                 ></ng-container>
               </details>
             } @else if (node.kind === "separator") {
@@ -140,7 +151,6 @@ export class BasePage {
       </ul>
     </ng-template>
   `,
-  imports: [NgTemplateOutlet],
 })
 export class BaseSidebar {
   readonly items = input.required<readonly SidebarNode[]>();
@@ -160,14 +170,18 @@ export interface BaseTabItem {
 }
 
 @Component({
-  selector: "ngxdocs-base-tabs",
-  imports: [BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger],
+  selector: "ngxdocs-base-tabs",
   template: `
     <div brnTabs [brnTabs]="active()" (brnTabsChange)="select($event)">
       <div brnTabsList class="ngxdocs-tab-list" [attr.aria-label]="label()">
         @for (item of items(); track item.id) {
-          <button brnTabsTrigger [brnTabsTrigger]="item.id" [disabled]="item.disabled">
+          <button
+            brnTabsTrigger
+            [brnTabsTrigger]="item.id"
+            [disabled]="item.disabled"
+          >
             {{ item.label }}
           </button>
         }
@@ -186,22 +200,30 @@ export class BaseTabs {
   readonly label = input("Tabs");
   readonly valueChange = output<string>();
   private readonly internal = signal("");
-  readonly active = computed(() => this.value() || this.internal() || this.items()[0]?.id || "");
-  readonly activeItem = computed(() => this.items().find((item) => item.id === this.active()));
+  readonly active = computed(
+    () => this.value() || this.internal() || this.items()[0]?.id || ""
+  );
+  readonly activeItem = computed(() =>
+    this.items().find((item) => item.id === this.active())
+  );
 
   select(id: string | undefined): void {
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     const item = this.items().find((candidate) => candidate.id === id);
-    if (!item || item.disabled) return;
+    if (!item || item.disabled) {
+      return;
+    }
     this.internal.set(id);
     this.valueChange.emit(id);
   }
 }
 
 @Component({
-  selector: "ngxdocs-base-callout",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: "note", "[attr.data-type]": "type()" },
+  host: { "[attr.data-type]": "type()", role: "note" },
+  selector: "ngxdocs-base-callout",
   template: `
     @if (title()) {
       <strong>{{ title() }}</strong>
@@ -215,10 +237,10 @@ export class BaseCallout {
 }
 
 @Component({
-  selector: "ngxdocs-base-code-block",
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon],
   providers: [provideIcons({ lucideCheck, lucideCopy })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-code-block",
   template: `
     <figure>
       @if (title()) {
@@ -226,7 +248,10 @@ export class BaseCallout {
       }
       <pre><code [attr.data-language]="language()">{{ code() }}</code></pre>
       <button type="button" class="ngxdocs-copy-button" (click)="copy()">
-        <ng-icon [name]="copied() ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
+        <ng-icon
+          [name]="copied() ? 'lucideCheck' : 'lucideCopy'"
+          aria-hidden="true"
+        />
         <span>{{ copied() ? "Copied" : "Copy" }}</span>
       </button>
     </figure>
@@ -245,11 +270,13 @@ export class BaseCodeBlock {
 }
 
 @Component({
-  selector: "ngxdocs-base-accordion",
-  imports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],
+  selector: "ngxdocs-base-accordion",
   template: `<div brnCollapsible [expanded]="open()">
-    <button brnCollapsibleTrigger class="ngxdocs-accordion-trigger">{{ title() }}</button>
+    <button brnCollapsibleTrigger class="ngxdocs-accordion-trigger">
+      {{ title() }}
+    </button>
     <div brnCollapsibleContent class="ngxdocs-accordion-content">
       <ng-content />
     </div>
@@ -261,8 +288,8 @@ export class BaseAccordion {
 }
 
 @Component({
-  selector: "ngxdocs-base-card",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-card",
   template: `<article>
     <header><ng-content select="[card-title]" /></header>
     <ng-content />
@@ -271,17 +298,17 @@ export class BaseAccordion {
 export class BaseCard {}
 
 @Component({
-  selector: "ngxdocs-base-steps",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: "list" },
+  selector: "ngxdocs-base-steps",
   template: `<ng-content />`,
 })
 export class BaseSteps {}
 
 @Component({
-  selector: "ngxdocs-base-step",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: "listitem" },
+  selector: "ngxdocs-base-step",
   template: `<section>
     <h3>{{ title() }}</h3>
     <ng-content />

@@ -2,11 +2,11 @@ import type { ElementContent, Nodes } from "hast";
 import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 import remarkRehype from "remark-rehype";
-import {
-  codeToHast,
-  type BundledTheme,
-  type CodeOptionsThemes,
-  type CodeToHastOptionsCommon,
+import { codeToHast } from "shiki";
+import type {
+  BundledTheme,
+  CodeOptionsThemes,
+  CodeToHastOptionsCommon,
 } from "shiki";
 
 export interface MarkdownRenderer {
@@ -14,11 +14,16 @@ export interface MarkdownRenderer {
   renderMarkdownToHast: (markdown: string) => Nodes | Promise<Nodes>;
 }
 
-export type ShikiOptions = Omit<CodeToHastOptionsCommon, "lang"> & CodeOptionsThemes<BundledTheme>;
+export type ShikiOptions = Omit<CodeToHastOptionsCommon, "lang"> &
+  CodeOptionsThemes<BundledTheme>;
 
 export function markdownRenderer(options?: ShikiOptions): MarkdownRenderer {
   const processor = remark().use(remarkGfm).use(remarkRehype);
   return {
+    renderMarkdownToHast(markdown) {
+      const normalized = markdown.replace(/{@link (?<link>[^}]*)}/g, "$1");
+      return processor.run(processor.parse(normalized));
+    },
     async renderTypeToHast(type) {
       const highlighted = await codeToHast(type, {
         lang: "ts",
@@ -32,15 +37,11 @@ export function markdownRenderer(options?: ShikiOptions): MarkdownRenderer {
           : highlighted.children;
 
       return {
-        type: "element",
-        tagName: "span",
-        properties: { className: ["shiki"] },
         children: children as ElementContent[],
+        properties: { className: ["shiki"] },
+        tagName: "span",
+        type: "element",
       };
-    },
-    renderMarkdownToHast(markdown) {
-      const normalized = markdown.replace(/{@link (?<link>[^}]*)}/g, "$1");
-      return processor.run(processor.parse(normalized));
     },
   };
 }

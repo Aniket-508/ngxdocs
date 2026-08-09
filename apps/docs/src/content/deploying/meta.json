@@ -1,0 +1,12 @@
+{
+  "title": "Deploying",
+  "icon": "webhook",
+  "pages": [
+    {
+      "page": "../deploying",
+      "slug": "deploying",
+      "title": "Overview"
+    },
+    "static"
+  ]
+}

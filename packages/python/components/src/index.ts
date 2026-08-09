@@ -15,8 +15,8 @@ const cardStyles = `
 `;
 
 @Component({
-  selector: "ngxdocs-py-function",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-py-function",
   styles: cardStyles,
   template: `<header>
       <span class="badge">func</span><strong>{{ name() }}</strong
@@ -30,8 +30,8 @@ export class PyFunction {
 }
 
 @Component({
-  selector: "ngxdocs-py-attribute",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-py-attribute",
   styles: cardStyles,
   template: `<header>
       <span class="badge">attribute</span><strong>{{ name() }}</strong>
@@ -51,8 +51,8 @@ export class PyAttribute {
 }
 
 @Component({
-  selector: "ngxdocs-py-parameter",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-py-parameter",
   styles: cardStyles,
   template: `<header>
       <span class="badge">param</span><strong>{{ name() }}</strong>
@@ -72,8 +72,8 @@ export class PyParameter {
 }
 
 @Component({
-  selector: "ngxdocs-py-source-code",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-py-source-code",
   template: `<details>
     <summary>Source Code</summary>
     <ng-content />
@@ -82,8 +82,8 @@ export class PyParameter {
 export class PySourceCode {}
 
 @Component({
-  selector: "ngxdocs-py-function-return",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-py-function-return",
   styles: cardStyles,
   template: `<header>
       <strong>Returns</strong><code>{{ type() || "None" }}</code>
@@ -95,9 +95,9 @@ export class PyFunctionReturn {
 }
 
 @Component({
-  selector: "ngxdocs-py-tab",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[attr.hidden]": "visible() ? null : ''" },
+  selector: "ngxdocs-py-tab",
   template: `<ng-content />`,
 })
 export class Tab {
@@ -106,8 +106,8 @@ export class Tab {
 }
 
 @Component({
-  selector: "ngxdocs-py-tabs",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-py-tabs",
   template: `<div role="tablist">
       @for (tab of tabs(); track tab.value(); let index = $index) {
         <button
@@ -128,7 +128,10 @@ export class Tabs {
 
   constructor() {
     effect(() => {
-      const active = Math.min(this.active(), Math.max(0, this.tabs().length - 1));
+      const active = Math.min(
+        this.active(),
+        Math.max(0, this.tabs().length - 1)
+      );
       this.tabs().forEach((tab, index) => tab.visible.set(index === active));
     });
   }

@@ -1,10 +1,12 @@
-import { createServer, type Server } from "node:http";
-import { resolve, relative } from "node:path";
 import { readFile } from "node:fs/promises";
+import { createServer } from "node:http";
+import type { Server } from "node:http";
+import { relative, resolve } from "node:path";
+
+import { watch } from "chokidar";
 import frontMatter from "front-matter";
 import { marked } from "marked";
 import { glob } from "tinyglobby";
-import { watch } from "chokidar";
 
 export interface NgxdocsPreviewConfig {
   root?: string;
@@ -57,39 +59,47 @@ export interface RunningPreview {
   close(): Promise<void>;
 }
 
-export function definePreviewConfig(config: NgxdocsPreviewConfig): NgxdocsPreviewConfig {
+export function definePreviewConfig(
+  config: NgxdocsPreviewConfig
+): NgxdocsPreviewConfig {
   return Object.freeze({ ...config });
 }
 
-export function createPreviewPlan(config: NgxdocsPreviewConfig = {}): PreviewPlan {
+export function createPreviewPlan(
+  config: NgxdocsPreviewConfig = {}
+): PreviewPlan {
   const root = resolve(config.root ?? process.cwd());
   const contentDir = resolve(root, config.contentDir ?? "src/content");
   const port = config.port ?? 4174;
   const host = config.host ?? "localhost";
-  const basePath = `/${(config.basePath ?? "docs").replace(/^\/+|\/+$/g, "")}`;
+  const basePath = `/${(config.basePath ?? "docs").replaceAll(/^\/+|\/+$/g, "")}`;
   return {
-    root,
-    contentDir,
-    include: config.include ?? ["**/*.md", "**/*.mdx"],
-    ignore: config.ignore ?? ["**/node_modules/**", "**/.git/**"],
-    port,
-    host,
-    title: config.title ?? "ngxdocs preview",
     basePath,
+    contentDir,
+    host,
+    ignore: config.ignore ?? ["**/node_modules/**", "**/.git/**"],
+    include: config.include ?? ["**/*.md", "**/*.mdx"],
+    port,
+    root,
+    title: config.title ?? "ngxdocs preview",
     url: `http://${host}:${port}`,
   };
 }
 
-export function createPreviewStore(initial: readonly PreviewPage[] = []): PreviewStore {
-  let current: PreviewSnapshot = { revision: 0, pages: [...initial] };
+export function createPreviewStore(
+  initial: readonly PreviewPage[] = []
+): PreviewStore {
+  let current: PreviewSnapshot = { pages: [...initial], revision: 0 };
   const listeners = new Set<(snapshot: PreviewSnapshot) => void>();
   return {
-    snapshot: () => current,
     replace(pages) {
-      current = { revision: current.revision + 1, pages: [...pages] };
-      for (const listener of listeners) listener(current);
+      current = { pages: [...pages], revision: current.revision + 1 };
+      for (const listener of listeners) {
+        listener(current);
+      }
       return current;
     },
+    snapshot: () => current,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -97,44 +107,53 @@ export function createPreviewStore(initial: readonly PreviewPage[] = []): Previe
   };
 }
 
-export async function loadPreviewPages(plan: PreviewPlan): Promise<PreviewPage[]> {
+export async function loadPreviewPages(
+  plan: PreviewPlan
+): Promise<PreviewPage[]> {
   const paths = await glob(plan.include, {
+    absolute: true,
     cwd: plan.contentDir,
     ignore: plan.ignore,
-    absolute: true,
   });
   return Promise.all(
     paths.sort().map(async (path) => {
       const source = await readFile(path, "utf8");
-      const parsed = frontMatter<{ title?: string; description?: string }>(source);
-      const relativePath = relative(plan.contentDir, path).replaceAll("\\", "/");
+      const parsed = frontMatter<{ title?: string; description?: string }>(
+        source
+      );
+      const relativePath = relative(plan.contentDir, path).replaceAll(
+        "\\",
+        "/"
+      );
       const slug = relativePath
         .replace(/\.(?:md|mdx)$/i, "")
         .replace(/(^|\/)index$/i, "$1")
         .replace(/\/$/, "");
       return {
+        description: parsed.attributes.description ?? "",
+        html: await marked.parse(parsed.body),
+        markdown: parsed.body,
         path,
         slug,
         title: parsed.attributes.title ?? humanize(slug || "index"),
-        description: parsed.attributes.description ?? "",
-        markdown: parsed.body,
-        html: await marked.parse(parsed.body),
         updatedAt: Date.now(),
       };
-    }),
+    })
   );
 }
 
-export async function startPreview(config: NgxdocsPreviewConfig = {}): Promise<RunningPreview> {
+export async function startPreview(
+  config: NgxdocsPreviewConfig = {}
+): Promise<RunningPreview> {
   const plan = createPreviewPlan(config);
   const store = createPreviewStore(await loadPreviewPages(plan));
   const clients = new Set<import("node:http").ServerResponse>();
   const server = createServer((request, response) => {
     if (request.url === "/_ngxdocs/events") {
       response.writeHead(200, {
-        "content-type": "text/event-stream",
         "cache-control": "no-cache",
         connection: "keep-alive",
+        "content-type": "text/event-stream",
       });
       response.write(`event: ready\ndata: ${store.snapshot().revision}\n\n`);
       clients.add(response);
@@ -144,7 +163,7 @@ export async function startPreview(config: NgxdocsPreviewConfig = {}): Promise<R
     const path = decodeURIComponent((request.url ?? "/").split("?")[0]);
     const slug = path
       .replace(new RegExp(`^${escapeRegExp(plan.basePath)}/?`), "")
-      .replace(/^\/+|\/+$/g, "");
+      .replaceAll(/^\/+|\/+$/g, "");
     const snapshot = store.snapshot();
     const page =
       snapshot.pages.find((candidate) => candidate.slug === slug) ??
@@ -159,21 +178,23 @@ export async function startPreview(config: NgxdocsPreviewConfig = {}): Promise<R
   });
   const watcher = watch([...plan.include], {
     cwd: plan.contentDir,
-    ignored: [...plan.ignore],
     ignoreInitial: true,
+    ignored: [...plan.ignore],
   });
   const refresh = debounce(async () => {
     const snapshot = store.replace(await loadPreviewPages(plan));
-    for (const client of clients) client.write(`event: update\ndata: ${snapshot.revision}\n\n`);
+    for (const client of clients) {
+      client.write(`event: update\ndata: ${snapshot.revision}\n\n`);
+    }
   }, 40);
   watcher.on("add", refresh).on("change", refresh).on("unlink", refresh);
   await listen(server, plan.port, plan.host);
   return {
-    plan,
-    store,
     close: async () => {
       await Promise.all([closeServer(server), watcher.close()]);
     },
+    plan,
+    store,
   };
 }
 
@@ -186,15 +207,16 @@ export function previewVitePlugin(config: NgxdocsPreviewConfig = {}): {
 } {
   const plan = createPreviewPlan(config);
   return {
-    name: "ngxdocs:preview",
     handleHotUpdate(context) {
-      if (context.file.startsWith(plan.contentDir))
+      if (context.file.startsWith(plan.contentDir)) {
         context.server.ws.send({
-          type: "custom",
-          event: "ngxdocs:content-update",
           data: { file: context.file },
+          event: "ngxdocs:content-update",
+          type: "custom",
         });
+      }
     },
+    name: "ngxdocs:preview",
   };
 }
 
@@ -202,7 +224,7 @@ function renderIndex(plan: PreviewPlan, snapshot: PreviewSnapshot): string {
   const links = snapshot.pages
     .map(
       (page) =>
-        `<li><a href="${plan.basePath}/${encodeURI(page.slug)}">${escapeHtml(page.title)}</a></li>`,
+        `<li><a href="${plan.basePath}/${encodeURI(page.slug)}">${escapeHtml(page.title)}</a></li>`
     )
     .join("");
   return shell(plan, `<h1>${escapeHtml(plan.title)}</h1><ul>${links}</ul>`);
@@ -211,7 +233,7 @@ function renderIndex(plan: PreviewPlan, snapshot: PreviewSnapshot): string {
 function renderPage(plan: PreviewPlan, page: PreviewPage): string {
   return shell(
     plan,
-    `<nav><a href="/">All pages</a></nav><article><h1>${escapeHtml(page.title)}</h1>${page.html}</article>`,
+    `<nav><a href="/">All pages</a></nav><article><h1>${escapeHtml(page.title)}</h1>${page.html}</article>`
   );
 }
 
@@ -221,20 +243,20 @@ function shell(plan: PreviewPlan, body: string): string {
 
 function humanize(slug: string): string {
   return (slug.split("/").pop() ?? slug)
-    .replace(/[-_]/g, " ")
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+    .replaceAll(/[-_]/g, " ")
+    .replaceAll(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replaceAll(/&/g, "&amp;")
+    .replaceAll(/</g, "&lt;")
+    .replaceAll(/>/g, "&gt;")
+    .replaceAll(/"/g, "&quot;");
 }
 
 function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return value.replaceAll(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 }
 
 function debounce(task: () => Promise<void>, delay: number): () => void {
@@ -254,6 +276,6 @@ function listen(server: Server, port: number, host: string): Promise<void> {
 
 function closeServer(server: Server): Promise<void> {
   return new Promise((resolvePromise, reject) =>
-    server.close((error) => (error ? reject(error) : resolvePromise())),
+    server.close((error) => (error ? reject(error) : resolvePromise()))
   );
 }

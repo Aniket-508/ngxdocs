@@ -26,8 +26,10 @@ export interface EpubConfig {
 }
 
 export interface EpubExportOptions extends EpubConfig {
-  /** ngxdocs source to export. */
+  /** Ngxdocs source to export. */
   source: DocsSource;
   /** Return the Markdown source for a page. */
-  getMarkdown?: (page: DocsPage) => string | undefined | Promise<string | undefined>;
+  getMarkdown?: (
+    page: DocsPage
+  ) => string | undefined | Promise<string | undefined>;
 }

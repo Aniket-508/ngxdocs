@@ -1,14 +1,29 @@
-import { BaseAccordion } from "@ngxdocs/base-ui";
-import { Component, computed, contentChildren, effect, input, signal } from "@angular/core";
+import { isPlatformBrowser } from "@angular/common";
+import {
+  Component,
+  PLATFORM_ID,
+  computed,
+  contentChildren,
+  effect,
+  inject,
+  input,
+  signal,
+} from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import { lucideCheck, lucideCopy } from "@ng-icons/lucide";
-import { BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger } from "@spartan-ng/brain/tabs";
+import { BaseAccordion } from "@ngxdocs/base-ui";
+import {
+  BrnTabs,
+  BrnTabsContent,
+  BrnTabsList,
+  BrnTabsTrigger,
+} from "@spartan-ng/brain/tabs";
 
 export type CalloutType = "note" | "info" | "tip" | "warning" | "caution";
 
 @Component({
+  host: { "[attr.data-type]": "type()", class: "ngxdocs-callout" },
   selector: "ngxdocs-callout",
-  host: { class: "ngxdocs-callout", "[attr.data-type]": "type()" },
   template: `
     @if (title()) {
       <strong class="ngxdocs-callout-title">{{ title() }}</strong>
@@ -22,15 +37,15 @@ export class Callout {
 }
 
 @Component({
-  selector: "ngxdocs-cards",
   host: { class: "ngxdocs-cards" },
+  selector: "ngxdocs-cards",
   template: `<ng-content />`,
 })
 export class Cards {}
 
 @Component({
-  selector: "ngxdocs-card",
   host: { class: "ngxdocs-card" },
+  selector: "ngxdocs-card",
   template: `
     @if (href()) {
       <a class="ngxdocs-card-link" [href]="href()">
@@ -56,15 +71,15 @@ export class Card {
 }
 
 @Component({
-  selector: "ngxdocs-steps",
   host: { class: "ngxdocs-steps" },
+  selector: "ngxdocs-steps",
   template: `<ng-content />`,
 })
 export class Steps {}
 
 @Component({
-  selector: "ngxdocs-step",
   host: { class: "ngxdocs-step" },
+  selector: "ngxdocs-step",
   template: `
     <h3>{{ title() }}</h3>
     <ng-content />
@@ -75,8 +90,11 @@ export class Step {
 }
 
 @Component({
+  host: {
+    "[attr.hidden]": "visible() ? null : ''",
+    class: "ngxdocs-tab-panel",
+  },
   selector: "ngxdocs-tab",
-  host: { class: "ngxdocs-tab-panel", "[attr.hidden]": "visible() ? null : ''" },
   template: `<ng-content />`,
 })
 export class Tab {
@@ -86,11 +104,15 @@ export class Tab {
 }
 
 @Component({
-  selector: "ngxdocs-tabs",
-  imports: [BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger],
   host: { class: "ngxdocs-tabs" },
+  imports: [BrnTabs, BrnTabsContent, BrnTabsList, BrnTabsTrigger],
+  selector: "ngxdocs-tabs",
   template: `
-    <div brnTabs [brnTabs]="activeValue()" (brnTabsChange)="selectValue($event)">
+    <div
+      brnTabs
+      [brnTabs]="activeValue()"
+      (brnTabsChange)="selectValue($event)"
+    >
       <div brnTabsList class="ngxdocs-tab-list" [attr.aria-label]="label()">
         @for (tab of tabs(); track tabValue(tab, $index); let index = $index) {
           <button brnTabsTrigger [brnTabsTrigger]="tabValue(tab, index)">
@@ -106,6 +128,8 @@ export class Tab {
 })
 export class Tabs {
   readonly label = input("Tabs");
+  readonly groupId = input<string>();
+  readonly persist = input(false);
   readonly tabs = contentChildren(Tab);
   readonly active = signal(0);
   readonly activeValue = computed(() => {
@@ -114,6 +138,8 @@ export class Tabs {
     const tab = tabs[index];
     return tab ? this.tabValue(tab, index) : "tab-0";
   });
+  private readonly platformId = inject(PLATFORM_ID);
+  private restoredGroup?: string;
 
   constructor() {
     effect(() => {
@@ -121,16 +147,56 @@ export class Tabs {
       const active = Math.min(this.active(), Math.max(0, tabs.length - 1));
       tabs.forEach((tab, index) => tab.visible.set(index === active));
     });
+    effect(() => {
+      const tabs = this.tabs();
+      const groupId = this.groupId();
+      if (
+        tabs.length === 0 ||
+        !groupId ||
+        !this.persist() ||
+        !isPlatformBrowser(this.platformId) ||
+        this.restoredGroup === groupId
+      ) {
+        return;
+      }
+      const value = localStorage.getItem(`ngxdocs:tabs:${groupId}`);
+      const index = tabs.findIndex(
+        (tab, tabIndex) => this.tabValue(tab, tabIndex) === value
+      );
+      this.restoredGroup = groupId;
+      if (index !== -1) {
+        this.active.set(index);
+      }
+    });
   }
 
   select(index: number): void {
     this.active.set(index);
+    const groupId = this.groupId();
+    const tab = this.tabs()[index];
+    if (
+      groupId &&
+      tab &&
+      this.persist() &&
+      isPlatformBrowser(this.platformId)
+    ) {
+      localStorage.setItem(
+        `ngxdocs:tabs:${groupId}`,
+        this.tabValue(tab, index)
+      );
+    }
   }
 
   selectValue(value: string | undefined): void {
-    if (!value) return;
-    const index = this.tabs().findIndex((tab, tabIndex) => this.tabValue(tab, tabIndex) === value);
-    if (index >= 0) this.select(index);
+    if (!value) {
+      return;
+    }
+    const index = this.tabs().findIndex(
+      (tab, tabIndex) => this.tabValue(tab, tabIndex) === value
+    );
+    if (index !== -1) {
+      this.select(index);
+    }
   }
 
   tabValue(tab: Tab, index: number): string {
@@ -139,9 +205,9 @@ export class Tabs {
 }
 
 @Component({
-  selector: "ngxdocs-accordion",
-  imports: [BaseAccordion],
   host: { class: "ngxdocs-accordion" },
+  imports: [BaseAccordion],
+  selector: "ngxdocs-accordion",
   template: `<ngxdocs-base-accordion [title]="title()" [open]="open()">
     <div class="ngxdocs-accordion-content"><ng-content /></div>
   </ngxdocs-base-accordion>`,
@@ -152,15 +218,15 @@ export class Accordion {
 }
 
 @Component({
-  selector: "ngxdocs-files",
   host: { class: "ngxdocs-files" },
+  selector: "ngxdocs-files",
   template: `<ng-content />`,
 })
 export class Files {}
 
 @Component({
-  selector: "ngxdocs-file",
   host: { class: "ngxdocs-file" },
+  selector: "ngxdocs-file",
   template: `<code>{{ name() }}</code
     ><ng-content />`,
 })
@@ -177,8 +243,8 @@ export interface TypeTableEntry {
 }
 
 @Component({
-  selector: "ngxdocs-type-table",
   host: { class: "ngxdocs-type-table" },
+  selector: "ngxdocs-type-table",
   template: `
     <div class="ngxdocs-table-scroll">
       <table>
@@ -214,26 +280,30 @@ export interface TypeTableEntry {
   `,
 })
 export class TypeTable {
-  readonly entries = input.required<ReadonlyArray<TypeTableEntry>>();
+  readonly entries = input.required<readonly TypeTableEntry[]>();
 }
 
 @Component({
-  selector: "ngxdocs-banner",
   host: { class: "ngxdocs-banner" },
+  selector: "ngxdocs-banner",
   template: `<ng-content />`,
 })
 export class Banner {}
 
 @Component({
-  selector: "ngxdocs-code-block",
+  host: { class: "ngxdocs-code-block" },
   imports: [NgIcon],
   providers: [provideIcons({ lucideCheck, lucideCopy })],
-  host: { class: "ngxdocs-code-block" },
+  selector: "ngxdocs-code-block",
   template: `
     <div class="ngxdocs-code-header">
       <span>{{ title() || language() }}</span>
       <button type="button" (click)="copy()">
-        <ng-icon [name]="copied() ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
+        @if (copied()) {
+          <ng-icon name="lucideCheck" aria-hidden="true" />
+        } @else {
+          <ng-icon name="lucideCopy" aria-hidden="true" />
+        }
         <span>{{ copied() ? "Copied" : "Copy" }}</span>
       </button>
     </div>
@@ -247,7 +317,9 @@ export class CodeBlock {
   readonly copied = signal(false);
 
   async copy(): Promise<void> {
-    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    if (typeof navigator === "undefined" || !navigator.clipboard) {
+      return;
+    }
     await navigator.clipboard.writeText(this.code());
     this.copied.set(true);
     setTimeout(() => this.copied.set(false), 1500);

@@ -1,6 +1,6 @@
 import "@angular/compiler";
 import { describe, expect, it } from "vitest";
-import { applySatteriPreset, compileSatteriMarkdown } from "./index";
+
 import { compileMdx } from "../compile/src/index";
 import { rehypeKatex } from "../rehype-katex/src/index";
 import { rehypeToc } from "../rehype-toc/src/index";
@@ -11,6 +11,7 @@ import { remarkMdxMermaid } from "../remark-mdx-mermaid/src/index";
 import { remarkNpm } from "../remark-npm/src/index";
 import { remarkStructure } from "../remark-structure/src/index";
 import { remarkTs2js } from "../remark-ts2js/src/index";
+import { applySatteriPreset, compileSatteriMarkdown } from "./index";
 
 describe("ngxdocs Sätteri preset", () => {
   it("resolves runtime and minimal presets without duplicating defaults", async () => {
@@ -23,7 +24,7 @@ describe("ngxdocs Sätteri preset", () => {
 
   it("compiles ngxdocs markdown with anchors, admonitions, and table wrappers", async () => {
     const result = await compileSatteriMarkdown(
-      "# Hello world\n\n:::note Heads up\nAngular native.\n:::\n\n| A | B |\n| - | - |\n| 1 | 2 |",
+      "# Hello world\n\n:::note Heads up\nAngular native.\n:::\n\n| A | B |\n| - | - |\n| 1 | 2 |"
     );
     expect(result.html).toContain('id="hello-world"');
     expect(result.html).toContain("admonition-note");
@@ -43,7 +44,7 @@ describe("ngxdocs Sätteri preset", () => {
           rehypeKatex(),
           rehypeToc(),
         ],
-      },
+      }
     );
     expect(result.dependencies).toEqual(["shared.md"]);
     expect(result.data["headings"]).toEqual([{ depth: 1, title: "API" }]);
@@ -52,12 +53,15 @@ describe("ngxdocs Sätteri preset", () => {
     });
     expect(result.html).toContain("data-mermaid");
     expect(result.html).toContain('class="katex"');
-    expect(result.data["toc"]).toEqual([{ depth: 1, url: "#api", title: "API" }]);
+    expect(result.data["toc"]).toEqual([
+      { depth: 1, title: "API", url: "#api" },
+    ]);
   });
 
   it("compiles output modules and supports npm and TypeScript code transforms", async () => {
     const result = await compileMdx({
-      source: "```npm\ninstall ngxdocs\n```\n\n```ts\nconst count: number = 1\n```",
+      source:
+        "```npm\ninstall ngxdocs\n```\n\n```ts\nconst count: number = 1\n```",
       transforms: [remarkNpm(), remarkTs2js()],
     });
     expect(result.code).toContain("export default");

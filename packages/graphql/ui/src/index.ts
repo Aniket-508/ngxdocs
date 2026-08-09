@@ -1,15 +1,18 @@
 import type { Type } from "@angular/core";
-import {
-  GraphQlReference,
-  type GraphQLLinks,
-  type GraphQlOperationKind,
-  type PlaygroundRequest,
-  type PlaygroundResult,
+import { GraphQlReference } from "@ngxdocs/graphql";
+import type {
+  GraphQLLinks,
+  GraphQlOperationKind,
+  PlaygroundRequest,
+  PlaygroundResult,
 } from "@ngxdocs/graphql";
 
 export interface CreateGraphQLPageOptions {
   typeLinks?: (name: string) => string | undefined;
-  operationLinks?: (kind: GraphQlOperationKind, name: string) => string | undefined;
+  operationLinks?: (
+    kind: GraphQlOperationKind,
+    name: string
+  ) => string | undefined;
   playground?: {
     url?: string;
     allowUrlEdit?: boolean;
@@ -24,7 +27,9 @@ export interface GraphQLPageProps {
 }
 
 /** Return the Angular GraphQL reference and playground component. */
-export function createGraphQLPage(_options: CreateGraphQLPageOptions = {}): Type<GraphQlReference> {
+export function createGraphQLPage(
+  _options: CreateGraphQLPageOptions = {}
+): Type<GraphQlReference> {
   return GraphQlReference;
 }
 

@@ -11,7 +11,9 @@ import {
 describe("language packs", () => {
   it("keeps every preset structurally complete", () => {
     for (const preset of [zhCN(), zhTW()]) {
-      expect(Object.keys(preset.messages).sort()).toEqual([...translationKeys].sort());
+      expect(Object.keys(preset.messages).sort()).toEqual(
+        [...translationKeys].sort()
+      );
     }
   });
 
@@ -27,11 +29,16 @@ describe("language packs", () => {
   it("covers cross-package messages and every UI primitive", () => {
     expect(translationKeys.length).toBeGreaterThan(80);
     expect(Object.keys(primitiveTranslationKeys)).toEqual(
-      expect.arrayContaining(["image-zoom", "page-actions", "type-table", "navigation-menu"]),
+      expect.arrayContaining([
+        "image-zoom",
+        "page-actions",
+        "type-table",
+        "navigation-menu",
+      ])
     );
     expect(createLanguageRuntime(zhCN()).messagesFor("image-zoom")).toEqual({
-      openImage: "打开图片",
       closeImage: "关闭图片",
+      openImage: "打开图片",
     });
   });
 
@@ -43,17 +50,17 @@ describe("language packs", () => {
     expect(compatibleCN()).toMatchObject({
       name: "zh-CN",
       value: {
-        displayName: "简体中文",
-        "Search(search dialog)": "搜索",
         "Request Body(operation page)": "请求主体",
+        "Search(search dialog)": "搜索",
+        displayName: "简体中文",
       },
     });
     expect(compatibleTW()).toMatchObject({
       name: "zh-TW",
       value: {
-        displayName: "繁體中文",
-        "Search(search dialog)": "搜尋",
         "Request Body(operation page)": "請求主體",
+        "Search(search dialog)": "搜尋",
+        displayName: "繁體中文",
       },
     });
   });

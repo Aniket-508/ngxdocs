@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
-import { describe, expect, it, vi } from "vitest";
 import type { DocsPage } from "ngxdocs-core";
+import { describe, expect, it, vi } from "vitest";
+
 import {
   BaseBanner,
   BaseSearchDialog,
@@ -11,7 +12,9 @@ import {
 
 describe("base UI compatibility components", () => {
   it("renders and dismisses an accessible banner", async () => {
-    await TestBed.configureTestingModule({ imports: [BaseBanner] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [BaseBanner],
+    }).compileComponents();
     const fixture = TestBed.createComponent(BaseBanner);
     fixture.componentRef.setInput("dismissible", true);
     fixture.detectChanges();
@@ -22,23 +25,27 @@ describe("base UI compatibility components", () => {
   });
 
   it("renders a provider-neutral search result list", async () => {
-    await TestBed.configureTestingModule({ imports: [BaseSearchDialog] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [BaseSearchDialog],
+    }).compileComponents();
     const fixture = TestBed.createComponent(BaseSearchDialog);
     fixture.componentRef.setInput("results", [
       {
-        page: { slug: "start", href: "/docs/start", title: "Start" },
-        score: 10,
         excerpt: "Get started",
+        page: { href: "/docs/start", slug: "start", title: "Start" },
+        score: 10,
       },
     ]);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[role="listbox"] a').getAttribute("href")).toBe(
-      "/docs/start",
-    );
+    expect(
+      fixture.nativeElement
+        .querySelector('[role="listbox"] a')
+        .getAttribute("href")
+    ).toBe("/docs/start");
   });
 
   it("exposes testable copy state without requiring the browser clipboard", async () => {
-    const write = vi.fn(async () => undefined);
+    const write = vi.fn(async () => {});
     const state = createCopyButtonState("pnpm add @ngxdocs/base-ui", write);
     await state.copy();
     expect(write).toHaveBeenCalledWith("pnpm add @ngxdocs/base-ui");
@@ -53,7 +60,10 @@ describe("base UI compatibility components", () => {
       { slug: "two", title: "Two" },
       { slug: "three", title: "Three" },
     ] as DocsPage[];
-    expect(createFooterItems(pages, "two")).toEqual({ previous: pages[0], next: pages[2] });
+    expect(createFooterItems(pages, "two")).toEqual({
+      next: pages[2],
+      previous: pages[0],
+    });
     const scroll = createScrollTopState();
     scroll.update(24);
     expect(scroll.isTop()).toBe(false);

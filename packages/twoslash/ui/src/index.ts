@@ -1,8 +1,8 @@
+import type { OnDestroy } from "@angular/core";
 import {
   ChangeDetectionStrategy,
   Component,
   InjectionToken,
-  OnDestroy,
   forwardRef,
   inject,
   input,
@@ -12,9 +12,9 @@ import {
 const POPUP_CONTEXT = new InjectionToken<Popup>("NGXDOCS_TWOSLASH_POPUP");
 
 @Component({
-  selector: "ngxdocs-popup",
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [{ provide: POPUP_CONTEXT, useExisting: forwardRef(() => Popup) }],
+  selector: "ngxdocs-popup",
   template: `<ng-content />`,
 })
 export class Popup implements OnDestroy {
@@ -24,14 +24,22 @@ export class Popup implements OnDestroy {
   private closeTimer: ReturnType<typeof setTimeout> | undefined;
 
   handleOpen(event: PointerEvent): void {
-    if (event.pointerType === "touch") return;
-    if (this.closeTimer) clearTimeout(this.closeTimer);
+    if (event.pointerType === "touch") {
+      return;
+    }
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer);
+    }
     this.openTimer = setTimeout(() => this.open.set(true), this.delay());
   }
 
   handleClose(event: PointerEvent): void {
-    if (event.pointerType === "touch") return;
-    if (this.openTimer) clearTimeout(this.openTimer);
+    if (event.pointerType === "touch") {
+      return;
+    }
+    if (this.openTimer) {
+      clearTimeout(this.openTimer);
+    }
     this.closeTimer = setTimeout(() => this.open.set(false), this.delay());
   }
 
@@ -40,15 +48,19 @@ export class Popup implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    if (this.openTimer) clearTimeout(this.openTimer);
-    if (this.closeTimer) clearTimeout(this.closeTimer);
+    if (this.openTimer) {
+      clearTimeout(this.openTimer);
+    }
+    if (this.closeTimer) {
+      clearTimeout(this.closeTimer);
+    }
   }
 }
 
 @Component({
-  selector: "ngxdocs-popup-trigger",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "twoslash-hover" },
+  selector: "ngxdocs-popup-trigger",
   template: `
     <button
       type="button"
@@ -67,17 +79,17 @@ export class PopupTrigger {
 }
 
 @Component({
-  selector: "ngxdocs-popup-content",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: "fd-twoslash-popover",
-    role: "tooltip",
-    "[attr.data-open]": 'context.open() ? "" : null',
-    "[attr.data-closed]": 'context.open() ? null : ""',
-    "[hidden]": "!context.open()",
     "(pointerenter)": "context.handleOpen($event)",
     "(pointerleave)": "context.handleClose($event)",
+    "[attr.data-closed]": 'context.open() ? null : ""',
+    "[attr.data-open]": 'context.open() ? "" : null',
+    "[hidden]": "!context.open()",
+    class: "fd-twoslash-popover",
+    role: "tooltip",
   },
+  selector: "ngxdocs-popup-content",
   template: `<ng-content />`,
 })
 export class PopupContent {
@@ -87,13 +99,13 @@ export class PopupContent {
 export interface TwoslashPopupValue {
   text: string;
   documentation?: string;
-  tags?: ReadonlyArray<{ name: string; text: string }>;
+  tags?: readonly { name: string; text: string }[];
 }
 
 @Component({
-  selector: "ngxdocs-twoslash-popup",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-twoslash-popup", role: "tooltip" },
+  selector: "ngxdocs-twoslash-popup",
   template: `
     <code>{{ value().text }}</code>
     @if (value().documentation) {

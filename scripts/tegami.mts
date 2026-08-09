@@ -1,10 +1,44 @@
 #!/usr/bin/env node
 
-import { type PublishPlan, tegami } from "tegami";
+import { tegami } from "tegami";
+import type { PublishPlan } from "tegami";
 import { runCli } from "tegami/cli";
 import { github } from "tegami/plugins/github";
 
 export const paper = tegami({
+  groups: {
+    cli: {
+      syncBump: true,
+      syncGitTag: true,
+    },
+    ngxdocs: {
+      syncBump: true,
+      syncGitTag: true,
+    },
+  },
+  ignore: ["ngxdocs", "docs"],
+  npm: {
+    bumpDep: ({ dependent, kind }) => {
+      if (dependent.manifest.private === true || kind === "devDependencies") {
+        return false;
+      }
+
+      return kind === "peerDependencies" ? "major" : "patch";
+    },
+    client: "pnpm",
+    trustedPublish: {
+      provider: "github",
+      workflow: "publish.yml",
+    },
+    updateLockFile: true,
+  },
+  packages: {
+    "@ngxdocs/cli": { group: "cli" },
+    "create-ngxdocs-app": { group: "cli" },
+    "create-ngxdocs-versions": { group: "cli" },
+    "ngxdocs-core": { group: "ngxdocs" },
+    "ngxdocs-ui": { group: "ngxdocs" },
+  },
   plugins: [
     github({
       repo: "tarkaworks/ngxdocs",
@@ -13,39 +47,6 @@ export const paper = tegami({
       },
     }),
   ],
-  npm: {
-    client: "pnpm",
-    updateLockFile: true,
-    bumpDep: ({ dependent, kind }) => {
-      if (dependent.manifest.private === true || kind === "devDependencies") {
-        return false;
-      }
-
-      return kind === "peerDependencies" ? "major" : "patch";
-    },
-    trustedPublish: {
-      provider: "github",
-      workflow: "publish.yml",
-    },
-  },
-  ignore: ["ngxdocs", "docs"],
-  groups: {
-    ngxdocs: {
-      syncBump: true,
-      syncGitTag: true,
-    },
-    cli: {
-      syncBump: true,
-      syncGitTag: true,
-    },
-  },
-  packages: {
-    "ngxdocs-core": { group: "ngxdocs" },
-    "ngxdocs-ui": { group: "ngxdocs" },
-    "@ngxdocs/cli": { group: "cli" },
-    "create-ngxdocs-app": { group: "cli" },
-    "create-ngxdocs-versions": { group: "cli" },
-  },
 });
 
 if (import.meta.main) {
@@ -58,10 +59,11 @@ if (import.meta.main) {
       console.error(
         failures
           .map((failure, index) => {
-            const message = failure instanceof Error ? failure.message : String(failure);
+            const message =
+              failure instanceof Error ? failure.message : String(failure);
             return `Publish failure ${index + 1}:\n${message}`;
           })
-          .join("\n\n"),
+          .join("\n\n")
       );
       throw error;
     }

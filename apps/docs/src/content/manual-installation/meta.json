@@ -1,0 +1,21 @@
+{
+  "title": "Manual Installation",
+  "description": "Wire ngxdocs into an existing Analog app.",
+  "icon": "wrench",
+  "defaultOpen": true,
+  "pages": [
+    {
+      "page": "../manual-installation",
+      "slug": "manual-installation",
+      "title": "Overview"
+    },
+    {
+      "page": "analog",
+      "title": "Analog"
+    },
+    {
+      "page": "configuration",
+      "title": "Configuration"
+    }
+  ]
+}

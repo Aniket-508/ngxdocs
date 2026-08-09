@@ -1,0 +1,22 @@
+{
+  "title": "Components",
+  "icon": "boxes",
+  "pages": [
+    {
+      "page": "../components",
+      "slug": "ui/components",
+      "title": "Overview"
+    },
+    "accordion",
+    "banner",
+    "codeblock",
+    "dynamic-codeblock",
+    "files",
+    "github-info",
+    "image-zoom",
+    "inline-toc",
+    "steps",
+    "tabs",
+    "type-table"
+  ]
+}

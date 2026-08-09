@@ -5,9 +5,14 @@
     "declaration": true,
     "declarationMap": true,
     "inlineSources": true,
-    "paths": { "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"] }
+    "paths": {
+      "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"]
+    }
   },
   "exclude": ["src/**/*.spec.ts", "src/test-setup.ts"],
   "include": ["src/**/*.ts"],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

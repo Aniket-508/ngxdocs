@@ -10,7 +10,9 @@
     "lib": ["ES2022"],
     "paths": {
       "@ngxdocs/shared": ["dist/packages/shared/types/ngxdocs-shared.d.ts"],
-      "@ngxdocs/vite-data": ["dist/packages/vite-data/types/ngxdocs-vite-data.d.ts"]
+      "@ngxdocs/vite-data": [
+        "dist/packages/vite-data/types/ngxdocs-vite-data.d.ts"
+      ]
     },
     "types": ["node"]
   },

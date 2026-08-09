@@ -1,8 +1,11 @@
-import epubModule, { type Options } from "epub-gen-memory";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+
+import epubModule from "epub-gen-memory";
+import type { Options } from "epub-gen-memory";
 import type { DocsContentFile, DocsPage } from "ngxdocs-core";
+
 import { defaultEpubStyles } from "./default-styles.js";
 import { markdownToHtml } from "./markdown-to-html.js";
 import { getPagesInTreeOrder } from "./toc-builder.js";
@@ -10,7 +13,7 @@ import type { EpubExportOptions } from "./types.js";
 
 type EpubGenerator = (
   options: Options,
-  content: Array<{ title: string; content: string }>,
+  content: { title: string; content: string }[]
 ) => Promise<Buffer>;
 
 // `epub-gen-memory` publishes CommonJS with a transpiled `default` export.
@@ -26,18 +29,28 @@ export type { EpubConfig, EpubExportOptions } from "./types.js";
 
 function getPageDir(page: DocsPage, cwd: string): string {
   const filename = (page.source as DocsContentFile | undefined)?.filename;
-  if (!filename) return cwd;
-  if (path.isAbsolute(filename)) return path.dirname(filename);
+  if (!filename) {
+    return cwd;
+  }
+  if (path.isAbsolute(filename)) {
+    return path.dirname(filename);
+  }
   return path.resolve(cwd, path.dirname(filename));
 }
 
 function resolveCoverPath(
   cover: string | undefined,
   cwd: string,
-  publicDir?: string,
+  publicDir?: string
 ): string | undefined {
-  if (!cover) return undefined;
-  if (cover.startsWith("file://") || cover.startsWith("http://") || cover.startsWith("https://")) {
+  if (!cover) {
+    return undefined;
+  }
+  if (
+    cover.startsWith("file://") ||
+    cover.startsWith("http://") ||
+    cover.startsWith("https://")
+  ) {
     return cover;
   }
   if (cover.startsWith("/")) {
@@ -71,36 +84,44 @@ export async function exportEpub(options: EpubExportOptions): Promise<Buffer> {
     publicDir = path.resolve("public"),
   } = options;
 
-  const orderedPages = getPagesInTreeOrder(source.getPageTree(), (id) => source.getPage(id));
+  const orderedPages = getPagesInTreeOrder(source.getPageTree(), (id) =>
+    source.getPage(id)
+  );
   const pages = orderedPages.length > 0 ? orderedPages : source.pages;
   const filteredPages = pages.filter((page) => {
-    if (includePages && !includePages(page)) return false;
-    if (excludePages && excludePages(page)) return false;
+    if (includePages && !includePages(page)) {
+      return false;
+    }
+    if (excludePages && excludePages(page)) {
+      return false;
+    }
     return true;
   });
 
-  const chapters: Array<{ title: string; content: string }> = [];
+  const chapters: { title: string; content: string }[] = [];
   for (const page of filteredPages) {
     const markdown = await getMarkdown(page);
-    if (!markdown) continue;
+    if (!markdown) {
+      continue;
+    }
 
     const slugParts = page.slug.split("/");
     chapters.push({
-      title: page.title || slugParts[slugParts.length - 1] || "Untitled",
       content: await markdownToHtml(markdown, getPageDir(page, cwd), publicDir),
+      title: page.title || slugParts[slugParts.length - 1] || "Untitled",
     });
   }
 
   const epubOptions: Options = {
-    title,
     author: Array.isArray(author) ? author : [author],
-    description,
-    lang: language,
-    publisher,
     cover: resolveCoverPath(cover, cwd, publicDir) ?? cover,
     css: css ?? defaultEpubStyles,
-    prependChapterTitles: true,
+    description,
+    lang: language,
     numberChaptersInTOC: true,
+    prependChapterTitles: true,
+    publisher,
+    title,
     tocTitle: "Table of Contents",
   };
   const buffer = await generateEpub(epubOptions, chapters);

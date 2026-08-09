@@ -1,19 +1,37 @@
 import { describe, expect, it, vi } from "vitest";
+
 import { renderToc } from "../client/src/index";
-import { createSanitySource, portableTextToToc, renderPortableTextToHtml } from "./index";
+import {
+  createSanitySource,
+  portableTextToToc,
+  renderPortableTextToHtml,
+} from "./index";
 
 const body = [
-  { _type: "block", style: "h2", children: [{ _type: "span" as const, text: "Angular setup" }] },
-  { _type: "block", style: "normal", children: [{ _type: "span" as const, text: "Install it." }] },
+  {
+    _type: "block",
+    children: [{ _type: "span" as const, text: "Angular setup" }],
+    style: "h2",
+  },
+  {
+    _type: "block",
+    children: [{ _type: "span" as const, text: "Install it." }],
+    style: "normal",
+  },
 ];
 
 describe("Sanity adapter", () => {
   it("loads GROQ documents and emits ngxdocs pages", async () => {
     const fetch = vi.fn(async () => [
-      { _id: "doc", title: "Guide", slug: { current: "guide" }, body },
+      { _id: "doc", body, slug: { current: "guide" }, title: "Guide" },
     ]);
-    const source = createSanitySource({ docType: "documentation", client: { fetch } });
-    expect((await source.toDocsSource()).getPage("guide")?.toc[0].text).toBe("Angular setup");
+    const source = createSanitySource({
+      client: { fetch },
+      docType: "documentation",
+    });
+    expect((await source.toDocsSource()).getPage("guide")?.toc[0].text).toBe(
+      "Angular setup"
+    );
     await source.load();
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch.mock.calls[0][1]).toEqual({ docType: "documentation" });
@@ -23,7 +41,9 @@ describe("Sanity adapter", () => {
     expect(portableTextToToc(body)).toEqual([
       { id: "angular-setup", level: 2, text: "Angular setup" },
     ]);
-    expect(renderPortableTextToHtml(body)).toContain('<h2 id="angular-setup">Angular setup</h2>');
+    expect(renderPortableTextToHtml(body)).toContain(
+      '<h2 id="angular-setup">Angular setup</h2>'
+    );
   });
 
   it("exposes Fumadocs-equivalent lazy files, loading, structure, and client TOC", async () => {
@@ -31,7 +51,7 @@ describe("Sanity adapter", () => {
       if (query.includes("structuredBody")) {
         return {
           structuredBody: [
-            { _key: "setup", heading: "h2", content: " Setup " },
+            { _key: "setup", content: " Setup ", heading: "h2" },
             { content: "Install it." },
           ],
         };
@@ -39,24 +59,26 @@ describe("Sanity adapter", () => {
       if (query.includes("&& _id")) {
         return {
           _id: "doc",
+          _toc: [{ _key: "setup", _type: "block", level: 2, style: "h2" }],
           _type: "documentation",
           title: "Guide",
-          _toc: [{ _key: "setup", _type: "block", style: "h2", level: 2 }],
         };
       }
       return [
         {
           _id: "doc",
           _type: "documentation",
-          title: "Guide",
           slug: { current: "guides/start" },
+          title: "Guide",
         },
       ];
     });
     const source = createSanitySource({
-      docType: "documentation",
       baseDir: "content",
-      sanityFetch: async ({ query, params }) => ({ data: await fetch(query, params) }),
+      docType: "documentation",
+      sanityFetch: async ({ query, params }) => ({
+        data: await fetch(query, params),
+      }),
     });
     const [file] = await source.files();
 
@@ -67,11 +89,14 @@ describe("Sanity adapter", () => {
       { depth: 2, title: "setup", url: "#setup" },
     ]);
     expect(await file.data.structuredData()).toEqual({
-      headings: [{ id: "setup", content: "Setup" }],
-      contents: [{ heading: "setup", content: "Install it." }],
+      contents: [{ content: "Install it.", heading: "setup" }],
+      headings: [{ content: "Setup", id: "setup" }],
     });
     expect(
-      renderToc({ toc: loaded._toc, render: (item) => `${String(item.style)}:${item._key}` }),
+      renderToc({
+        render: (item) => `${String(item.style)}:${item._key}`,
+        toc: loaded._toc,
+      })
     ).toEqual([{ depth: 2, title: "undefined:setup", url: "#setup" }]);
   });
 });

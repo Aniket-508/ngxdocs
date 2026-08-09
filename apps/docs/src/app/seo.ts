@@ -1,7 +1,8 @@
-import { DOCUMENT, inject, Injectable } from "@angular/core";
-import { Meta, Title } from "@angular/platform-browser";
 import { injectContentFilesMap } from "@analogjs/content";
+import { DOCUMENT, Injectable, inject } from "@angular/core";
+import { Meta, Title } from "@angular/platform-browser";
 import { flattenSidebar } from "ngxdocs-core/page-tree";
+
 import { SUPPORTED_LOCALES } from "./locale";
 import { getSidebar } from "./sidebar";
 
@@ -23,8 +24,10 @@ export class DocSeo {
     slug: string,
     attrs: { title?: string; description?: string },
     locale: string | null,
-    content?: string,
+    content?: string
   ): void {
+    const fileSlug = slug || "index";
+    const routePath = slug ? `/docs/${slug}` : "/docs";
     const title =
       attrs.title ??
       flattenSidebar(getSidebar(), locale).find((e) => e.id === slug)?.label ??
@@ -33,33 +36,37 @@ export class DocSeo {
     this.titleSvc.setTitle(pageTitle);
 
     if (attrs.description) {
-      this.meta.updateTag({ name: "description", content: attrs.description });
+      this.meta.updateTag({ content: attrs.description, name: "description" });
       this.meta.updateTag({
-        property: "og:description",
         content: attrs.description,
+        property: "og:description",
       });
     }
-    this.meta.updateTag({ property: "og:title", content: pageTitle });
+    this.meta.updateTag({ content: pageTitle, property: "og:title" });
 
-    const head = this.doc.head;
-    head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove());
+    const { head } = this.doc;
+    head
+      .querySelectorAll('link[rel="alternate"][hreflang]')
+      .forEach((el) => el.remove());
 
     const filePaths = new Set(Object.keys(this.filesMap));
-    const enKey = `/src/content/${slug}.md`;
+    const enKey = `/src/content/${fileSlug}.md`;
     if (filePaths.has(enKey)) {
-      this.appendAlternate("en", `${SITE_URL}/docs/${slug}`);
-      this.appendAlternate("x-default", `${SITE_URL}/docs/${slug}`);
+      this.appendAlternate("en", `${SITE_URL}${routePath}`);
+      this.appendAlternate("x-default", `${SITE_URL}${routePath}`);
     }
     for (const loc of SUPPORTED_LOCALES) {
-      if (filePaths.has(`/src/content/${loc}/${slug}.md`)) {
-        this.appendAlternate(loc, `${SITE_URL}/${loc}/docs/${slug}`);
+      if (filePaths.has(`/src/content/${loc}/${fileSlug}.md`)) {
+        this.appendAlternate(loc, `${SITE_URL}/${loc}${routePath}`);
       }
     }
 
     const canonicalHref = locale
-      ? `${SITE_URL}/${locale}/docs/${slug}`
-      : `${SITE_URL}/docs/${slug}`;
-    let canonical = head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      ? `${SITE_URL}/${locale}${routePath}`
+      : `${SITE_URL}${routePath}`;
+    let canonical = head.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]'
+    );
     if (!canonical) {
       canonical = this.doc.createElement("link");
       canonical.rel = "canonical";
@@ -67,7 +74,7 @@ export class DocSeo {
     }
     canonical.href = canonicalHref;
 
-    this.meta.updateTag({ property: "og:url", content: canonicalHref });
+    this.meta.updateTag({ content: canonicalHref, property: "og:url" });
   }
 
   private appendAlternate(hreflang: string, href: string): void {
@@ -80,7 +87,9 @@ export class DocSeo {
 }
 
 function firstHeadingOf(content: string | undefined): string | undefined {
-  if (!content) return undefined;
+  if (!content) {
+    return undefined;
+  }
   const m = /^#\s+(.+)$/m.exec(content);
   return m?.[1].trim();
 }

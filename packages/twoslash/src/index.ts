@@ -1,3 +1,8 @@
+import { createTransformerFactory, rendererRich } from "@shikijs/twoslash";
+import type {
+  TransformerTwoslashIndexOptions,
+  TwoslashTypesCache,
+} from "@shikijs/twoslash";
 import type { Element, ElementContent } from "hast";
 import type { Code } from "mdast";
 import { fromMarkdown } from "mdast-util-from-markdown";
@@ -9,13 +14,8 @@ import type {
   ShikiTransformerContextCommon,
 } from "shiki";
 import { ShikiError } from "shiki/core";
-import {
-  createTransformerFactory,
-  rendererRich,
-  type TransformerTwoslashIndexOptions,
-  type TwoslashTypesCache,
-} from "@shikijs/twoslash";
-import { createTwoslasher, type TwoslashInstance } from "twoslash";
+import { createTwoslasher } from "twoslash";
+import type { TwoslashInstance } from "twoslash";
 import type { ModuleResolutionKind } from "typescript";
 
 export type { TwoslashTypesCache };
@@ -28,18 +28,24 @@ let cachedInstance: TwoslashInstance | undefined;
 /**
  * This transformer **must** be used with the `rehype-code` plugin of Fumadocs.
  */
-export function transformerTwoslash(_options: TransformerTwoslashOptions = {}): ShikiTransformer {
+export function transformerTwoslash(
+  _options: TransformerTwoslashOptions = {}
+): ShikiTransformer {
   const ignoreClass = "nd-copy-ignore";
-  const { twoslashOptions = {}, rendererRich: rendererOptions, ...rest } = _options;
+  const {
+    twoslashOptions = {},
+    rendererRich: rendererOptions,
+    ...rest
+  } = _options;
 
-  // lazy load Twoslash instance so it works on serverless platforms
+  // Lazy load Twoslash instance so it works on serverless platforms
   function lazyInstance(): TwoslashInstance {
     function get() {
       return (cachedInstance ??= createTwoslasher({
         ...twoslashOptions,
         compilerOptions: {
-          moduleResolution: 100 satisfies ModuleResolutionKind.Bundler,
           baseUrl: undefined,
+          moduleResolution: 100 satisfies ModuleResolutionKind.Bundler,
           ...twoslashOptions.compilerOptions,
         },
       }));
@@ -58,116 +64,129 @@ export function transformerTwoslash(_options: TransformerTwoslashOptions = {}): 
     renderMarkdownInline,
     ...rendererOptions,
     hast: {
-      hoverToken: {
-        tagName: "Popup",
-      },
-      hoverPopup: {
-        tagName: "PopupContent",
-        properties: {
-          class: ignoreClass,
-        },
-      },
       hoverCompose: ({ popup, token }) => [
         popup,
         {
-          type: "element",
-          tagName: "PopupTrigger",
-          properties: {},
           children: [token],
+          properties: {},
+          tagName: "PopupTrigger",
+          type: "element",
         },
       ],
+      hoverPopup: {
+        properties: {
+          class: ignoreClass,
+        },
+        tagName: "PopupContent",
+      },
+      hoverToken: {
+        tagName: "Popup",
+      },
+      nodesHighlight: {
+        class: "highlighted-word twoslash-highlighted",
+      },
       popupDocs: {
         class: "prose twoslash-popup-docs",
-      },
-      popupTypes: {
-        tagName: "div",
-        class: "twoslash shiki fd-codeblock prose-no-margin",
-        children: (v) => {
-          if (v.length === 1 && v[0].type === "element" && v[0].tagName === "pre") return v;
-
-          return [
-            {
-              type: "element",
-              tagName: "code",
-              properties: {
-                class: "twoslash-popup-code",
-              },
-              children: v,
-            },
-          ];
-        },
       },
       popupDocsTags: {
         class: "prose twoslash-popup-docs twoslash-popup-docs-tags",
       },
-      nodesHighlight: {
-        class: "highlighted-word twoslash-highlighted",
+      popupTypes: {
+        children: (v) => {
+          if (
+            v.length === 1 &&
+            v[0].type === "element" &&
+            v[0].tagName === "pre"
+          ) {
+            return v;
+          }
+
+          return [
+            {
+              children: v,
+              properties: {
+                class: "twoslash-popup-code",
+              },
+              tagName: "code",
+              type: "element",
+            },
+          ];
+        },
+        class: "twoslash shiki fd-codeblock prose-no-margin",
+        tagName: "div",
       },
       ...rendererOptions?.hast,
     },
   });
 
   const fn = renderer.lineQuery!;
-  renderer.lineQuery = function (this: ShikiTransformerContext, ...args) {
+  renderer.lineQuery = function lineQuery(
+    this: ShikiTransformerContext,
+    ...args
+  ) {
     const result = fn.call(this, ...args);
-    // this may break if Shiki updates, need more attention
+    // This may break if Shiki updates, need more attention
     // @ts-expect-error -- extract offset
     const child = result[0].children[0];
     // @ts-expect-error -- attend offset as span
     result[0].children[0] = {
-      type: "element",
-      tagName: "span",
       children: [child],
+      tagName: "span",
+      type: "element",
     };
     return result;
   };
   return createTransformerFactory(
     lazyInstance(),
-    renderer,
+    renderer
   )({
     explicitTrigger: true,
     ...rest,
   });
 }
 
-function renderMarkdown(this: ShikiTransformerContextCommon, md: string): ElementContent[] {
+function renderMarkdown(
+  this: ShikiTransformerContextCommon,
+  md: string
+): ElementContent[] {
   const mdast = fromMarkdown(
-    md.replace(/{@link (?<link>[^}]*)}/g, "$1"), // replace jsdoc links
-    { mdastExtensions: [gfmFromMarkdown()] },
+    md.replaceAll(/{@link (?<link>[^}]*)}/g, "$1"), // Replace jsdoc links
+    { mdastExtensions: [gfmFromMarkdown()] }
   );
 
-  const onCode = (lang: string, node: Code) => {
-    return this.codeToHast(node.value, {
+  const onCode = (lang: string, node: Code) =>
+    this.codeToHast(node.value, {
       ...this.options,
-      transformers: [],
+      lang,
       meta: node.meta
         ? {
             __raw: node.meta,
           }
         : {},
-      lang,
+      transformers: [],
     }).children[0] as Element;
-  };
 
   return (
     toHast(mdast, {
       handlers: {
         code: (state, node: Code) => {
-          const lang = node.lang;
-          if (!lang) return defaultHandlers.code(state, node);
+          const { lang } = node;
+          if (!lang) {
+            return defaultHandlers.code(state, node);
+          }
 
           try {
             return onCode(lang, node);
-          } catch (e) {
+          } catch (error) {
             const def = defaultHandlers.code(state, node);
 
-            if (e instanceof ShikiError) {
+            if (error instanceof ShikiError) {
               const meta = this.meta as typeof this.meta & {
-                _fd_postprocess?: Array<
-                  (context: {
-                    highlighter: { loadLanguage: (language: never) => Promise<void> };
-                  }) => Promise<void>
-                >;
+                _fd_postprocess?: ((context: {
+                  highlighter: {
+                    loadLanguage: (language: never) => Promise<void>;
+                  };
+                }) => Promise<void>)[];
               };
               meta._fd_postprocess ??= [];
               meta._fd_postprocess.push(async ({ highlighter }) => {
@@ -178,9 +197,9 @@ function renderMarkdown(this: ShikiTransformerContextCommon, md: string): Elemen
               return def;
             }
 
-            if (e instanceof Error) {
+            if (error instanceof Error) {
               console.error(
-                `[ngxdocs-twoslash] encountered an error when highlighting codeblock in a Twoslash popup: ${e.message}`,
+                `[ngxdocs-twoslash] encountered an error when highlighting codeblock in a Twoslash popup: ${error.message}`
               );
             }
 
@@ -195,13 +214,19 @@ function renderMarkdown(this: ShikiTransformerContextCommon, md: string): Elemen
 function renderMarkdownInline(
   this: ShikiTransformerContextCommon,
   md: string,
-  context?: string,
+  context?: string
 ): ElementContent[] {
-  const text = context === "tag:param" ? md.replace(/^(?<link>[\w$-]+)/, "`$1` ") : md;
+  const text =
+    context === "tag:param" ? md.replace(/^(?<link>[\w$-]+)/, "`$1` ") : md;
 
   const children = renderMarkdown.call(this, text);
-  if (children.length === 1 && children[0].type === "element" && children[0].tagName === "p")
+  if (
+    children.length === 1 &&
+    children[0].type === "element" &&
+    children[0].tagName === "p"
+  ) {
     return children[0].children;
+  }
   return children;
 }
 

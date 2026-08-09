@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, model } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  model,
+} from "@angular/core";
+
 @Component({
-  selector: "ngxdocs-api-select",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-api-select",
   template: `<label
     >{{ label()
     }}<select [value]="value()" (change)="value.set($any($event.target).value)">
@@ -13,7 +19,7 @@ import { ChangeDetectionStrategy, Component, input, model } from "@angular/core"
 })
 export class Select {
   readonly label = input("");
-  readonly options = input<Array<{ label: string; value: string }>>([]);
+  readonly options = input<{ label: string; value: string }[]>([]);
   readonly value = model("");
 }
 export {

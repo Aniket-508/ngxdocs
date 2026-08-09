@@ -6,19 +6,31 @@ import { pathToFileURL } from "node:url";
 export function resolveImageSrc(
   src: string,
   pageDir: string,
-  publicDir: string,
+  publicDir: string
 ): string | undefined {
-  if (src.startsWith("file://")) return src;
-  if (src.startsWith("http://") || src.startsWith("https://")) return src;
-  if (src.startsWith("data:")) return src;
-  if (src.startsWith("//")) return `https:${src}`;
+  if (src.startsWith("file://")) {
+    return src;
+  }
+  if (src.startsWith("http://") || src.startsWith("https://")) {
+    return src;
+  }
+  if (src.startsWith("data:")) {
+    return src;
+  }
+  if (src.startsWith("//")) {
+    return `https:${src}`;
+  }
 
   if (src.startsWith("/")) {
     const resolved = path.join(publicDir, src.slice(1));
-    if (fs.existsSync(resolved)) return pathToFileURL(resolved).href;
+    if (fs.existsSync(resolved)) {
+      return pathToFileURL(resolved).href;
+    }
   }
 
   const resolved = path.resolve(pageDir, src);
-  if (fs.existsSync(resolved)) return pathToFileURL(resolved).href;
+  if (fs.existsSync(resolved)) {
+    return pathToFileURL(resolved).href;
+  }
   return undefined;
 }

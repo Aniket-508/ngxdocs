@@ -1,4 +1,5 @@
 import { OpenApiReference } from "ngxdocs-openapi";
+
 export interface OpenAPIPageBaseOptions {
   playground?: boolean;
 }

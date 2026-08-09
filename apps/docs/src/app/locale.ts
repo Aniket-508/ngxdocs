@@ -7,7 +7,7 @@ import { injectRequest } from "@analogjs/router/tokens";
  * provider is available to inject).
  */
 // Add locale codes here when translated content is introduced. The route,
-// content, picker, sitemap, and SEO layers are already locale-aware.
+// Content, picker, sitemap, and SEO layers are already locale-aware.
 export const SUPPORTED_LOCALES = [] as const;
 
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];

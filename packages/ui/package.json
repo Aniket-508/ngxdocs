@@ -19,6 +19,7 @@
     ".": "./src/index.ts",
     "./components/accordion": "./components/accordion/src/index.ts",
     "./components/banner": "./components/banner/src/index.ts",
+    "./components/blume": "./components/blume/src/index.ts",
     "./components/callout": "./components/callout/src/index.ts",
     "./components/card": "./components/card/src/index.ts",
     "./components/codeblock": "./components/codeblock/src/index.ts",
@@ -127,10 +128,11 @@
     "access": "public"
   },
   "dependencies": {
-    "@ng-icons/core": "^35.0.0",
-    "@ng-icons/lucide": "^35.0.0",
+    "@ng-icons/core": "^35.0.1",
+    "@ng-icons/lucide": "^35.0.1",
     "@ngxdocs/base-ui": "0.1.0",
     "@spartan-ng/brain": "^1.3.0",
+    "mermaid": "^11.16.0",
     "ngxdocs-core": "0.1.0",
     "ngxdocs-search": "0.1.0"
   },

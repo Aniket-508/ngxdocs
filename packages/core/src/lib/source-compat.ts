@@ -1,9 +1,9 @@
-import {
-  createSource,
-  type DocsContentFile,
-  type DocsFrontmatter,
-  type DocsPage,
-  type DocsSource,
+import { createSource } from "./source";
+import type {
+  DocsContentFile,
+  DocsFrontmatter,
+  DocsPage,
+  DocsSource,
 } from "./source";
 
 export interface LoaderPlugin {
@@ -18,22 +18,25 @@ export interface LoaderConfig {
 
 export function loader(
   files: readonly DocsContentFile<DocsFrontmatter>[],
-  config: LoaderConfig = {},
+  config: LoaderConfig = {}
 ): DocsSource {
   const transformed = (config.plugins ?? []).reduce<readonly DocsContentFile[]>(
     (current, plugin) => plugin.transform?.(current) ?? current,
-    files,
+    files
   );
-  return createSource(transformed as readonly DocsContentFile<DocsFrontmatter>[], {
-    basePath: config.baseUrl,
-  });
+  return createSource(
+    transformed as readonly DocsContentFile<DocsFrontmatter>[],
+    {
+      basePath: config.baseUrl,
+    }
+  );
 }
 
 export function dynamicLoader(
   load: () =>
     | readonly DocsContentFile<DocsFrontmatter>[]
     | Promise<readonly DocsContentFile<DocsFrontmatter>[]>,
-  config: LoaderConfig = {},
+  config: LoaderConfig = {}
 ) {
   return async (): Promise<DocsSource> => loader(await load(), config);
 }
@@ -59,23 +62,27 @@ export function slugsFromData(key = "slug") {
 export function slugsPlugin(resolve = slugsFromData()): LoaderPlugin {
   return {
     name: "slugs",
-    transform: (files) => files.map((file) => ({ ...file, slug: resolve(file).join("/") })),
+    transform: (files) =>
+      files.map((file) => ({ ...file, slug: resolve(file).join("/") })),
   };
 }
 
 export function statusBadgesPlugin(
   resolve: (page: DocsContentFile) => string | undefined = (page) =>
-    page.attributes.badge as string | undefined,
+    page.attributes.badge as string | undefined
 ): LoaderPlugin {
   return {
     name: "status-badges",
     transform: (files) =>
-      files.map((file) => ({ ...file, attributes: { ...file.attributes, badge: resolve(file) } })),
+      files.map((file) => ({
+        ...file,
+        attributes: { ...file.attributes, badge: resolve(file) },
+      })),
   };
 }
 
 export function lucideIconsPlugin(
-  resolve: (name: string) => unknown = (name) => name,
+  resolve: (name: string) => unknown = (name) => name
 ): LoaderPlugin {
   return {
     name: "lucide-icons",
@@ -85,7 +92,9 @@ export function lucideIconsPlugin(
         attributes: {
           ...file.attributes,
           resolvedIcon:
-            typeof file.attributes.icon === "string" ? resolve(file.attributes.icon) : undefined,
+            typeof file.attributes.icon === "string"
+              ? resolve(file.attributes.icon)
+              : undefined,
         },
       })),
   };
@@ -95,12 +104,16 @@ export interface SourceSchema<T = DocsFrontmatter> {
   parse(value: unknown): T;
 }
 
-export function defineSourceSchema<T>(parse: SourceSchema<T>["parse"]): SourceSchema<T> {
+export function defineSourceSchema<T>(
+  parse: SourceSchema<T>["parse"]
+): SourceSchema<T> {
   return { parse };
 }
 
 export function pageToLLMText(page: DocsPage): string {
-  return [`# ${page.title}`, page.description, page.body].filter(Boolean).join("\n\n");
+  return [`# ${page.title}`, page.description, page.body]
+    .filter(Boolean)
+    .join("\n\n");
 }
 
 export function sourceToLLMText(source: DocsSource): string {

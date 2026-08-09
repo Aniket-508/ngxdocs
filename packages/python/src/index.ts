@@ -1,11 +1,18 @@
 import { spawn } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
+
 import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 export * from "./compat";
 
-export type PythonMemberKind = "module" | "class" | "function" | "method" | "property" | "data";
+export type PythonMemberKind =
+  | "module"
+  | "class"
+  | "function"
+  | "method"
+  | "property"
+  | "data";
 
 export interface PythonParameter {
   name: string;
@@ -47,54 +54,68 @@ export interface IntrospectPythonOptions {
 }
 
 export async function introspectPythonModule(
-  options: IntrospectPythonOptions,
+  options: IntrospectPythonOptions
 ): Promise<PythonModule> {
   const result = await runPython(
     options.pythonExecutable ?? "python3",
     ["-c", PYTHON_INTROSPECTOR, options.module],
-    options,
+    options
   );
-  const parsed = JSON.parse(result.stdout) as PythonModule | { error: string; traceback?: string };
-  if ("error" in parsed)
-    throw new Error(`${parsed.error}${parsed.traceback ? `\n${parsed.traceback}` : ""}`);
+  const parsed = JSON.parse(result.stdout) as
+    | PythonModule
+    | { error: string; traceback?: string };
+  if ("error" in parsed) {
+    throw new Error(
+      `${parsed.error}${parsed.traceback ? `\n${parsed.traceback}` : ""}`
+    );
+  }
   return parsed;
 }
 
 export function pythonModuleToMarkdown(module: PythonModule): string {
   const lines = [`# ${module.name}`, ""];
-  if (module.docstring) lines.push(module.docstring, "");
-  if (module.version) lines.push(`**Version:** \`${module.version}\``, "");
-  for (const member of module.members ?? []) renderMember(member, lines, 2);
+  if (module.docstring) {
+    lines.push(module.docstring, "");
+  }
+  if (module.version) {
+    lines.push(`**Version:** \`${module.version}\``, "");
+  }
+  for (const member of module.members ?? []) {
+    renderMember(member, lines, 2);
+  }
   return `${lines.join("\n").trim()}\n`;
 }
 
 export function pythonModuleToFiles(
   module: PythonModule,
-  options: { splitClasses?: boolean; baseDir?: string } = {},
+  options: { splitClasses?: boolean; baseDir?: string } = {}
 ): PythonDocFile[] {
   const baseDir = options.baseDir ?? "python";
-  if (!options.splitClasses)
+  if (!options.splitClasses) {
     return [
       {
-        path: `${baseDir}/${module.name.replaceAll(".", "/")}.md`,
         content: pythonModuleToMarkdown(module),
+        path: `${baseDir}/${module.name.replaceAll(".", "/")}.md`,
       },
     ];
+  }
   const overview: PythonModule = {
     ...module,
     members: (module.members ?? []).filter((member) => member.kind !== "class"),
   };
   const files: PythonDocFile[] = [
     {
-      path: `${baseDir}/${module.name.replaceAll(".", "/")}/index.md`,
       content: pythonModuleToMarkdown(overview),
+      path: `${baseDir}/${module.name.replaceAll(".", "/")}/index.md`,
     },
   ];
   for (const member of module.members ?? []) {
-    if (member.kind !== "class") continue;
+    if (member.kind !== "class") {
+      continue;
+    }
     files.push({
-      path: `${baseDir}/${module.name.replaceAll(".", "/")}/${slugify(member.name)}.md`,
       content: memberToMarkdown(member),
+      path: `${baseDir}/${module.name.replaceAll(".", "/")}/${slugify(member.name)}.md`,
     });
   }
   return files;
@@ -103,7 +124,7 @@ export function pythonModuleToFiles(
 export async function writePythonDocs(
   module: PythonModule,
   outputDir: string,
-  options: { splitClasses?: boolean; baseDir?: string } = {},
+  options: { splitClasses?: boolean; baseDir?: string } = {}
 ): Promise<string[]> {
   const paths: string[] = [];
   for (const file of pythonModuleToFiles(module, options)) {
@@ -122,17 +143,21 @@ export function pythonReferenceToStructuredData(module: PythonModule): string {
       member.qualifiedName,
       member.signature ?? "",
       member.docstring ?? "",
-      member.annotation ?? "",
+      member.annotation ?? ""
     );
-    for (const child of member.members ?? []) visit(child);
+    for (const child of member.members ?? []) {
+      visit(child);
+    }
   };
-  for (const member of module.members ?? []) visit(member);
-  return parts.filter(Boolean).join(" ").replace(/\s+/g, " ").trim();
+  for (const member of module.members ?? []) {
+    visit(member);
+  }
+  return parts.filter(Boolean).join(" ").replaceAll(/\s+/g, " ").trim();
 }
 
 @Component({
-  selector: "ngxdocs-python-reference",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-python-reference",
   template: `
     <article>
       <h2>{{ module().name }}</h2>
@@ -163,38 +188,57 @@ function memberToMarkdown(member: PythonMember): string {
   return `${lines.join("\n").trim()}\n`;
 }
 
-function renderMember(member: PythonMember, lines: string[], level: number, heading = true): void {
-  if (heading) lines.push(`${"#".repeat(level)} ${member.name}`, "");
-  if (member.signature) lines.push("```python", member.signature, "```", "");
-  if (member.bases?.length)
-    lines.push(`**Bases:** ${member.bases.map((base) => `\`${base}\``).join(", ")}`, "");
-  if (member.docstring) lines.push(member.docstring, "");
+function renderMember(
+  member: PythonMember,
+  lines: string[],
+  level: number,
+  heading = true
+): void {
+  if (heading) {
+    lines.push(`${"#".repeat(level)} ${member.name}`, "");
+  }
+  if (member.signature) {
+    lines.push("```python", member.signature, "```", "");
+  }
+  if (member.bases?.length) {
+    lines.push(
+      `**Bases:** ${member.bases.map((base) => `\`${base}\``).join(", ")}`,
+      ""
+    );
+  }
+  if (member.docstring) {
+    lines.push(member.docstring, "");
+  }
   if (member.parameters?.length) {
     lines.push(
       "| Parameter | Type | Default |",
       "| --- | --- | --- |",
       ...member.parameters.map(
         (parameter) =>
-          `| \`${parameter.name}\` | ${parameter.annotation ?? "—"} | ${parameter.default ?? "—"} |`,
+          `| \`${parameter.name}\` | ${parameter.annotation ?? "—"} | ${parameter.default ?? "—"} |`
       ),
-      "",
+      ""
     );
   }
-  if (member.returns) lines.push(`**Returns:** \`${member.returns}\``, "");
-  for (const child of member.members ?? []) renderMember(child, lines, Math.min(level + 1, 6));
+  if (member.returns) {
+    lines.push(`**Returns:** \`${member.returns}\``, "");
+  }
+  for (const child of member.members ?? []) {
+    renderMember(child, lines, Math.min(level + 1, 6));
+  }
 }
 
 function slugify(value: string): string {
   return value
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-|-$/g, "");
 }
 
 function runPython(
   executable: string,
   args: readonly string[],
-  options: IntrospectPythonOptions,
+  options: IntrospectPythonOptions
 ): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(executable, args, {
@@ -212,7 +256,11 @@ function runPython(
     });
     const timer = setTimeout(() => {
       child.kill("SIGTERM");
-      reject(new Error(`Python introspection timed out after ${options.timeoutMs ?? 15_000}ms`));
+      reject(
+        new Error(
+          `Python introspection timed out after ${options.timeoutMs ?? 15_000}ms`
+        )
+      );
     }, options.timeoutMs ?? 15_000);
     child.once("error", (error) => {
       clearTimeout(timer);
@@ -220,8 +268,11 @@ function runPython(
     });
     child.once("exit", (code) => {
       clearTimeout(timer);
-      if (code === 0) resolvePromise({ stdout, stderr });
-      else reject(new Error(`Python exited with code ${code}: ${stderr}`));
+      if (code === 0) {
+        resolvePromise({ stderr, stdout });
+      } else {
+        reject(new Error(`Python exited with code ${code}: ${stderr}`));
+      }
     });
   });
 }

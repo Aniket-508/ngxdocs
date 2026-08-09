@@ -1,9 +1,5 @@
-import {
-  createSource,
-  type DocsContentFile,
-  type DocsSource,
-  type DocsTocItem,
-} from "ngxdocs-core";
+import { createSource } from "ngxdocs-core";
+import type { DocsContentFile, DocsSource, DocsTocItem } from "ngxdocs-core";
 
 export interface BaseHubRichTextNode {
   type?: string;
@@ -53,13 +49,20 @@ export interface BaseHubSource {
   invalidate(): void;
 }
 
-export function parseToc<Title>(options: ParseTOCOptions<Title>): BaseHubTocItem<Title>[];
-export function parseToc(node: BaseHubRichTextNode, options?: LegacyParseTocOptions): DocsTocItem[];
+export function parseToc<Title>(
+  options: ParseTOCOptions<Title>
+): BaseHubTocItem<Title>[];
+export function parseToc(
+  node: BaseHubRichTextNode,
+  options?: LegacyParseTocOptions
+): DocsTocItem[];
 export function parseToc<Title>(
   input: ParseTOCOptions<Title> | BaseHubRichTextNode,
-  legacyOptions: LegacyParseTocOptions = {},
+  legacyOptions: LegacyParseTocOptions = {}
 ): BaseHubTocItem<Title>[] | DocsTocItem[] {
-  if (isParseTocOptions(input)) return parseFumadocsToc(input);
+  if (isParseTocOptions(input)) {
+    return parseFumadocsToc(input);
+  }
 
   const node = input;
   const options = legacyOptions;
@@ -72,25 +75,38 @@ export function parseToc<Title>(
       const paragraph = children.find((child) => child.type === "paragraph");
       const linked = paragraph ? findLinkedText(paragraph) : undefined;
       if (paragraph && linked) {
-        const rendered = options.render?.(paragraph.content ?? []) ?? collectText(paragraph);
+        const rendered =
+          options.render?.(paragraph.content ?? []) ?? collectText(paragraph);
         const id = linked.href.replace(/^#/, "");
-        if (id) items.push({ id, level: Math.max(1, initialLevel + depth), text: rendered });
+        if (id) {
+          items.push({
+            id,
+            level: Math.max(1, initialLevel + depth),
+            text: rendered,
+          });
+        }
       }
     }
     const nextDepth = current.type === "orderedList" ? depth + 1 : depth;
-    for (const child of children) visit(child, nextDepth);
+    for (const child of children) {
+      visit(child, nextDepth);
+    }
   };
 
   visit(node, 0);
   return items;
 }
 
-function parseFumadocsToc<Title>(options: ParseTOCOptions<Title>): BaseHubTocItem<Title>[] {
+function parseFumadocsToc<Title>(
+  options: ParseTOCOptions<Title>
+): BaseHubTocItem<Title>[] {
   const { node: root, render, initialLevel = 0 } = options;
   const results: BaseHubTocItem<Title>[] = [];
 
   const next = (node: BaseHubRichTextNode, level = initialLevel): void => {
-    if (node.type === "text" || !node.content) return;
+    if (node.type === "text" || !node.content) {
+      return;
+    }
 
     for (const item of node.content) {
       if (item.type === "orderedList" || item.type === "listItem") {
@@ -98,20 +114,24 @@ function parseFumadocsToc<Title>(options: ParseTOCOptions<Title>): BaseHubTocIte
         continue;
       }
 
-      if (item.type !== "paragraph" || !item.content?.length) continue;
+      if (item.type !== "paragraph" || !item.content?.length) {
+        continue;
+      }
 
       for (const text of findTextNodes(item.content[0])) {
         const mark = text.marks?.find((candidate) => candidate.type === "link");
         const href = mark?.attrs?.href;
-        if (!href) continue;
+        if (!href) {
+          continue;
+        }
 
         results.push({
           depth: level + 1,
-          url: href,
           title: render({
             ...text,
             marks: text.marks?.filter((candidate) => candidate.type !== "link"),
           }),
+          url: href,
         });
       }
     }
@@ -120,35 +140,41 @@ function parseFumadocsToc<Title>(options: ParseTOCOptions<Title>): BaseHubTocIte
   const roots: readonly BaseHubRichTextNode[] = Array.isArray(root)
     ? root
     : [root as BaseHubRichTextNode];
-  for (const node of roots) next(node);
+  for (const node of roots) {
+    next(node);
+  }
 
   return results;
 }
 
-export function createBaseHubSource(options: BaseHubSourceOptions): BaseHubSource {
+export function createBaseHubSource(
+  options: BaseHubSourceOptions
+): BaseHubSource {
   let cached: Promise<DocsSource> | undefined;
   return {
+    invalidate() {
+      cached = undefined;
+    },
     load() {
       cached ??= options.fetchPages().then((documents) => {
         const files: DocsContentFile[] = documents.map((document, order) => ({
-          filename: `${document.slug}.md`,
-          slug: document.slug,
-          content: document.body,
-          toc: document.toc ?? (document.richText ? parseToc(document.richText) : []),
           attributes: {
-            title: document.title,
+            basehubId: document.id,
             description: document.description,
             order,
-            basehubId: document.id,
+            title: document.title,
             updatedAt: document.updatedAt,
           },
+          content: document.body,
+          filename: `${document.slug}.md`,
+          slug: document.slug,
+          toc:
+            document.toc ??
+            (document.richText ? parseToc(document.richText) : []),
         }));
         return createSource(files, { basePath: options.basePath });
       });
       return cached;
-    },
-    invalidate() {
-      cached = undefined;
     },
   };
 }
@@ -156,46 +182,59 @@ export function createBaseHubSource(options: BaseHubSourceOptions): BaseHubSourc
 export async function verifyBaseHubWebhook(
   body: string | Uint8Array,
   signature: string | null | undefined,
-  secret: string,
+  secret: string
 ): Promise<boolean> {
-  if (!signature || !secret || !globalThis.crypto?.subtle) return false;
-  const bytes = typeof body === "string" ? new TextEncoder().encode(body) : body;
+  if (!signature || !secret || !globalThis.crypto?.subtle) {
+    return false;
+  }
+  const bytes =
+    typeof body === "string" ? new TextEncoder().encode(body) : body;
   const key = await crypto.subtle.importKey(
     "raw",
     new TextEncoder().encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
+    { hash: "SHA-256", name: "HMAC" },
     false,
-    ["sign"],
+    ["sign"]
   );
   const payload = bytes.buffer.slice(
     bytes.byteOffset,
-    bytes.byteOffset + bytes.byteLength,
+    bytes.byteOffset + bytes.byteLength
   ) as ArrayBuffer;
   const digest = new Uint8Array(await crypto.subtle.sign("HMAC", key, payload));
-  const actual = [...digest].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const actual = [...digest]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
   const expected = signature.replace(/^sha256=/, "").toLowerCase();
   return constantTimeEqual(actual, expected);
 }
 
-function findLinkedText(node: BaseHubRichTextNode): { href: string } | undefined {
+function findLinkedText(
+  node: BaseHubRichTextNode
+): { href: string } | undefined {
   if (node.text) {
     const href = node.marks?.find((mark) => mark.type === "link")?.attrs?.href;
-    if (href?.startsWith("#")) return { href };
+    if (href?.startsWith("#")) {
+      return { href };
+    }
   }
   for (const child of node.content ?? []) {
     const result = findLinkedText(child);
-    if (result) return result;
+    if (result) {
+      return result;
+    }
   }
   return undefined;
 }
 
 function findTextNodes(node: BaseHubRichTextNode): BaseHubRichTextNode[] {
-  if (node.type === "text") return [node];
+  if (node.type === "text") {
+    return [node];
+  }
   return node.content?.flatMap(findTextNodes) ?? [];
 }
 
 function isParseTocOptions<Title>(
-  input: ParseTOCOptions<Title> | BaseHubRichTextNode,
+  input: ParseTOCOptions<Title> | BaseHubRichTextNode
 ): input is ParseTOCOptions<Title> {
   return "node" in input && typeof input.render === "function";
 }
@@ -205,10 +244,13 @@ function collectText(node: BaseHubRichTextNode): string {
 }
 
 function constantTimeEqual(left: string, right: string): boolean {
-  if (left.length !== right.length) return false;
+  if (left.length !== right.length) {
+    return false;
+  }
   let mismatch = 0;
   for (let index = 0; index < left.length; index += 1) {
-    mismatch |= left.charCodeAt(index) ^ right.charCodeAt(index);
+    mismatch |=
+      (left.codePointAt(index) ?? 0) ^ (right.codePointAt(index) ?? 0);
   }
   return mismatch === 0;
 }

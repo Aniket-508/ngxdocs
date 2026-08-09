@@ -13,20 +13,21 @@ if (!("IntersectionObserver" in globalThis)) {
       return [];
     }
   }
-  (globalThis as unknown as { IntersectionObserver: unknown }).IntersectionObserver =
-    IntersectionObserverStub;
+  (
+    globalThis as unknown as { IntersectionObserver: unknown }
+  ).IntersectionObserver = IntersectionObserverStub;
 }
 
 if (typeof window !== "undefined" && !window.matchMedia) {
   window.matchMedia = (query: string) =>
     ({
+      addEventListener: () => {},
+      addListener: () => {},
+      dispatchEvent: () => false,
       matches: false,
       media: query,
       onchange: null,
-      addEventListener: () => {},
       removeEventListener: () => {},
-      addListener: () => {},
       removeListener: () => {},
-      dispatchEvent: () => false,
     }) as MediaQueryList;
 }

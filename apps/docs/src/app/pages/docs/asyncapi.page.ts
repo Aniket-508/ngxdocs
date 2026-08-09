@@ -1,17 +1,23 @@
 import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
-import { AsyncApiReference, type AsyncApiDocument } from "@ngxdocs/asyncapi";
+import { AsyncApiReference } from "@ngxdocs/asyncapi";
+import type { AsyncApiDocument } from "@ngxdocs/asyncapi";
 import { asyncapiTranslations } from "@ngxdocs/asyncapi/i18n";
 import { createAsyncAPI } from "@ngxdocs/asyncapi/server";
 import { createAsyncAPIPage } from "@ngxdocs/asyncapi/ui";
+
 import { DocSeo } from "../../seo";
 
 @Component({
-  imports: [AsyncApiReference],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [AsyncApiReference],
   template: `
     <div class="min-w-0 py-2">
-      <p class="mb-4 text-sm text-[var(--fg-muted)]" data-asyncapi-package-surface>
-        {{ serverPlugin }} · {{ uiComponent }} · {{ translationCount }} translation keys
+      <p
+        class="mb-4 text-sm text-[var(--fg-muted)]"
+        data-asyncapi-package-surface
+      >
+        {{ serverPlugin }} · {{ uiComponent }} ·
+        {{ translationCount }} translation keys
       </p>
       <ngxdocs-asyncapi-reference [document]="document" />
     </div>
@@ -20,19 +26,6 @@ import { DocSeo } from "../../seo";
 export default class AsyncApiPage {
   readonly document: AsyncApiDocument = {
     asyncapi: "3.0.0",
-    info: {
-      title: "ngxdocs events",
-      version: "1.0.0",
-      description: "Live event-driven API documentation rendered by @ngxdocs/asyncapi.",
-    },
-    servers: {
-      production: {
-        host: "{region}.events.ngxdocs.dev",
-        protocol: "wss",
-        description: "Production WebSocket broker",
-        variables: { region: { default: "eu", enum: ["eu", "us"] } },
-      },
-    },
     channels: {
       packageEvents: {
         address: "packages/{packageName}",
@@ -42,42 +35,60 @@ export default class AsyncApiPage {
         },
       },
     },
-    operations: {
-      receivePackageEvents: {
-        action: "receive",
-        channel: { $ref: "#/channels/packageEvents" },
-        summary: "Receive package events",
-        description: "Subscribe to changes for a single package.",
-        tags: [{ name: "Registry" }],
-        traits: [{ description: "Inherited from the registry consumer trait." }],
-        bindings: {
-          ws: { bindingVersion: "0.1.0", method: "GET" },
-          kafka: { bindingVersion: "0.5.0", groupId: "ngxdocs-consumers" },
-        },
-      },
-    },
     components: {
       messages: {
         PackagePublished: {
-          name: "PackagePublished",
-          title: "Package published",
           contentType: "application/json",
-          traits: [{ summary: "Shared package event envelope" }],
           correlationId: { location: "$message.header#/correlationId" },
+          name: "PackagePublished",
           payload: {
-            type: "object",
-            required: ["name", "version", "publishedAt"],
             properties: {
-              name: { type: "string", example: "ngxdocs-core" },
-              version: { type: "string", example: "1.0.0" },
-              publishedAt: { type: "string", format: "date-time" },
+              name: { example: "ngxdocs-core", type: "string" },
+              publishedAt: { format: "date-time", type: "string" },
+              version: { example: "1.0.0", type: "string" },
             },
+            required: ["name", "version", "publishedAt"],
+            type: "object",
           },
+          title: "Package published",
+          traits: [{ summary: "Shared package event envelope" }],
         },
       },
     },
+    info: {
+      description:
+        "Live event-driven API documentation rendered by @ngxdocs/asyncapi.",
+      title: "ngxdocs events",
+      version: "1.0.0",
+    },
+    operations: {
+      receivePackageEvents: {
+        action: "receive",
+        bindings: {
+          kafka: { bindingVersion: "0.5.0", groupId: "ngxdocs-consumers" },
+          ws: { bindingVersion: "0.1.0", method: "GET" },
+        },
+        channel: { $ref: "#/channels/packageEvents" },
+        description: "Subscribe to changes for a single package.",
+        summary: "Receive package events",
+        tags: [{ name: "Registry" }],
+        traits: [
+          { description: "Inherited from the registry consumer trait." },
+        ],
+      },
+    },
+    servers: {
+      production: {
+        description: "Production WebSocket broker",
+        host: "{region}.events.ngxdocs.dev",
+        protocol: "wss",
+        variables: { region: { default: "eu", enum: ["eu", "us"] } },
+      },
+    },
   };
-  readonly asyncapi = createAsyncAPI({ input: { "ngxdocs-events": this.document } });
+  readonly asyncapi = createAsyncAPI({
+    input: { "ngxdocs-events": this.document },
+  });
   readonly serverPlugin = this.asyncapi.loaderPlugin().name;
   readonly uiComponent = createAsyncAPIPage().name;
   readonly translationCount = asyncapiTranslations().keys.length;
@@ -86,10 +97,11 @@ export default class AsyncApiPage {
     inject(DocSeo).apply(
       "asyncapi",
       {
+        description:
+          "Interactive event-driven API documentation generated by @ngxdocs/asyncapi.",
         title: "AsyncAPI reference",
-        description: "Interactive event-driven API documentation generated by @ngxdocs/asyncapi.",
       },
-      null,
+      null
     );
   }
 }

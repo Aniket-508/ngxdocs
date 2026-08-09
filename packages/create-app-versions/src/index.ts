@@ -3,8 +3,8 @@ export const versionCatalog = {
   "@analogjs/platform": "^2.6.0",
   "@analogjs/router": "^2.6.0",
   "@analogjs/vite-plugin-angular": "^2.6.4",
-  "@angular/compiler-cli": "^22.0.0",
   "@angular/common": "^22.0.0",
+  "@angular/compiler-cli": "^22.0.0",
   "@angular/core": "^22.0.0",
   "@angular/forms": "^22.0.0",
   "@angular/platform-browser": "^22.0.0",
@@ -35,12 +35,12 @@ export function getCatalogVersion(name: CatalogPackage): string {
 }
 
 export function applyVersionCatalog<T extends Record<string, string>>(
-  dependencies: T,
+  dependencies: T
 ): { [K in keyof T]: string } {
   return Object.fromEntries(
     Object.entries(dependencies).map(([name, version]) => [
       name,
       name in versionCatalog ? versionCatalog[name as CatalogPackage] : version,
-    ]),
+    ])
   ) as { [K in keyof T]: string };
 }

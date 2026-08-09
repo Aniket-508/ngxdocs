@@ -1,5 +1,6 @@
 import { TestBed } from "@angular/core/testing";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
 import { ThemeToggle } from "./theme-toggle";
 
 describe("ThemeToggle package component", () => {
@@ -16,7 +17,9 @@ describe("ThemeToggle package component", () => {
     const fixture = TestBed.createComponent(ThemeToggle);
     fixture.detectChanges();
 
-    const button = fixture.nativeElement.querySelector("button") as HTMLButtonElement;
+    const button = fixture.nativeElement.querySelector(
+      "button"
+    ) as HTMLButtonElement;
     button.click();
     expect(document.documentElement.classList.contains("dark")).toBe(true);
     expect(localStorage.getItem("docs-theme")).toBe("dark");

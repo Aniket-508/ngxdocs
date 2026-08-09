@@ -11,9 +11,7 @@
 
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const dirname = fileURLToPath(new URL(".", import.meta.url));
+const { dirname } = import.meta;
 const target = process.argv[2] ?? "http://localhost:4400";
 const staticMode = target === "--static";
 const baseUrl = staticMode ? undefined : target.replace(/\/$/, "");
@@ -38,8 +36,11 @@ const expectedMarkers = new Map([
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const full = resolve(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (name.endsWith(".md")) out.push(full);
+    if (statSync(full).isDirectory()) {
+      walk(full, out);
+    } else if (name.endsWith(".md")) {
+      out.push(full);
+    }
   }
   return out;
 }
@@ -49,10 +50,14 @@ for (const file of walk(contentDir)) {
   const rel = relative(contentDir, file).replace(/\.md$/, "");
   const parts = rel.split("/");
   const index = parts.at(-1) === "index";
-  if (index) parts.pop();
+  if (index) {
+    parts.pop();
+  }
   if (locales.has(parts[0])) {
     const locale = parts.shift();
-    if (parts.length) urls.push(`/${locale}/docs/${parts.join("/")}`);
+    if (parts.length) {
+      urls.push(`/${locale}/docs/${parts.join("/")}`);
+    }
   } else if (parts.length) {
     urls.push(`/docs/${parts.join("/")}`);
   }
@@ -78,8 +83,8 @@ for (const url of urls) {
     const response = await fetch(`${baseUrl}${url}`, {
       method: "GET",
       // Static hosts commonly canonicalize directory routes with a trailing
-      // slash. Follow that redirect and validate the final response instead
-      // of treating an otherwise healthy prerender as broken.
+      // Slash. Follow that redirect and validate the final response instead
+      // Of treating an otherwise healthy prerender as broken.
       redirect: "follow",
     });
     if (response.status < 200 || response.status >= 300) {
@@ -98,11 +103,13 @@ for (const url of urls) {
 console.log(
   staticMode
     ? `checked ${urls.length} URLs in ${staticDir}`
-    : `checked ${urls.length} URLs against ${baseUrl}`,
+    : `checked ${urls.length} URLs against ${baseUrl}`
 );
 if (failures.length > 0) {
   console.error(`\n${failures.length} failed:`);
-  for (const failure of failures.slice(0, 50)) console.error(`  ${failure}`);
+  for (const failure of failures.slice(0, 50)) {
+    console.error(`  ${failure}`);
+  }
   process.exit(1);
 }
 console.log("all URLs OK ✓");

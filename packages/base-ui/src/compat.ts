@@ -1,9 +1,8 @@
+import type { EnvironmentProviders, Signal } from "@angular/core";
 import {
   ChangeDetectionStrategy,
   Component,
-  EnvironmentProviders,
   InjectionToken,
-  Signal,
   inject,
   input,
   makeEnvironmentProviders,
@@ -16,7 +15,11 @@ import {
   BrnCollapsibleContent,
   BrnCollapsibleTrigger,
 } from "@spartan-ng/brain/collapsible";
-import { BrnPopover, BrnPopoverContent, BrnPopoverTrigger } from "@spartan-ng/brain/popover";
+import {
+  BrnPopover,
+  BrnPopoverContent,
+  BrnPopoverTrigger,
+} from "@spartan-ng/brain/popover";
 import type {
   DocsPage,
   DocsSearchResult,
@@ -26,14 +29,16 @@ import type {
 } from "ngxdocs-core";
 
 @Component({
-  selector: "ngxdocs-base-banner",
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { role: "status", "[attr.data-dismissible]": "dismissible() || null" },
+  host: { "[attr.data-dismissible]": "dismissible() || null", role: "status" },
+  selector: "ngxdocs-base-banner",
   template: `@if (visible()) {
     <div>
       <ng-content />
       @if (dismissible()) {
-        <button type="button" aria-label="Dismiss" (click)="visible.set(false)">×</button>
+        <button type="button" aria-label="Dismiss" (click)="visible.set(false)">
+          ×
+        </button>
       }
     </div>
   }`,
@@ -44,11 +49,16 @@ export class BaseBanner {
 }
 
 @Component({
-  selector: "ngxdocs-base-button",
-  imports: [BrnButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[attr.data-variant]": "variant()" },
-  template: `<button brnButton [type]="type()" [disabled]="disabled()" (click)="pressed.emit()">
+  imports: [BrnButton],
+  selector: "ngxdocs-base-button",
+  template: `<button
+    brnButton
+    [type]="type()"
+    [disabled]="disabled()"
+    (click)="pressed.emit()"
+  >
     <ng-content />
   </button>`,
 })
@@ -60,11 +70,17 @@ export class BaseButton {
 }
 
 @Component({
-  selector: "ngxdocs-base-collapsible",
-  imports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<div brnCollapsible [expanded]="open()" (expandedChange)="openChange.emit($event)">
-    <button brnCollapsibleTrigger class="ngxdocs-collapsible-trigger">{{ title() }}</button>
+  imports: [BrnCollapsible, BrnCollapsibleContent, BrnCollapsibleTrigger],
+  selector: "ngxdocs-base-collapsible",
+  template: `<div
+    brnCollapsible
+    [expanded]="open()"
+    (expandedChange)="openChange.emit($event)"
+  >
+    <button brnCollapsibleTrigger class="ngxdocs-collapsible-trigger">
+      {{ title() }}
+    </button>
     <div brnCollapsibleContent class="ngxdocs-collapsible-content">
       <ng-content />
     </div>
@@ -77,9 +93,9 @@ export class BaseCollapsible {
 }
 
 @Component({
-  selector: "ngxdocs-base-popover",
-  imports: [BrnPopover, BrnPopoverContent, BrnPopoverTrigger],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [BrnPopover, BrnPopoverContent, BrnPopoverTrigger],
+  selector: "ngxdocs-base-popover",
   template: `<div brnPopover>
     <button brnPopoverTrigger>{{ label() }}</button>
     <ng-template brnPopoverContent>
@@ -92,16 +108,16 @@ export class BasePopover {
 }
 
 @Component({
-  selector: "ngxdocs-base-scroll-area",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { tabindex: "0" },
+  selector: "ngxdocs-base-scroll-area",
   template: `<ng-content />`,
 })
 export class BaseScrollArea {}
 
 @Component({
-  selector: "ngxdocs-base-search-dialog",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-search-dialog",
   template: `
     <section role="search" [attr.aria-label]="label()">
       <input
@@ -141,8 +157,9 @@ export interface BaseFileItem {
 }
 
 @Component({
-  selector: "ngxdocs-base-files",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [],
+  selector: "ngxdocs-base-files",
   template: `<ul>
     @for (item of items(); track item.name) {
       <li [attr.data-type]="item.type ?? 'file'">
@@ -153,15 +170,14 @@ export interface BaseFileItem {
       </li>
     }
   </ul>`,
-  imports: [],
 })
 export class BaseFiles {
   readonly items = input.required<readonly BaseFileItem[]>();
 }
 
 @Component({
-  selector: "ngxdocs-base-github-info",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-github-info",
   template: `<a [href]="repository().url" target="_blank" rel="noreferrer"
     ><strong>{{ repository().owner }}/{{ repository().repository }}</strong
     ><span>★ {{ repository().stars }} · {{ repository().forks }} forks</span></a
@@ -172,8 +188,8 @@ export class BaseGithubInfo {
 }
 
 @Component({
-  selector: "ngxdocs-base-heading",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-heading",
   template: `<h2 [id]="id()">
     <ng-content /><a [href]="'#' + id()" aria-label="Link to this section">#</a>
   </h2>`,
@@ -183,8 +199,8 @@ export class BaseHeading {
 }
 
 @Component({
-  selector: "ngxdocs-base-image-zoom",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-image-zoom",
   template: `<button type="button" (click)="zoomed.set(true)">
       <img [src]="src()" [alt]="alt()" />
     </button>
@@ -201,8 +217,8 @@ export class BaseImageZoom {
 }
 
 @Component({
-  selector: "ngxdocs-base-inline-toc",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-inline-toc",
   template: `<nav [attr.aria-label]="label()">
     <ol>
       @for (item of items(); track item.id) {
@@ -227,8 +243,8 @@ export interface BaseTypeProperty {
 }
 
 @Component({
-  selector: "ngxdocs-base-type-table",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-type-table",
   template: `<table>
     <thead>
       <tr>
@@ -265,10 +281,12 @@ export class BaseTypeTable {
 }
 
 @Component({
-  selector: "ngxdocs-base-sidebar-link",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { "[attr.data-active]": "active() || null" },
-  template: `<a [href]="href()" [attr.aria-current]="active() ? 'page' : null"><ng-content /></a>`,
+  selector: "ngxdocs-base-sidebar-link",
+  template: `<a [href]="href()" [attr.aria-current]="active() ? 'page' : null"
+    ><ng-content
+  /></a>`,
 })
 export class BaseSidebarLink {
   readonly href = input.required<string>();
@@ -276,8 +294,8 @@ export class BaseSidebarLink {
 }
 
 @Component({
-  selector: "ngxdocs-base-navbar",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-navbar",
   template: `<nav [attr.aria-label]="label()">
     <a [href]="homeHref()">{{ brand() }}</a
     ><ng-content />
@@ -290,8 +308,8 @@ export class BaseNavbar {
 }
 
 @Component({
-  selector: "ngxdocs-base-not-found",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-base-not-found",
   template: `<main>
     <p>404</p>
     <h1>{{ title() }}</h1>
@@ -316,33 +334,45 @@ export interface BaseUiTranslations {
 }
 
 export const defaultBaseUiTranslations: BaseUiTranslations = {
+  chooseLanguage: "Choose language",
+  nextPage: "Next page",
+  previousPage: "Previous page",
   search: "Search",
   searchNoResult: "No results found",
   toc: "On this page",
-  previousPage: "Previous page",
-  nextPage: "Next page",
-  chooseLanguage: "Choose language",
 };
 
-export const BASE_UI_I18N = new InjectionToken<BaseUiTranslations>("BASE_UI_I18N", {
-  factory: () => defaultBaseUiTranslations,
-});
+export const BASE_UI_I18N = new InjectionToken<BaseUiTranslations>(
+  "BASE_UI_I18N",
+  {
+    factory: () => defaultBaseUiTranslations,
+  }
+);
 export const BASE_UI_SEARCH = new InjectionToken<{
   search(query: string): Promise<readonly DocsSearchResult[]>;
 }>("BASE_UI_SEARCH");
-export const BASE_UI_TREE = new InjectionToken<readonly SidebarNode[]>("BASE_UI_TREE");
+export const BASE_UI_TREE = new InjectionToken<readonly SidebarNode[]>(
+  "BASE_UI_TREE"
+);
 
 export function provideBaseUi(
   options: {
     translations?: Partial<BaseUiTranslations>;
     search?: { search(query: string): Promise<readonly DocsSearchResult[]> };
     tree?: readonly SidebarNode[];
-  } = {},
+  } = {}
 ): EnvironmentProviders {
   return makeEnvironmentProviders([
-    { provide: BASE_UI_I18N, useValue: { ...defaultBaseUiTranslations, ...options.translations } },
-    ...(options.search ? [{ provide: BASE_UI_SEARCH, useValue: options.search }] : []),
-    ...(options.tree ? [{ provide: BASE_UI_TREE, useValue: options.tree }] : []),
+    {
+      provide: BASE_UI_I18N,
+      useValue: { ...defaultBaseUiTranslations, ...options.translations },
+    },
+    ...(options.search
+      ? [{ provide: BASE_UI_SEARCH, useValue: options.search }]
+      : []),
+    ...(options.tree
+      ? [{ provide: BASE_UI_TREE, useValue: options.tree }]
+      : []),
   ]);
 }
 
@@ -358,7 +388,8 @@ export function injectBaseUiTree() {
 
 export function createCopyButtonState(
   value: string,
-  write: (value: string) => Promise<void> = (text) => navigator.clipboard.writeText(text),
+  write: (value: string) => Promise<void> = (text) =>
+    navigator.clipboard.writeText(text)
 ) {
   const copied = signal(false);
   return {
@@ -376,8 +407,8 @@ export function createCopyButtonState(
 export function createFooterItems(pages: readonly DocsPage[], slug: string) {
   const index = pages.findIndex((page) => page.slug === slug);
   return {
+    next: index !== -1 ? pages[index + 1] : undefined,
     previous: index > 0 ? pages[index - 1] : undefined,
-    next: index >= 0 ? pages[index + 1] : undefined,
   };
 }
 
@@ -386,7 +417,10 @@ export function createScrollTopState(initial = true): {
   update(offset: number): void;
 } {
   const isTop = signal(initial);
-  return { isTop: isTop.asReadonly(), update: (offset) => isTop.set(offset <= 0) };
+  return {
+    isTop: isTop.asReadonly(),
+    update: (offset) => isTop.set(offset <= 0),
+  };
 }
 
 export function createSearchController(client: {
@@ -396,9 +430,9 @@ export function createSearchController(client: {
   const results = signal<readonly DocsSearchResult[]>([]);
   const loading = signal(false);
   return {
+    loading: loading.asReadonly(),
     query,
     results: results.asReadonly(),
-    loading: loading.asReadonly(),
     async search(value: string) {
       query.set(value);
       loading.set(true);

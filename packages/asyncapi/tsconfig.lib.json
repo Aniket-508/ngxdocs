@@ -6,12 +6,22 @@
     "declarationMap": true,
     "inlineSources": true,
     "paths": {
-      "@ngxdocs/api-docs": ["dist/packages/api-docs/types/ngxdocs-api-docs.d.ts"],
+      "@ngxdocs/api-docs": [
+        "dist/packages/api-docs/types/ngxdocs-api-docs.d.ts"
+      ],
       "ngxdocs-core": ["dist/packages/core/types/ngxdocs-core.d.ts"]
     },
     "types": ["node"]
   },
   "exclude": ["src/**/*.spec.ts"],
-  "include": ["src/**/*.ts", "i18n/src/**/*.ts", "server/src/**/*.ts", "ui/src/**/*.ts"],
-  "angularCompilerOptions": { "compilationMode": "partial", "strictTemplates": true }
+  "include": [
+    "src/**/*.ts",
+    "i18n/src/**/*.ts",
+    "server/src/**/*.ts",
+    "ui/src/**/*.ts"
+  ],
+  "angularCompilerOptions": {
+    "compilationMode": "partial",
+    "strictTemplates": true
+  }
 }

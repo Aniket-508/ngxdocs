@@ -1,12 +1,14 @@
 import { TestBed } from "@angular/core/testing";
+import { NGX_DOCS_CONFIG } from "ngxdocs-core";
+import type { DocsConfig } from "ngxdocs-core";
 import { describe, expect, it, vi } from "vitest";
-import { NGX_DOCS_CONFIG, type DocsConfig } from "ngxdocs-core";
+
 import { LocalePicker } from "./locale-picker";
 
 function setup(overrides: Partial<DocsConfig> = {}) {
   const switchLocale = vi.fn<(code: string) => void>();
   const config: DocsConfig = {
-    brand: { name: "Demo", logoSrc: "" },
+    brand: { logoSrc: "", name: "Demo" },
     locales: {
       default: "en",
       list: [
@@ -31,7 +33,7 @@ describe("LocalePicker", () => {
       providers: [
         {
           provide: NGX_DOCS_CONFIG,
-          useValue: { brand: { name: "D", logoSrc: "" } } satisfies DocsConfig,
+          useValue: { brand: { logoSrc: "", name: "D" } } satisfies DocsConfig,
         },
       ],
     });
@@ -42,13 +44,15 @@ describe("LocalePicker", () => {
 
   it("clicking a menu item invokes the switchLocale callback", () => {
     const { fixture, switchLocale } = setup();
-    const trigger = fixture.nativeElement.querySelector("button") as HTMLButtonElement;
+    const trigger = fixture.nativeElement.querySelector(
+      "button"
+    ) as HTMLButtonElement;
     trigger.click();
     fixture.detectChanges();
 
-    const items = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
-      'ul[role="menu"] button',
-    );
+    const items = (
+      fixture.nativeElement as HTMLElement
+    ).querySelectorAll<HTMLButtonElement>('ul[role="menu"] button');
     expect(items.length).toBe(2);
     items[1].click();
     expect(switchLocale).toHaveBeenCalledWith("es");

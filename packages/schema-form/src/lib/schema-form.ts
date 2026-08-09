@@ -12,13 +12,12 @@ import {
   runInInjectionContext,
   untracked,
 } from "@angular/core";
+import type { AbstractControl, ValidatorFn } from "@angular/forms";
 import {
-  AbstractControl,
   FormArray,
   FormControl,
   FormGroup,
   ReactiveFormsModule,
-  ValidatorFn,
   Validators,
 } from "@angular/forms";
 import {
@@ -40,8 +39,8 @@ export interface SchemaFormSchema {
   patternProperties?: Record<string, SchemaFormSchema>;
   additionalProperties?: boolean | SchemaFormSchema;
   items?: SchemaFormSchema;
-  required?: ReadonlyArray<string>;
-  enum?: ReadonlyArray<string | number | boolean>;
+  required?: readonly string[];
+  enum?: readonly (string | number | boolean)[];
   default?: unknown;
   format?: string;
   pattern?: string;
@@ -58,62 +57,104 @@ export type SchemaFormValue = Record<string, unknown> | unknown[];
 function createSignalControl(
   schema: SchemaFormSchema,
   value: unknown,
-  isRequired: boolean,
+  isRequired: boolean
 ): AbstractControl {
   if (schema.type === "number" || schema.type === "integer") {
     const initial = typeof value === "number" ? value : null;
     return new SignalFormControl<number | null>(initial, (path) => {
-      if (isRequired) signalRequired(path);
-      if (schema.minimum !== undefined) min(path, schema.minimum);
-      if (schema.maximum !== undefined) max(path, schema.maximum);
+      if (isRequired) {
+        signalRequired(path);
+      }
+      if (schema.minimum !== undefined) {
+        min(path, schema.minimum);
+      }
+      if (schema.maximum !== undefined) {
+        max(path, schema.maximum);
+      }
     });
   }
 
   if (schema.type === "boolean") {
-    return new SignalFormControl<boolean>(typeof value === "boolean" ? value : false, (path) => {
-      if (isRequired) signalRequired(path);
-    });
+    return new SignalFormControl<boolean>(
+      typeof value === "boolean" ? value : false,
+      (path) => {
+        if (isRequired) {
+          signalRequired(path);
+        }
+      }
+    );
   }
 
   const initial = typeof value === "string" ? value : "";
   return new SignalFormControl<string>(initial, (path) => {
-    if (isRequired) signalRequired(path);
-    if (schema.pattern) pattern(path, new RegExp(schema.pattern));
-    if (schema.format === "email") email(path);
-    if (schema.minLength !== undefined) minLength(path, schema.minLength);
-    if (schema.maxLength !== undefined) maxLength(path, schema.maxLength);
+    if (isRequired) {
+      signalRequired(path);
+    }
+    if (schema.pattern) {
+      pattern(path, new RegExp(schema.pattern));
+    }
+    if (schema.format === "email") {
+      email(path);
+    }
+    if (schema.minLength !== undefined) {
+      minLength(path, schema.minLength);
+    }
+    if (schema.maxLength !== undefined) {
+      maxLength(path, schema.maxLength);
+    }
   });
 }
 
-function validatorsFor(schema: SchemaFormSchema, required = false): ValidatorFn[] {
+function validatorsFor(
+  schema: SchemaFormSchema,
+  required = false
+): ValidatorFn[] {
   const validators: ValidatorFn[] = [];
-  if (required) validators.push(Validators.required);
-  if (schema.pattern) validators.push(Validators.pattern(schema.pattern));
-  if (schema.format === "email") validators.push(Validators.email);
-  if (schema.minimum !== undefined) validators.push(Validators.min(schema.minimum));
-  if (schema.maximum !== undefined) validators.push(Validators.max(schema.maximum));
-  if (schema.minLength !== undefined) validators.push(Validators.minLength(schema.minLength));
-  if (schema.maxLength !== undefined) validators.push(Validators.maxLength(schema.maxLength));
+  if (required) {
+    validators.push(Validators.required);
+  }
+  if (schema.pattern) {
+    validators.push(Validators.pattern(schema.pattern));
+  }
+  if (schema.format === "email") {
+    validators.push(Validators.email);
+  }
+  if (schema.minimum !== undefined) {
+    validators.push(Validators.min(schema.minimum));
+  }
+  if (schema.maximum !== undefined) {
+    validators.push(Validators.max(schema.maximum));
+  }
+  if (schema.minLength !== undefined) {
+    validators.push(Validators.minLength(schema.minLength));
+  }
+  if (schema.maxLength !== undefined) {
+    validators.push(Validators.maxLength(schema.maxLength));
+  }
   return validators;
 }
 
 export function createSchemaControl(
   schema: SchemaFormSchema,
   value: unknown = schema.default,
-  required = false,
+  required = false
 ): AbstractControl {
   if (schema.type === "object" || schema.properties) {
     const source =
-      typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
+      typeof value === "object" && value !== null && !Array.isArray(value)
+        ? value
+        : {};
     const controls: Record<string, AbstractControl> = {};
     for (const [key, child] of Object.entries(schema.properties ?? {})) {
       controls[key] = createSchemaControl(
         child,
         (source as Record<string, unknown>)[key],
-        schema.required?.includes(key) ?? false,
+        schema.required?.includes(key) ?? false
       );
     }
-    return new FormGroup(controls, { validators: validatorsFor(schema, required) });
+    return new FormGroup(controls, {
+      validators: validatorsFor(schema, required),
+    });
   }
   if (schema.type === "array") {
     const values = Array.isArray(value)
@@ -123,11 +164,14 @@ export function createSchemaControl(
         : [];
     return new FormArray(
       values.map((item) => createSchemaControl(schema.items ?? {}, item)),
-      { validators: validatorsFor(schema, required) },
+      { validators: validatorsFor(schema, required) }
     );
   }
-  const fallback = schema.type === "boolean" ? false : schema.type === "number" ? null : "";
-  return new FormControl(value ?? fallback, { validators: validatorsFor(schema, required) });
+  const fallback =
+    schema.type === "boolean" ? false : schema.type === "number" ? null : "";
+  return new FormControl(value ?? fallback, {
+    validators: validatorsFor(schema, required),
+  });
 }
 
 /**
@@ -137,20 +181,24 @@ export function createSchemaControl(
 export function createSignalSchemaControl(
   schema: SchemaFormSchema,
   value: unknown = schema.default,
-  required = false,
+  required = false
 ): AbstractControl {
   if (schema.type === "object" || schema.properties) {
     const source =
-      typeof value === "object" && value !== null && !Array.isArray(value) ? value : {};
+      typeof value === "object" && value !== null && !Array.isArray(value)
+        ? value
+        : {};
     const controls: Record<string, AbstractControl> = {};
     for (const [key, child] of Object.entries(schema.properties ?? {})) {
       controls[key] = createSignalSchemaControl(
         child,
         (source as Record<string, unknown>)[key],
-        schema.required?.includes(key) ?? false,
+        schema.required?.includes(key) ?? false
       );
     }
-    return new FormGroup(controls, { validators: validatorsFor(schema, required) });
+    return new FormGroup(controls, {
+      validators: validatorsFor(schema, required),
+    });
   }
   if (schema.type === "array") {
     const values = Array.isArray(value)
@@ -160,17 +208,17 @@ export function createSignalSchemaControl(
         : [];
     return new FormArray(
       values.map((item) => createSignalSchemaControl(schema.items ?? {}, item)),
-      { validators: validatorsFor(schema, required) },
+      { validators: validatorsFor(schema, required) }
     );
   }
   return createSignalControl(schema, value ?? schema.default, required);
 }
 
 @Component({
-  selector: "ngxdocs-schema-form",
-  imports: [CommonModule, ReactiveFormsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-schema-form" },
+  imports: [CommonModule, ReactiveFormsModule],
+  selector: "ngxdocs-schema-form",
   styles: `
     :host {
       display: block;
@@ -241,11 +289,19 @@ export function createSignalSchemaControl(
         "
       />
       @if (showSubmit()) {
-        <button type="submit" [disabled]="form().invalid">{{ submitLabel() }}</button>
+        <button type="submit" [disabled]="form().invalid">
+          {{ submitLabel() }}
+        </button>
       }
     </form>
 
-    <ng-template #field let-node let-control="control" let-name="name" let-required="required">
+    <ng-template
+      #field
+      let-node
+      let-control="control"
+      let-name="name"
+      let-required="required"
+    >
       @if (node.type === "object" || node.properties) {
         <fieldset [formGroup]="asGroup(control)">
           <legend>{{ node.title || name }}</legend>
@@ -268,11 +324,17 @@ export function createSignalSchemaControl(
         </fieldset>
       } @else if (node.type === "array") {
         <fieldset>
-          <legend>{{ node.title || label(name) }}{{ required ? " *" : "" }}</legend>
+          <legend>
+            {{ node.title || label(name) }}{{ required ? " *" : "" }}
+          </legend>
           @if (node.description) {
             <small>{{ node.description }}</small>
           }
-          @for (item of asArray(control).controls; track item; let index = $index) {
+          @for (
+            item of asArray(control).controls;
+            track item;
+            let index = $index
+          ) {
             <div class="array-item">
               <ng-container
                 *ngTemplateOutlet="
@@ -285,7 +347,10 @@ export function createSignalSchemaControl(
                   }
                 "
               />
-              <button type="button" (click)="removeArrayItem(asArray(control), index)">
+              <button
+                type="button"
+                (click)="removeArrayItem(asArray(control), index)"
+              >
                 Remove
               </button>
             </div>
@@ -293,7 +358,10 @@ export function createSignalSchemaControl(
           <button
             type="button"
             (click)="addArrayItem(asArray(control), node.items ?? {})"
-            [disabled]="node.maxItems !== undefined && asArray(control).length >= node.maxItems"
+            [disabled]="
+              node.maxItems !== undefined &&
+              asArray(control).length >= node.maxItems
+            "
           >
             Add item
           </button>
@@ -343,23 +411,32 @@ export class SchemaForm {
 
   readonly form = computed(() => {
     const createControl =
-      this.controlMode() === "signal" ? createSignalSchemaControl : createSchemaControl;
+      this.controlMode() === "signal"
+        ? createSignalSchemaControl
+        : createSchemaControl;
     const schema = this.schema();
     const value = untracked(this.value);
     return untracked(() =>
-      runInInjectionContext(this.injector, () => createControl(schema, value) as FormGroup),
+      runInInjectionContext(
+        this.injector,
+        () => createControl(schema, value) as FormGroup
+      )
     );
   });
 
   constructor() {
     effect((cleanup) => {
       const form = this.form();
-      const subscription = form.valueChanges.subscribe(() => this.value.set(form.getRawValue()));
+      const subscription = form.valueChanges.subscribe(() =>
+        this.value.set(form.getRawValue())
+      );
       cleanup(() => subscription.unsubscribe());
     });
   }
 
-  entries(value?: Record<string, SchemaFormSchema>): Array<[string, SchemaFormSchema]> {
+  entries(
+    value?: Record<string, SchemaFormSchema>
+  ): [string, SchemaFormSchema][] {
     return Object.entries(value ?? {});
   }
 
@@ -384,15 +461,21 @@ export class SchemaForm {
   }
 
   inputType(schema: SchemaFormSchema): string {
-    if (schema.type === "number" || schema.type === "integer") return "number";
-    if (schema.format === "email") return "email";
-    if (schema.format === "password") return "password";
+    if (schema.type === "number" || schema.type === "integer") {
+      return "number";
+    }
+    if (schema.format === "email") {
+      return "email";
+    }
+    if (schema.format === "password") {
+      return "password";
+    }
     return "text";
   }
 
   label(value: string): string {
     return value
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replaceAll(/([a-z])([A-Z])/g, "$1 $2")
       .replace(/^./, (letter) => letter.toUpperCase());
   }
 }

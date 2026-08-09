@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 const readConfig = async (name: string) =>
@@ -14,23 +15,29 @@ describe("@ngxdocs/tsconfig", () => {
       readConfig("node.json"),
     ]);
     expect(base.compilerOptions).toMatchObject({
-      strict: true,
-      strictNullChecks: true,
       isolatedModules: true,
       moduleResolution: "bundler",
       preserveWatchOutput: true,
+      strict: true,
+      strictNullChecks: true,
     });
     expect(analog.angularCompilerOptions.strictTemplates).toBe(true);
     expect(analog.compilerOptions.noEmit).toBe(false);
     expect(library.angularCompilerOptions.compilationMode).toBe("partial");
-    expect(node.compilerOptions).toMatchObject({ module: "NodeNext", types: ["node"] });
+    expect(node.compilerOptions).toMatchObject({
+      module: "NodeNext",
+      types: ["node"],
+    });
   });
 
   it("exports every preset and is consumed by the Analog docs app", async () => {
     const [manifest, appConfig] = await Promise.all([
       readConfig("package.json"),
       JSON.parse(
-        await readFile(resolve(import.meta.dirname, "../../apps/docs/tsconfig.json"), "utf8"),
+        await readFile(
+          resolve(import.meta.dirname, "../../apps/docs/tsconfig.json"),
+          "utf8"
+        )
       ),
     ]);
     expect(Object.keys(manifest.exports)).toEqual([

@@ -1,0 +1,14 @@
+{
+  "title": "Components",
+  "icon": "boxes",
+  "pages": [
+    {
+      "page": "../components",
+      "slug": "headless/components",
+      "title": "Overview"
+    },
+    "breadcrumb",
+    "link",
+    "toc"
+  ]
+}

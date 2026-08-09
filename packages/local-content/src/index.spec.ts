@@ -1,8 +1,11 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createLocalSource, type ContentIntegration } from "./index";
+
+import { createLocalSource } from "./index";
+import type { ContentIntegration } from "./index";
 
 interface Page {
   title: string;
@@ -26,7 +29,7 @@ describe("createLocalSource", () => {
   });
 
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { force: true, recursive: true });
   });
 
   const integration = (): ContentIntegration<Page, Meta> => ({
@@ -34,22 +37,23 @@ describe("createLocalSource", () => {
     async parse(file) {
       parsed.push(file.path);
       if (file.path.endsWith(".json")) {
-        return { type: "meta", data: JSON.parse(await file.read()) as Meta };
+        return { data: JSON.parse(await file.read()) as Meta, type: "meta" };
       }
       return {
+        data: { body: await file.read(), title: file.path.replace(".md", "") },
         type: "page",
-        data: { title: file.path.replace(".md", ""), body: await file.read() },
       };
     },
   });
 
   it("scans pages and metadata through an integration", async () => {
-    const result = await createLocalSource({ dir, integration: integration() }).staticSource();
-    expect(result.files.map((file) => `${file.type}:${file.path}`).sort()).toEqual([
-      "meta:meta.json",
-      "page:guide.md",
-      "page:index.md",
-    ]);
+    const result = await createLocalSource({
+      dir,
+      integration: integration(),
+    }).staticSource();
+    expect(
+      result.files.map((file) => `${file.type}:${file.path}`).sort()
+    ).toEqual(["meta:meta.json", "page:guide.md", "page:index.md"]);
   });
 
   it("caches parsed files and static source results", async () => {
@@ -90,6 +94,8 @@ describe("createLocalSource", () => {
       integration: integration(),
     });
     const result = await source.staticSource({ baseDir: "docs" });
-    expect(result.files.map((file) => file.path)).toEqual([join("docs", "meta.json")]);
+    expect(result.files.map((file) => file.path)).toEqual([
+      join("docs", "meta.json"),
+    ]);
   });
 });

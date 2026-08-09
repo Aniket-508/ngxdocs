@@ -4,22 +4,24 @@ export interface ApiDocsTranslations {
   schema: string;
   example: string;
 }
-export function apiDocsTranslations(value: Partial<ApiDocsTranslations> = {}): ApiDocsTranslations {
+export function apiDocsTranslations(
+  value: Partial<ApiDocsTranslations> = {}
+): ApiDocsTranslations {
   return {
-    required: "Required",
     deprecated: "Deprecated",
-    schema: "Schema",
     example: "Example",
+    required: "Required",
+    schema: "Schema",
     ...value,
   };
 }
 export function defineI18nApiDocs<Language extends string>(
-  languages: Record<Language, Partial<ApiDocsTranslations>>,
+  languages: Record<Language, Partial<ApiDocsTranslations>>
 ) {
   return Object.fromEntries(
     Object.entries(languages).map(([name, value]) => [
       name,
       apiDocsTranslations(value as Partial<ApiDocsTranslations>),
-    ]),
+    ])
   ) as Record<Language, ApiDocsTranslations>;
 }

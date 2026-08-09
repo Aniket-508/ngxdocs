@@ -1,5 +1,6 @@
 import { isPlatformBrowser } from "@angular/common";
-import { AfterViewChecked, Directive, ElementRef, inject, PLATFORM_ID } from "@angular/core";
+import type { AfterViewChecked } from "@angular/core";
+import { Directive, ElementRef, PLATFORM_ID, inject } from "@angular/core";
 import { injectDocsConfig } from "ngxdocs-core";
 
 /**
@@ -18,7 +19,9 @@ export class EnhanceCode implements AfterViewChecked {
   private readonly config = injectDocsConfig();
 
   ngAfterViewChecked(): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!isPlatformBrowser(this.platformId)) {
+      return;
+    }
     this.attachCopyButtons();
     this.attachHeadingAnchors();
     this.attachTabs();
@@ -27,7 +30,7 @@ export class EnhanceCode implements AfterViewChecked {
 
   private attachCopyButtons(): void {
     const blocks = this.host.nativeElement.querySelectorAll<HTMLPreElement>(
-      'pre:not([data-copy-attached="true"])',
+      'pre:not([data-copy-attached="true"])'
     );
     blocks.forEach((pre) => {
       pre.dataset["copyAttached"] = "true";
@@ -36,42 +39,67 @@ export class EnhanceCode implements AfterViewChecked {
       btn.className = "code-copy-btn";
       btn.textContent = "Copy";
       btn.addEventListener("click", async () => {
-        const code = pre.querySelector("code")?.innerText ?? pre.innerText;
+        const code = pre.querySelector("code")?.textContent ?? pre.textContent;
         try {
           await navigator.clipboard.writeText(code);
           btn.dataset["copied"] = "true";
           btn.textContent = "Copied";
           setTimeout(() => {
-            btn.removeAttribute("data-copied");
+            delete btn.dataset["copied"];
             btn.textContent = "Copy";
           }, 1500);
         } catch {
-          /* clipboard blocked — silent */
+          /* Clipboard blocked — silent */
         }
       });
-      pre.appendChild(btn);
+      pre.append(btn);
     });
   }
 
   private attachTabs(): void {
     const containers = this.host.nativeElement.querySelectorAll<HTMLElement>(
-      '.doc-tabs[data-tabs]:not([data-tabs-hydrated="true"])',
+      '.doc-tabs[data-tabs]:not([data-tabs-hydrated="true"])'
     );
     containers.forEach((container) => {
       container.dataset["tabsHydrated"] = "true";
-      const triggers = Array.from(
-        container.querySelectorAll<HTMLButtonElement>(".doc-tabs-trigger"),
-      );
-      const panels = Array.from(container.querySelectorAll<HTMLElement>(":scope > .doc-tab"));
+      const group = container.dataset["tabGroup"];
+      const persist = container.dataset["tabPersist"] === "true";
+      const triggers = [
+        ...container.querySelectorAll<HTMLButtonElement>(".doc-tabs-trigger"),
+      ];
+      const panels = [
+        ...container.querySelectorAll<HTMLElement>(":scope > .doc-tab"),
+      ];
+      const activate = (index: number) => {
+        triggers.forEach((button) => button.removeAttribute("data-active"));
+        if (triggers[index]) {
+          triggers[index].dataset["active"] = "true";
+        }
+        panels.forEach((panel, panelIndex) => {
+          if (panelIndex === index) {
+            panel.removeAttribute("hidden");
+          } else {
+            panel.setAttribute("hidden", "");
+          }
+        });
+        if (persist && group) {
+          localStorage.setItem(`ngxdocs:tabs:${group}`, String(index));
+        }
+      };
+      if (persist && group) {
+        const restored = Number(localStorage.getItem(`ngxdocs:tabs:${group}`));
+        if (
+          Number.isInteger(restored) &&
+          restored >= 0 &&
+          restored < triggers.length
+        ) {
+          activate(restored);
+        }
+      }
       triggers.forEach((btn) => {
         btn.addEventListener("click", () => {
           const idx = Number(btn.dataset["index"]);
-          triggers.forEach((b) => b.removeAttribute("data-active"));
-          btn.dataset["active"] = "true";
-          panels.forEach((p, i) => {
-            if (i === idx) p.removeAttribute("hidden");
-            else p.setAttribute("hidden", "");
-          });
+          activate(idx);
         });
       });
     });
@@ -79,18 +107,24 @@ export class EnhanceCode implements AfterViewChecked {
 
   private normalizeLinks(): void {
     const links = this.host.nativeElement.querySelectorAll<HTMLAnchorElement>(
-      "analog-markdown a[href]:not([data-href-normalized])",
+      "analog-markdown a[href]:not([data-href-normalized])"
     );
-    if (links.length === 0) return;
+    if (links.length === 0) {
+      return;
+    }
     const path = window.location.pathname.replace(/\/$/, "");
     const dir = path.includes("/") ? path.slice(0, path.lastIndexOf("/")) : "";
 
     const indexedLocales =
-      this.config.locales?.indexed ?? this.config.locales?.list?.map((l) => l.code) ?? [];
+      this.config.locales?.indexed ??
+      this.config.locales?.list?.map((l) => l.code) ??
+      [];
     const defaultLocale = this.config.locales?.default ?? "en";
     const nonDefault = indexedLocales.filter((c) => c !== defaultLocale);
     const localePrefix = (() => {
-      if (nonDefault.length === 0) return "";
+      if (nonDefault.length === 0) {
+        return "";
+      }
       const re = new RegExp(`^/(${nonDefault.join("|")})(?=/|$)`);
       const m = path.match(re);
       return m ? m[0] : "";
@@ -99,9 +133,13 @@ export class EnhanceCode implements AfterViewChecked {
     links.forEach((a) => {
       a.dataset["hrefNormalized"] = "true";
       const raw = a.getAttribute("href") ?? "";
-      if (!raw) return;
+      if (!raw) {
+        return;
+      }
 
-      if (/^([a-z]+:|\/\/)/i.test(raw)) return;
+      if (/^([a-z]+:|\/\/)/i.test(raw)) {
+        return;
+      }
 
       if (raw.startsWith("#")) {
         a.setAttribute("href", `${path}${raw}`);
@@ -118,7 +156,10 @@ export class EnhanceCode implements AfterViewChecked {
           segments.pop();
           rest = rest.slice(3);
         }
-        a.setAttribute("href", "/" + [...segments, rest].filter(Boolean).join("/"));
+        a.setAttribute(
+          "href",
+          `/${[...segments, rest].filter(Boolean).join("/")}`
+        );
         return;
       }
       if (raw.startsWith("/docs/") || raw === "/docs") {
@@ -127,7 +168,9 @@ export class EnhanceCode implements AfterViewChecked {
         }
         return;
       }
-      if (raw.startsWith("/")) return;
+      if (raw.startsWith("/")) {
+        return;
+      }
 
       a.setAttribute("href", `${dir}/${raw}`);
     });
@@ -143,32 +186,48 @@ export class EnhanceCode implements AfterViewChecked {
    */
   private repairOrphanAnchors(): void {
     const article = this.host.nativeElement;
-    const headings = Array.from(
-      article.querySelectorAll<HTMLElement>("analog-markdown h2[id], analog-markdown h3[id]"),
-    );
-    if (headings.length === 0) return;
+    const headings = [
+      ...article.querySelectorAll<HTMLElement>(
+        "analog-markdown h2[id], analog-markdown h3[id]"
+      ),
+    ];
+    if (headings.length === 0) {
+      return;
+    }
     const byNormalizedText = new Map<string, string>();
     for (const h of headings) {
       const clone = h.cloneNode(true) as HTMLElement;
       clone.querySelector(".heading-anchor")?.remove();
-      const norm = (clone.textContent ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+      const norm = (clone.textContent ?? "")
+        .trim()
+        .toLowerCase()
+        .replaceAll(/\s+/g, " ");
       if (norm && !byNormalizedText.has(norm)) {
         byNormalizedText.set(norm, h.id);
       }
     }
 
     const candidates = article.querySelectorAll<HTMLAnchorElement>(
-      'analog-markdown a[href*="#"]:not([data-anchor-repaired])',
+      'analog-markdown a[href*="#"]:not([data-anchor-repaired])'
     );
     candidates.forEach((a) => {
       a.dataset["anchorRepaired"] = "true";
       const href = a.getAttribute("href") ?? "";
       const hashIdx = href.indexOf("#");
-      if (hashIdx < 0) return;
+      if (hashIdx === -1) {
+        return;
+      }
       const targetId = decodeURIComponent(href.slice(hashIdx + 1));
-      if (!targetId) return;
-      if (article.querySelector(`#${cssEscape(targetId)}`)) return;
-      const linkText = (a.textContent ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+      if (!targetId) {
+        return;
+      }
+      if (article.querySelector(`#${cssEscape(targetId)}`)) {
+        return;
+      }
+      const linkText = (a.textContent ?? "")
+        .trim()
+        .toLowerCase()
+        .replaceAll(/\s+/g, " ");
       const matched = byNormalizedText.get(linkText);
       if (matched) {
         a.setAttribute("href", `${href.slice(0, hashIdx)}#${matched}`);
@@ -178,15 +237,15 @@ export class EnhanceCode implements AfterViewChecked {
 
   private attachHeadingAnchors(): void {
     const headings = this.host.nativeElement.querySelectorAll<HTMLElement>(
-      "h2:not([data-anchor-attached]), h3:not([data-anchor-attached])",
+      "h2:not([data-anchor-attached]), h3:not([data-anchor-attached])"
     );
     headings.forEach((h) => {
       if (!h.id) {
         h.id = (h.textContent ?? "")
           .toLowerCase()
           .trim()
-          .replace(/[^\w\s-]/g, "")
-          .replace(/\s+/g, "-");
+          .replaceAll(/[^\w\s-]/g, "")
+          .replaceAll(/\s+/g, "-");
       }
       h.dataset["anchorAttached"] = "true";
       const a = document.createElement("a");
@@ -203,5 +262,5 @@ function cssEscape(value: string): string {
   if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
     return CSS.escape(value);
   }
-  return value.replace(/[^a-zA-Z0-9_-]/g, (c) => `\\${c}`);
+  return value.replaceAll(/[^a-zA-Z0-9_-]/g, (c) => `\\${c}`);
 }

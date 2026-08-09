@@ -1,11 +1,12 @@
 import { Component, computed } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { injectDocsConfig } from "ngxdocs-core";
+
 import { useLocaleSignal } from "../locale";
 
 @Component({
-  selector: "docs-footer",
   imports: [RouterLink],
+  selector: "docs-footer",
   template: `
     <footer class="ngxdocs-site-footer">
       @if (brand() || columns().length > 0) {
@@ -30,9 +31,13 @@ import { useLocaleSignal } from "../locale";
                 @for (item of col.items; track item.label) {
                   <li>
                     @if (item.routerLink) {
-                      <a [routerLink]="localizedLink(item.routerLink)">{{ item.label }}</a>
+                      <a [routerLink]="localizedLink(item.routerLink)">{{
+                        item.label
+                      }}</a>
                     } @else if (item.href) {
-                      <a [href]="item.href" target="_blank" rel="noopener">{{ item.label }}</a>
+                      <a [href]="item.href" target="_blank" rel="noopener">{{
+                        item.label
+                      }}</a>
                     }
                   </li>
                 }
@@ -53,7 +58,9 @@ export class Footer {
   private readonly config = injectDocsConfig();
   private readonly locale = useLocaleSignal();
   protected readonly brand = computed(() => this.config.footer?.brand);
-  protected readonly columns = computed(() => this.config.footer?.columns ?? []);
+  protected readonly columns = computed(
+    () => this.config.footer?.columns ?? []
+  );
   protected readonly legalLine = computed(() => this.config.footer?.legalLine);
 
   /** Prefix internal routes with the active locale so non-default readers

@@ -1,0 +1,22 @@
+{
+  "root": true,
+  "title": "MDX",
+  "description": "Markdown authoring toolchain",
+  "icon": "braces",
+  "order": 3,
+  "pages": [
+    {
+      "page": "../mdx",
+      "slug": "mdx",
+      "title": "Overview"
+    },
+    "vite",
+    "collections",
+    "typegen",
+    "global",
+    "async",
+    "include",
+    "last-modified",
+    "performance"
+  ]
+}

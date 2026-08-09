@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, input } from "@angular/core";
+import type { OnDestroy, OnInit } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
 export type DevServerEvent =
   | {
@@ -18,7 +19,9 @@ function decodeDevEvent(value: string): DevServerEvent | undefined {
 }
 
 function getDevServerUrlFromEnv(): string | undefined {
-  const env = (import.meta as ImportMeta & { env?: Record<string, string | undefined> }).env;
+  const { env } = import.meta as ImportMeta & {
+    env?: Record<string, string | undefined>;
+  };
   return (
     env?.["FD_LOCAL_MD_DEV_SERVER_URL"] ??
     env?.["NEXT_PUBLIC_FD_LOCAL_MD_DEV_SERVER_URL"] ??
@@ -28,9 +31,9 @@ function getDevServerUrlFromEnv(): string | undefined {
 
 /** Angular counterpart of Fumadocs' client-only development refresh bridge. */
 @Component({
+  changeDetection: ChangeDetectionStrategy.OnPush,
   selector: "ngxdocs-local-content-dev-client",
   standalone: true,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   template: "",
 })
 export class DevClient implements OnInit, OnDestroy {
@@ -40,7 +43,9 @@ export class DevClient implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     const url = this.url() ?? getDevServerUrlFromEnv();
-    if (!url || typeof WebSocket === "undefined") return;
+    if (!url || typeof WebSocket === "undefined") {
+      return;
+    }
     const socket = new WebSocket(url);
     this.socket = socket;
     socket.onopen = () => {
@@ -48,12 +53,19 @@ export class DevClient implements OnInit, OnDestroy {
     };
     socket.onmessage = (message) => {
       const event = decodeDevEvent(String(message.data));
-      if (!event) return;
-      if (this.onUpdate()) this.onUpdate()?.(event);
-      else if (event.type === "change") globalThis.location?.reload();
+      if (!event) {
+        return;
+      }
+      if (this.onUpdate()) {
+        this.onUpdate()?.(event);
+      } else if (event.type === "change") {
+        globalThis.location?.reload();
+      }
     };
     socket.onclose = () => {
-      console.log(`[@ngxdocs/local-content] disconnected from dev server at ${url}`);
+      console.log(
+        `[@ngxdocs/local-content] disconnected from dev server at ${url}`
+      );
     };
   }
 

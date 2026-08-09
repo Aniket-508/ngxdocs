@@ -1,1 +1,4 @@
-export { mdxPreset, type MdxPresetOptions as MDXBundlerPresetOptions } from "ngxdocs-core";
+export {
+  mdxPreset,
+  type MdxPresetOptions as MDXBundlerPresetOptions,
+} from "ngxdocs-core";

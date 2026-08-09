@@ -1,7 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+
 import { describe, expect, it, vi } from "vitest";
+
 import {
   FileSystemDocCache,
   MemoryDocCache,
@@ -31,24 +33,31 @@ export type Size = "sm" | "lg";
 describe("TypeScript documentation generator", () => {
   it("extracts exported symbols, properties, types, and comments", async () => {
     const docs = await createGenerator().generateDocumentation(
-      { path: "button.ts", content: source },
-      "ButtonOptions",
+      { content: source, path: "button.ts" },
+      "ButtonOptions"
     );
     expect(docs).toHaveLength(1);
     expect(docs[0]).toMatchObject({
-      name: "ButtonOptions",
-      kind: "interface",
       description: "Button configuration.",
+      kind: "interface",
+      name: "ButtonOptions",
     });
-    expect(docs[0].entries.map((entry) => entry.name)).toEqual(["label", "tone", "legacy"]);
-    expect(docs[0].entries[1]).toMatchObject({ required: false, simplifiedType: "union" });
+    expect(docs[0].entries.map((entry) => entry.name)).toEqual([
+      "label",
+      "tone",
+      "legacy",
+    ]);
+    expect(docs[0].entries[1]).toMatchObject({
+      required: false,
+      simplifiedType: "union",
+    });
     expect(docs[0].entries[2].deprecated).toBe(true);
   });
 
   it("generates every export when no name is supplied", async () => {
     const docs = await createGenerator().generateDocumentation({
-      path: "button.ts",
       content: source,
+      path: "button.ts",
     });
     expect(docs.map((doc) => doc.name)).toEqual(["ButtonOptions", "Size"]);
   });
@@ -58,15 +67,24 @@ describe("TypeScript documentation generator", () => {
       type: "{ enabled: boolean; count?: number }",
     });
     expect(docs[0].name).toBe("$Fumadocs");
-    expect(docs[0].entries.map((entry) => entry.name)).toEqual(["enabled", "count"]);
+    expect(docs[0].entries.map((entry) => entry.name)).toEqual([
+      "enabled",
+      "count",
+    ]);
   });
 
   it("uses a pluggable cache", async () => {
     const cache = new MemoryDocCache();
     const read = vi.spyOn(cache, "read");
     const generator = createGenerator({ cache });
-    await generator.generateDocumentation({ path: "button.ts", content: source });
-    await generator.generateDocumentation({ path: "button.ts", content: source });
+    await generator.generateDocumentation({
+      content: source,
+      path: "button.ts",
+    });
+    await generator.generateDocumentation({
+      content: source,
+      path: "button.ts",
+    });
     expect(read).toHaveBeenCalledTimes(2);
     expect(read.mock.results[1].value).toBeDefined();
   });
@@ -86,15 +104,15 @@ describe("TypeScript documentation generator", () => {
 
   it("turns AutoTypeTable MDX nodes into generated TypeTable data", async () => {
     const tree = {
-      type: "root",
       children: [
         {
-          type: "mdxJsxFlowElement",
-          name: "AutoTypeTable",
           attributes: [{ name: "type", value: "{ enabled: boolean }" }],
           children: [],
+          name: "AutoTypeTable",
+          type: "mdxJsxFlowElement",
         },
       ],
+      type: "root",
     };
     await remarkAutoTypeTable()(tree);
     expect(tree.children[0].type).toBe("root");
@@ -111,28 +129,32 @@ describe("TypeScript documentation generator", () => {
     expect(generateHash("ngxdocs")).toBe(generateHash("ngxdocs"));
     expect(generateHash("ngxdocs")).toHaveLength(12);
 
-    const directory = await mkdtemp(join(tmpdir(), "ngxdocs-typescript-cache-"));
+    const directory = await mkdtemp(
+      join(tmpdir(), "ngxdocs-typescript-cache-")
+    );
     try {
       const cache = createFileSystemGeneratorCache(directory);
       await cache.write("entry", { framework: "Angular" });
       expect(await cache.read("entry")).toEqual({ framework: "Angular" });
       expect(await cache.read("missing")).toBeUndefined();
     } finally {
-      await rm(directory, { recursive: true, force: true });
+      await rm(directory, { force: true, recursive: true });
     }
   });
 
   it("runs entry transforms with the reference generator context", async () => {
     let contextName: string | undefined;
     const docs = await createGenerator().generateDocumentation(
-      { path: "button.ts", content: source },
+      { content: source, path: "button.ts" },
       "ButtonOptions",
       {
         transform(entry) {
           contextName = this.declaration.getSymbol()?.getName();
-          if (entry.name === "label") entry.typeHref = "/docs/types/string";
+          if (entry.name === "label") {
+            entry.typeHref = "/docs/types/string";
+          }
         },
-      },
+      }
     );
     expect(contextName).toBe("ButtonOptions");
     expect(docs[0].entries[0].typeHref).toBe("/docs/types/string");

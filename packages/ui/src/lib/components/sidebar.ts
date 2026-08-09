@@ -1,13 +1,55 @@
 import { Component, computed, inject, input, signal } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from "@angular/router";
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from "@angular/router";
+import { NgIcon, provideIcons } from "@ng-icons/core";
+import {
+  lucideBookOpen,
+  lucideBoxes,
+  lucideBraces,
+  lucideChevronRight,
+  lucideCircleHelp,
+  lucideFileText,
+  lucideLayers,
+  lucidePalette,
+  lucideRocket,
+  lucideScale,
+  lucideSearch,
+  lucideTerminal,
+  lucideWebhook,
+  lucideWrench,
+} from "@ng-icons/lucide";
+import { injectDocsConfig } from "ngxdocs-core";
+import type { SidebarCategory, SidebarNode } from "ngxdocs-core";
 import { filter, map, startWith, tap } from "rxjs/operators";
-import { injectDocsConfig, type SidebarCategory, type SidebarNode } from "ngxdocs-core";
+
 import { useLocaleSignal } from "../locale";
 
 @Component({
+  imports: [NgIcon, RouterLink, RouterLinkActive, Sidebar],
+  providers: [
+    provideIcons({
+      lucideBookOpen,
+      lucideBoxes,
+      lucideBraces,
+      lucideChevronRight,
+      lucideCircleHelp,
+      lucideFileText,
+      lucideLayers,
+      lucidePalette,
+      lucideRocket,
+      lucideScale,
+      lucideSearch,
+      lucideTerminal,
+      lucideWebhook,
+      lucideWrench,
+    }),
+  ],
   selector: "docs-sidebar",
-  imports: [RouterLink, RouterLinkActive, Sidebar],
   template: `
     <nav class="ngxdocs-sidebar-nav" [attr.data-depth]="depth()">
       <ul class="ngxdocs-sidebar-list" [class.is-active-trail]="activeTrail()">
@@ -20,7 +62,16 @@ import { useLocaleSignal } from "../locale";
                 [routerLinkActiveOptions]="{ exact: true }"
                 class="ngxdocs-sidebar-link"
               >
-                <span>{{ node.label }}</span>
+                <span class="ngxdocs-sidebar-link-copy">
+                  @if (node.icon) {
+                    <ng-icon
+                      [name]="iconName(node.icon)"
+                      size="16"
+                      aria-hidden="true"
+                    />
+                  }
+                  <span>{{ node.label }}</span>
+                </span>
                 @if (node.badge) {
                   <span class="ngxdocs-sidebar-badge">{{ node.badge }}</span>
                 }
@@ -35,13 +86,23 @@ import { useLocaleSignal } from "../locale";
                 [class.is-active-trail]="isActiveTrail(node)"
                 [attr.aria-expanded]="isOpen(node)"
               >
-                <span>{{ node.label }}</span>
-                <span
+                <span class="ngxdocs-sidebar-link-copy">
+                  @if (node.icon) {
+                    <ng-icon
+                      [name]="iconName(node.icon)"
+                      size="16"
+                      aria-hidden="true"
+                    />
+                  }
+                  <span>{{ node.label }}</span>
+                </span>
+                <ng-icon
+                  name="lucideChevronRight"
                   class="ngxdocs-sidebar-chevron"
                   [class.is-open]="isOpen(node)"
+                  size="15"
                   aria-hidden="true"
-                  >›</span
-                >
+                />
               </button>
               @if (isOpen(node)) {
                 <docs-sidebar
@@ -51,6 +112,8 @@ import { useLocaleSignal } from "../locale";
                 />
               }
             </li>
+          } @else if (node.kind === "separator") {
+            <li class="ngxdocs-sidebar-separator">{{ node.label }}</li>
           } @else {
             <li class="ngxdocs-sidebar-break" aria-hidden="true">
               <hr />
@@ -75,16 +138,16 @@ export class Sidebar {
     this.router.events.pipe(
       filter((e) => e instanceof NavigationEnd),
       // Navigating collapses any manually toggled categories, so the tree
-      // reflects only the new route's active trail.
+      // Reflects only the new route's active trail.
       tap(() => this.overrides.set(new Map())),
       map(() => this.router.url),
-      startWith(this.router.url),
+      startWith(this.router.url)
     ),
-    { initialValue: this.router.url },
+    { initialValue: this.router.url }
   );
 
   protected readonly effectiveNodes = computed<readonly SidebarNode[]>(
-    () => this.nodes() ?? this.config.sidebar ?? [],
+    () => this.nodes() ?? this.config.sidebar ?? []
   );
 
   /**
@@ -96,19 +159,30 @@ export class Sidebar {
 
   protected hrefFor(id: string): string {
     const loc = this.locale();
-    return loc ? `/${loc}/docs/${id}` : `/docs/${id}`;
+    const prefix = loc ? `/${loc}` : "";
+    return `${prefix}/docs${id ? `/${id}` : ""}`;
+  }
+
+  protected iconName(icon: string): string {
+    return toLucideIconName(icon);
   }
 
   protected nodeKey(node: SidebarNode, index: number): string {
-    if (node.kind === "doc") return `doc:${node.id}`;
-    if (node.kind === "category") return `cat:${node.label}`;
-    return `break:${index}`;
+    if (node.kind === "doc") {
+      return `doc:${node.id}`;
+    }
+    if (node.kind === "category") {
+      return `cat:${node.label}`;
+    }
+    return `${node.kind}:${node.kind === "separator" ? node.label : index}`;
   }
 
   protected isOpen(node: SidebarCategory): boolean {
     const override = this.overrides().get(node.label);
-    if (override !== undefined) return override;
-    return this.isActiveTrail(node) || node.defaultOpen === true || this.depth() === 0;
+    if (override !== undefined) {
+      return override;
+    }
+    return this.isActiveTrail(node) || node.defaultOpen === true;
   }
 
   protected isActiveTrail(node: SidebarCategory): boolean {
@@ -125,11 +199,23 @@ export class Sidebar {
     const path = url.split("?")[0].split("#")[0];
     for (const child of node.items) {
       if (child.kind === "doc") {
-        if (path === this.hrefFor(child.id)) return true;
+        if (path === this.hrefFor(child.id)) {
+          return true;
+        }
       } else if (child.kind === "category" && this.containsActive(child, url)) {
         return true;
       }
     }
     return false;
   }
+}
+
+function toLucideIconName(icon: string): string {
+  if (icon.startsWith("lucide")) {
+    return icon;
+  }
+  return `lucide${icon
+    .split(/[-_ ]+/)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("")}`;
 }

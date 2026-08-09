@@ -1,8 +1,8 @@
 import type { Type } from "@angular/core";
-import {
-  AsyncApiReference,
-  type AsyncApiDocument,
-  type AsyncApiOperationEntry,
+import { AsyncApiReference } from "@ngxdocs/asyncapi";
+import type {
+  AsyncApiDocument,
+  AsyncApiOperationEntry,
 } from "@ngxdocs/asyncapi";
 
 export interface GenerateTypeScriptDefinitionsContext {
@@ -15,18 +15,22 @@ export interface CreateAsyncAPIPageOptions {
   generateTypeScriptDefinitions?:
     | ((
         schema: Record<string, unknown>,
-        ctx: GenerateTypeScriptDefinitionsContext,
+        ctx: GenerateTypeScriptDefinitionsContext
       ) => string | undefined | Promise<string | undefined>)
     | false;
   storageKeyPrefix?: string;
   content?: {
-    renderPageLayout?: (operations: readonly AsyncApiOperationEntry[]) => unknown;
+    renderPageLayout?: (
+      operations: readonly AsyncApiOperationEntry[]
+    ) => unknown;
     renderOperationLayout?: (operation: AsyncApiOperationEntry) => unknown;
   };
   schemaUI?: { showExample?: boolean };
 }
 
-export type AsyncAPIPageProps = AsyncAPIPageProps_Spec | AsyncAPIPageProps_Preloaded;
+export type AsyncAPIPageProps =
+  | AsyncAPIPageProps_Spec
+  | AsyncAPIPageProps_Preloaded;
 
 export interface AsyncAPIPageProps_Spec {
   document?: string;
@@ -40,7 +44,7 @@ export interface AsyncAPIPageProps_Preloaded {
 
 /** Return the Angular reference component configured for AsyncAPI page rendering. */
 export function createAsyncAPIPage(
-  _options: CreateAsyncAPIPageOptions = {},
+  _options: CreateAsyncAPIPageOptions = {}
 ): Type<AsyncApiReference> {
   return AsyncApiReference;
 }

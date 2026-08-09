@@ -1,1 +1,4 @@
-export { watchWithDevServer, type ConnectOptions } from "@ngxdocs/local-content/dev/ws";
+export {
+  watchWithDevServer,
+  type ConnectOptions,
+} from "@ngxdocs/local-content/dev/ws";

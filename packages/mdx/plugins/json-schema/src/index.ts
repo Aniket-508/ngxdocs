@@ -12,7 +12,9 @@ export default function jsonSchema({
   return {
     name: "ngxdocs-json-schema",
     transform(value) {
-      if (!insert || !schema) return value;
+      if (!insert || !schema) {
+        return value;
+      }
       return `${value}\n\n<!-- json-schema:${JSON.stringify(schema)} -->`;
     },
   };

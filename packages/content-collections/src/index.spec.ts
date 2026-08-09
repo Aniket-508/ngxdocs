@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  adaptContentCollection,
-  createContentCollectionSource,
-  createMDXSource,
-  defineNgxdocsCollection,
-} from "./index";
+import { z } from "zod";
+
 import {
   createDocSchema,
   createMetaSchema,
@@ -12,19 +8,24 @@ import {
   resolvePlugins,
   transformMDX,
 } from "../configuration/src/index";
-import { z } from "zod";
+import {
+  adaptContentCollection,
+  createContentCollectionSource,
+  createMDXSource,
+  defineNgxdocsCollection,
+} from "./index";
 
 const documents = [
   {
     _meta: { filePath: "guides/install.md" },
     content: "Install the package.",
-    frontmatter: { title: "Install", section: "Guides", order: 1 },
+    frontmatter: { order: 1, section: "Guides", title: "Install" },
   },
   {
-    slug: "guides/configure",
     body: "Configure it.",
-    title: "Configure",
     description: "Configuration reference",
+    slug: "guides/configure",
+    title: "Configure",
   },
 ];
 
@@ -32,22 +33,28 @@ describe("Content Collections adapter", () => {
   it("normalizes generated documents into content files", () => {
     expect(adaptContentCollection(documents)).toEqual([
       {
-        filename: "guides/install.md",
+        attributes: { order: 1, section: "Guides", title: "Install" },
         content: "Install the package.",
-        attributes: { title: "Install", section: "Guides", order: 1 },
+        filename: "guides/install.md",
       },
       {
+        attributes: {
+          description: "Configuration reference",
+          title: "Configure",
+        },
+        content: "Configure it.",
         filename: "guides/configure.md",
         slug: "guides/configure",
-        content: "Configure it.",
-        attributes: { title: "Configure", description: "Configuration reference" },
       },
     ]);
   });
 
   it("creates a complete ngxdocs source", () => {
     const source = createContentCollectionSource(documents);
-    expect(source.pages.map((page) => page.slug)).toEqual(["guides/install", "guides/configure"]);
+    expect(source.pages.map((page) => page.slug)).toEqual([
+      "guides/install",
+      "guides/configure",
+    ]);
     expect(source.getPage("guides/install")?.title).toBe("Install");
   });
 
@@ -58,7 +65,9 @@ describe("Content Collections adapter", () => {
   });
 
   it("requires an authoritative path", () => {
-    expect(() => adaptContentCollection([{ content: "missing path" }])).toThrow("needs a slug");
+    expect(() => adaptContentCollection([{ content: "missing path" }])).toThrow(
+      "needs a slug"
+    );
   });
 
   it("creates the same page/meta virtual source shape as Fumadocs", () => {
@@ -66,8 +75,8 @@ describe("Content Collections adapter", () => {
     const meta = { _meta: { filePath: "meta.json" }, pages: ["guide"] };
     expect(createMDXSource([doc], [meta])).toEqual({
       files: [
-        { type: "page", data: doc, path: "guide.mdx" },
-        { type: "meta", data: meta, path: "meta.json" },
+        { data: doc, path: "guide.mdx", type: "page" },
+        { data: meta, path: "meta.json", type: "meta" },
       ],
     });
   });
@@ -84,38 +93,43 @@ describe("Content Collections adapter", () => {
           calls.push(key);
           return factory(key);
         },
-      },
+      }
     );
 
     expect(result.body).toContain('<h2 id="install">Install</h2>');
     expect(result.toc).toEqual([
-      { title: "Guide", url: "#guide", depth: 1 },
-      { title: "Install", url: "#install", depth: 2 },
+      { depth: 1, title: "Guide", url: "#guide" },
+      { depth: 2, title: "Install", url: "#install" },
     ]);
     expect(result.structuredData).toEqual({
-      headings: [
-        { id: "guide", content: "Guide" },
-        { id: "install", content: "Install" },
-      ],
       contents: [
-        { heading: "guide", content: "Intro." },
-        { heading: "install", content: "Run the command." },
+        { content: "Intro.", heading: "guide" },
+        { content: "Run the command.", heading: "install" },
+      ],
+      headings: [
+        { content: "Guide", id: "guide" },
+        { content: "Install", id: "install" },
       ],
     });
     expect(calls).toHaveLength(1);
   });
 
   it("resolves plugin options and reusable Zod schema fields", () => {
-    const plugin = () => undefined;
+    const plugin = () => {};
     expect(resolvePlugin(plugin, false)).toBe(false);
-    expect(resolvePlugin(plugin, true, { enabled: true })).toEqual([plugin, { enabled: true }]);
+    expect(resolvePlugin(plugin, true, { enabled: true })).toEqual([
+      plugin,
+      { enabled: true },
+    ]);
     expect(
       resolvePlugins(
         (items) => [plugin, ...items],
-        (items) => [...items, "last"],
-      ),
+        (items) => [...items, "last"]
+      )
     ).toEqual([plugin, "last"]);
-    expect(z.object(createDocSchema(z)).parse({ title: "Guide" })).toEqual({ title: "Guide" });
+    expect(z.object(createDocSchema(z)).parse({ title: "Guide" })).toEqual({
+      title: "Guide",
+    });
     expect(z.object(createMetaSchema(z)).parse({ pages: ["guide"] })).toEqual({
       pages: ["guide"],
     });

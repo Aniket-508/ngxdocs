@@ -1,146 +1,173 @@
-import type { SidebarNode } from "ngxdocs-core/page-tree";
+import type { SidebarCategory, SidebarDoc, SidebarNode } from "ngxdocs-core";
 
-/**
- * The navigation tree is deliberately separate from the on-disk content
- * layout. This lets authors curate labels, nesting, breaks, and ordering
- * without renaming source files.
- */
+interface DocsMeta {
+  root?: boolean;
+  title?: string;
+  description?: string;
+  icon?: string;
+  order?: number;
+  defaultOpen?: boolean;
+  pages?: MetaEntry[];
+}
+
+interface MetaPage {
+  page: string;
+  title?: string;
+  description?: string;
+  icon?: string;
+  slug?: string;
+}
+
+interface MetaFolder {
+  folder: string;
+  title?: string;
+  description?: string;
+  icon?: string;
+  defaultOpen?: boolean;
+}
+
+type MetaEntry = string | MetaPage | MetaFolder;
+
+const META_FILES = import.meta.glob<string>("/src/content/**/meta.json", {
+  eager: true,
+  import: "default",
+  query: "?raw",
+});
+
+const METADATA = new Map<string, DocsMeta>(
+  Object.entries(META_FILES).map(([filename, source]) => [
+    directoryFor(filename),
+    JSON.parse(source) as DocsMeta,
+  ])
+);
+
+/** Build the docs tree from the content metadata files. */
 export function getSidebar(): SidebarNode[] {
-  return [
-    {
-      kind: "doc",
-      id: "introduction",
-      label: $localize`:@@sidebar.introduction:Introduction`,
-    },
-    {
-      kind: "doc",
-      id: "getting-started",
-      label: $localize`:@@sidebar.getting-started:Getting Started`,
-    },
-    {
-      kind: "doc",
-      id: "configuration",
-      label: $localize`:@@sidebar.configuration:Configuration`,
-    },
-    {
-      kind: "doc",
-      id: "packages",
-      label: $localize`:@@sidebar.packages:Packages`,
-      badge: "New",
-    },
-    { kind: "break" },
-    {
+  return [...METADATA.entries()]
+    .filter(([, meta]) => meta.root)
+    .sort(([, left], [, right]) => (left.order ?? 0) - (right.order ?? 0))
+    .map(([directory, meta]): SidebarCategory => ({
+      defaultOpen: true,
+      description: meta.description,
+      icon: meta.icon,
+      items: buildEntries(directory, meta.pages ?? []),
       kind: "category",
-      label: $localize`:@@sidebar.core-concepts:Core Concepts`,
-      items: [
-        {
-          kind: "doc",
-          id: "core-concepts/source-api",
-          label: $localize`:@@sidebar.source-api:Source API`,
-        },
-        {
-          kind: "doc",
-          id: "core-concepts/page-tree",
-          label: $localize`:@@sidebar.page-tree:Page tree`,
-        },
-      ],
-    },
-    {
-      kind: "category",
-      label: $localize`:@@sidebar.components:Components`,
-      items: [
-        {
-          kind: "doc",
-          id: "components/overview",
-          label: $localize`:@@sidebar.components-overview:Overview`,
-        },
-        {
-          kind: "doc",
-          id: "components/markdown",
-          label: $localize`:@@sidebar.markdown-components:Markdown components`,
-        },
-        {
-          kind: "doc",
-          id: "components/showcase",
-          label: $localize`:@@sidebar.component-showcase:Live showcase`,
-        },
-      ],
-    },
-    {
-      kind: "category",
-      label: $localize`:@@sidebar.guides:Guides`,
-      items: [
-        {
-          kind: "doc",
-          id: "guides/search",
-          label: $localize`:@@sidebar.search:Search`,
-        },
-        {
-          kind: "doc",
-          id: "guides/theming",
-          label: $localize`:@@sidebar.theming:Theming`,
-        },
-      ],
-    },
-    {
-      kind: "category",
-      label: $localize`:@@sidebar.integrations:Integrations`,
-      items: [
-        {
-          kind: "doc",
-          id: "api-reference",
-          label: $localize`:@@sidebar.openapi:OpenAPI reference`,
-          badge: "API",
-        },
-        {
-          kind: "doc",
-          id: "api-schema",
-          label: $localize`:@@sidebar.schema:JSON Schema reference`,
-          badge: "API",
-        },
-        {
-          kind: "doc",
-          id: "language-packs",
-          label: $localize`:@@sidebar.languages:Language packs`,
-          badge: "i18n",
-        },
-        {
-          kind: "doc",
-          id: "asyncapi",
-          label: $localize`:@@sidebar.asyncapi:AsyncAPI reference`,
-          badge: "Events",
-        },
-        {
-          kind: "doc",
-          id: "graphql",
-          label: $localize`:@@sidebar.graphql:GraphQL reference`,
-          badge: "GraphQL",
-        },
-        {
-          kind: "doc",
-          id: "framework-toolkit",
-          label: $localize`:@@sidebar.framework-toolkit:Framework toolkit`,
-          badge: "New",
-        },
-        {
-          kind: "doc",
-          id: "authoring-toolkit",
-          label: $localize`:@@sidebar.authoring-toolkit:Authoring toolkit`,
-          badge: "New",
-        },
-        {
-          kind: "doc",
-          id: "content-adapters",
-          label: $localize`:@@sidebar.content-adapters:Content adapters`,
-          badge: "New",
-        },
-        {
-          kind: "doc",
-          id: "project-tooling",
-          label: $localize`:@@sidebar.project-tooling:Project tooling`,
-          badge: "New",
-        },
-      ],
-    },
-  ];
+      label: meta.title ?? humanize(directory || "docs"),
+    }));
+}
+
+function buildEntries(
+  directory: string,
+  entries: readonly MetaEntry[]
+): SidebarNode[] {
+  const nodes: SidebarNode[] = [];
+  for (const entry of entries) {
+    const node = toNode(directory, entry);
+    if (Array.isArray(node)) {
+      nodes.push(...node);
+    } else if (node) {
+      nodes.push(node);
+    }
+  }
+  return nodes;
+}
+
+function toNode(
+  directory: string,
+  entry: MetaEntry
+): SidebarNode | SidebarNode[] | null {
+  if (typeof entry === "string") {
+    const separator = /^---(.+)---$/.exec(entry);
+    if (separator) {
+      return { kind: "separator", label: separator[1].trim() };
+    }
+    if (entry.startsWith("!")) {
+      return null;
+    }
+    if (entry === "...") {
+      return [];
+    }
+    if (entry.startsWith("...")) {
+      const folder = normalizePath(directory, entry.slice(3));
+      return buildFolder(folder)?.items ?? [];
+    }
+    const path = normalizePath(directory, entry);
+    return METADATA.has(path) ? buildFolder(path) : buildPage(path);
+  }
+
+  if ("folder" in entry) {
+    const folder = buildFolder(normalizePath(directory, entry.folder));
+    if (!folder) {
+      return null;
+    }
+    return {
+      ...folder,
+      defaultOpen: entry.defaultOpen ?? folder.defaultOpen,
+      description: entry.description ?? folder.description,
+      icon: entry.icon ?? folder.icon,
+      label: entry.title ?? folder.label,
+    };
+  }
+
+  const path = normalizePath(directory, entry.page);
+  return buildPage(path, entry);
+}
+
+function buildFolder(directory: string): SidebarCategory | null {
+  const meta = METADATA.get(directory);
+  if (!meta) {
+    return null;
+  }
+  return {
+    defaultOpen: meta.defaultOpen,
+    description: meta.description,
+    icon: meta.icon,
+    items: buildEntries(directory, meta.pages ?? []),
+    kind: "category",
+    label: meta.title ?? humanize(lastSegment(directory)),
+  };
+}
+
+function buildPage(path: string, entry?: MetaPage): SidebarDoc {
+  const id = entry?.slug ?? path.replace(/(?:^|\/)index$/, "");
+  return {
+    description: entry?.description,
+    icon: entry?.icon,
+    id,
+    kind: "doc",
+    label: entry?.title ?? humanize(lastSegment(id || path)),
+  };
+}
+
+function directoryFor(filename: string): string {
+  return filename
+    .replace(/^.*\/content\/?/, "")
+    .replace(/(?:^|\/)meta\.json$/, "");
+}
+
+function normalizePath(directory: string, path: string): string {
+  const parts = `${directory}/${path}`.split("/");
+  const normalized: string[] = [];
+  for (const part of parts) {
+    if (!part || part === ".") {
+      continue;
+    }
+    if (part === "..") {
+      normalized.pop();
+    } else {
+      normalized.push(part);
+    }
+  }
+  return normalized.join("/");
+}
+
+function lastSegment(path: string): string {
+  return path.split("/").at(-1) ?? path;
+}
+
+function humanize(value: string): string {
+  return value
+    .split("-")
+    .map((word) => `${word.charAt(0).toUpperCase()}${word.slice(1)}`)
+    .join(" ");
 }

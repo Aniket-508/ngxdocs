@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
 import {
-  createSource,
-  type DocsContentFile,
-  type DocsSource,
-  type DocsTocItem,
-} from "ngxdocs-core";
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from "@angular/core";
+import { createSource } from "ngxdocs-core";
+import type { DocsContentFile, DocsSource, DocsTocItem } from "ngxdocs-core";
 
 export interface SanityPortableTextSpan {
   _type?: "span";
@@ -52,8 +53,8 @@ export interface SanitySourceOptions {
 }
 
 export interface SanityStructuredData {
-  headings: Array<{ id: string; content: string }>;
-  contents: Array<{ heading?: string; content: string }>;
+  headings: { id: string; content: string }[];
+  contents: { heading?: string; content: string }[];
 }
 
 export interface SanityTocItem<Title = unknown> {
@@ -91,7 +92,8 @@ export interface SanitySource {
 
 export function createSanitySource(options: SanitySourceOptions): SanitySource {
   const fetcher = createSanityFetcher(options);
-  const query = options.query ?? "*[_type == $docType]{..., body[]{..., asset->}}";
+  const query =
+    options.query ?? "*[_type == $docType]{..., body[]{..., asset->}}";
   let cached: Promise<readonly SanityDocument[]> | undefined;
   const load = (): Promise<readonly SanityDocument[]> => {
     cached ??= fetcher<SanityDocument[]>(query, { docType: options.docType });
@@ -101,7 +103,7 @@ export function createSanitySource(options: SanitySourceOptions): SanitySource {
     async files() {
       const documents = await fetcher<SanityDocument[]>(
         "*[_type == $docType]{ _id, _type, title, slug, description }",
-        { docType: options.docType },
+        { docType: options.docType }
       );
 
       return documents.map((document) => {
@@ -109,22 +111,22 @@ export function createSanitySource(options: SanitySourceOptions): SanitySource {
         let path =
           options.generatePath?.(document) ??
           (slugs.length === 0 ? "index.mdx" : `${slugs.join("/")}.mdx`);
-        if (options.baseDir) path = joinVirtualPath(options.baseDir, path);
+        if (options.baseDir) {
+          path = joinVirtualPath(options.baseDir, path);
+        }
 
         return {
-          type: "page" as const,
-          slugs,
-          path,
           data: {
             ...document,
-            title: document.title ?? document._id,
             async load() {
-              const data = await fetcher<SanityDocument & { _toc?: SanityPortableTextBlock[] }>(
+              const data = await fetcher<
+                SanityDocument & { _toc?: SanityPortableTextBlock[] }
+              >(
                 `*[_type == $docType && _id == $id][0]{
                   ...,
                   "_toc": body[style in ["h1", "h2", "h3", "h4", "h5", "h6"]]
                 }`,
-                { id: document._id, docType: options.docType },
+                { docType: options.docType, id: document._id }
               );
               const toc = data._toc ?? [];
               return {
@@ -138,7 +140,9 @@ export function createSanitySource(options: SanitySourceOptions): SanitySource {
               };
             },
             async structuredData() {
-              const data = await fetcher<{ structuredBody?: SanityStructuredBlock[] } | undefined>(
+              const data = await fetcher<
+                { structuredBody?: SanityStructuredBlock[] } | undefined
+              >(
                 `*[_type == $docType && _id == $id][0]{
                   "structuredBody": body[]{
                     ...,
@@ -156,51 +160,63 @@ export function createSanitySource(options: SanitySourceOptions): SanitySource {
                     }
                   }
                 }`,
-                { docType: options.docType, id: document._id },
+                { docType: options.docType, id: document._id }
               );
               return getStructuredData(data?.structuredBody ?? []);
             },
+            title: document.title ?? document._id,
           },
+          path,
+          slugs,
+          type: "page" as const,
         };
       });
+    },
+    invalidate() {
+      cached = undefined;
     },
     load,
     async toDocsSource() {
       const files: DocsContentFile[] = (await load()).map((document, order) => {
-        const slug = options.generatePath?.(document) ?? readSanitySlug(document);
-        if (!slug) throw new Error(`Sanity document ${document._id} has no slug`);
+        const slug =
+          options.generatePath?.(document) ?? readSanitySlug(document);
+        if (!slug) {
+          throw new Error(`Sanity document ${document._id} has no slug`);
+        }
         return {
-          filename: `${slug}.md`,
-          slug,
-          content: portableTextToPlainText(document.body ?? []),
-          toc: portableTextToToc(document.body ?? []),
           attributes: {
-            title: document.title,
             description: document.description,
             order,
             sanityId: document._id,
             structuredData: portableTextToStructuredData(document.body ?? []),
+            title: document.title,
           },
+          content: portableTextToPlainText(document.body ?? []),
+          filename: `${slug}.md`,
+          slug,
+          toc: portableTextToToc(document.body ?? []),
         };
       });
       return createSource(files, { basePath: options.basePath });
-    },
-    invalidate() {
-      cached = undefined;
     },
   };
 }
 
 function createSanityFetcher(
-  options: SanitySourceOptions,
+  options: SanitySourceOptions
 ): <T>(query: string, params?: Record<string, unknown>) => Promise<T> {
   if (options.sanityFetch) {
-    return async <T>(query: string, params?: Record<string, unknown>): Promise<T> => {
-      const response = await options.sanityFetch!<T>({ query, params });
+    return async <T>(
+      query: string,
+      params?: Record<string, unknown>
+    ): Promise<T> => {
+      const response = await options.sanityFetch!<T>({ params, query });
       return isDataResponse(response) ? response.data : response;
     };
   }
-  if (options.client) return options.client.fetch.bind(options.client);
+  if (options.client) {
+    return options.client.fetch.bind(options.client);
+  }
   throw new Error("createSanitySource requires client or sanityFetch");
 }
 
@@ -210,7 +226,7 @@ function isDataResponse<T>(value: T | { data: T }): value is { data: T } {
 
 function renderSanityToc<Title>(
   toc: readonly SanityPortableTextBlock[],
-  render: (body: SanityPortableTextBlock) => Title,
+  render: (body: SanityPortableTextBlock) => Title
 ): SanityTocItem<Title>[] {
   return toc.map((item) => ({
     depth: Number(item.level ?? 0),
@@ -225,17 +241,21 @@ interface SanityStructuredBlock {
   heading?: string | null;
 }
 
-function getStructuredData(blocks: readonly SanityStructuredBlock[]): SanityStructuredData {
-  const output: SanityStructuredData = { headings: [], contents: [] };
+function getStructuredData(
+  blocks: readonly SanityStructuredBlock[]
+): SanityStructuredData {
+  const output: SanityStructuredData = { contents: [], headings: [] };
   let lastHeading: string | undefined;
   for (const block of blocks) {
     const content = block.content?.trim();
-    if (!content) continue;
+    if (!content) {
+      continue;
+    }
     if (block.heading && block._key) {
-      output.headings.push({ id: block._key, content });
+      output.headings.push({ content, id: block._key });
       lastHeading = block._key;
     } else {
-      output.contents.push({ heading: lastHeading, content });
+      output.contents.push({ content, heading: lastHeading });
     }
   }
   return output;
@@ -245,7 +265,9 @@ function joinVirtualPath(base: string, path: string): string {
   return `${base.replace(/[\\/]+$/, "")}/${path.replace(/^[\\/]+/, "")}`;
 }
 
-export function portableTextToPlainText(blocks: readonly SanityPortableTextBlock[]): string {
+export function portableTextToPlainText(
+  blocks: readonly SanityPortableTextBlock[]
+): string {
   return blocks
     .filter((block) => block._type === "block")
     .map(blockText)
@@ -253,43 +275,59 @@ export function portableTextToPlainText(blocks: readonly SanityPortableTextBlock
     .join("\n\n");
 }
 
-export function portableTextToToc(blocks: readonly SanityPortableTextBlock[]): DocsTocItem[] {
+export function portableTextToToc(
+  blocks: readonly SanityPortableTextBlock[]
+): DocsTocItem[] {
   return blocks.flatMap((block): DocsTocItem[] => {
     const match = /^h([1-6])$/.exec(block.style ?? "");
     const text = blockText(block);
-    return match && text ? [{ id: slugify(text), level: Number(match[1]), text }] : [];
+    return match && text
+      ? [{ id: slugify(text), level: Number(match[1]), text }]
+      : [];
   });
 }
 
-export function portableTextToStructuredData(blocks: readonly SanityPortableTextBlock[]): string {
-  return portableTextToPlainText(blocks).replace(/\s+/g, " ").trim();
+export function portableTextToStructuredData(
+  blocks: readonly SanityPortableTextBlock[]
+): string {
+  return portableTextToPlainText(blocks).replaceAll(/\s+/g, " ").trim();
 }
 
-export function renderPortableTextToHtml(blocks: readonly SanityPortableTextBlock[]): string {
+export function renderPortableTextToHtml(
+  blocks: readonly SanityPortableTextBlock[]
+): string {
   return blocks
     .map((block) => {
       if (block._type === "image") {
         const url = block.asset?.url ?? sanityImageRefToPath(block.asset?._ref);
-        return url ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(block.alt ?? "")}">` : "";
+        return url
+          ? `<img src="${escapeHtml(url)}" alt="${escapeHtml(block.alt ?? "")}">`
+          : "";
       }
       const text = escapeHtml(blockText(block));
       const heading = /^h([1-6])$/.exec(block.style ?? "");
-      if (heading) return `<h${heading[1]} id="${slugify(text)}">${text}</h${heading[1]}>`;
-      if (block.style === "blockquote") return `<blockquote>${text}</blockquote>`;
+      if (heading) {
+        return `<h${heading[1]} id="${slugify(text)}">${text}</h${heading[1]}>`;
+      }
+      if (block.style === "blockquote") {
+        return `<blockquote>${text}</blockquote>`;
+      }
       return `<p>${text}</p>`;
     })
     .join("");
 }
 
 export function sanityImageRefToPath(reference: string | undefined): string {
-  if (!reference) return "";
+  if (!reference) {
+    return "";
+  }
   const match = /^image-([^-]+)-([^-]+)-(\w+)$/.exec(reference);
   return match ? `${match[1]}-${match[2]}.${match[3]}` : reference;
 }
 
 @Component({
-  selector: "ngxdocs-sanity-renderer",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-sanity-renderer",
   template: `<div class="ngxdocs-sanity" [innerHTML]="html()"></div>`,
 })
 export class SanityRenderer {
@@ -310,14 +348,14 @@ function slugify(value: string): string {
   return value
     .toLowerCase()
     .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
-    .replace(/^-|-$/g, "");
+    .replaceAll(/[^\p{L}\p{N}]+/gu, "-")
+    .replaceAll(/^-|-$/g, "");
 }
 
 function escapeHtml(value: string): string {
   return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replaceAll(/&/g, "&amp;")
+    .replaceAll(/</g, "&lt;")
+    .replaceAll(/>/g, "&gt;")
+    .replaceAll(/"/g, "&quot;");
 }

@@ -9,8 +9,8 @@ export interface StoryPluginOptions {
 export function story(options: StoryPluginOptions = {}): Plugin {
   const filter = options.filter ?? /\.story\.(?:js|jsx|ts|tsx)$/;
   return {
-    name: "ngxdocs:story",
     enforce: "pre",
+    name: "ngxdocs:story",
     transform: {
       filter: { id: filter },
       handler(code, id) {
@@ -22,7 +22,10 @@ export function story(options: StoryPluginOptions = {}): Plugin {
 
 export default story;
 
-export function transformStoryFile(code: string, id: string): { code: string; map: null } {
+export function transformStoryFile(
+  code: string,
+  id: string
+): { code: string; map: null } {
   return {
     code: `${code}\n/* @ngxdocs/story: ${JSON.stringify(id)} */`,
     map: null,

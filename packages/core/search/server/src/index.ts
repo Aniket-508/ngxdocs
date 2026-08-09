@@ -1,1 +1,5 @@
-export { createEndpoint, createFlexSearchServer, type SearchServer } from "ngxdocs-core";
+export {
+  createEndpoint,
+  createFlexSearchServer,
+  type SearchServer,
+} from "ngxdocs-core";

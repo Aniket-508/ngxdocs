@@ -1,4 +1,5 @@
-import { createMarkdownPreset, type MarkdownPresetOptions, type MdxPlugin } from "ngxdocs-mdx";
+import { createMarkdownPreset } from "ngxdocs-mdx";
+import type { MarkdownPresetOptions, MdxPlugin } from "ngxdocs-mdx";
 
 export interface SchemaLike<T = unknown> {
   parse?(value: unknown): T;
@@ -33,7 +34,9 @@ export interface GlobalConfig {
 }
 
 export function defineCollections<T extends AnyCollection>(collection: T): T;
-export function defineCollections<T extends Record<string, AnyCollection>>(collections: T): T;
+export function defineCollections<T extends Record<string, AnyCollection>>(
+  collections: T
+): T;
 export function defineCollections<T>(collections: T): T {
   return Object.freeze(collections);
 }
@@ -43,14 +46,14 @@ export function defineDocs(
     dir?: string;
     docs?: Omit<DocCollection, "type" | "dir">;
     meta?: Omit<MetaCollection, "type" | "dir">;
-  } = {},
+  } = {}
 ): DocsCollection {
   const dir = options.dir ?? "content/docs";
   return {
-    type: "docs",
     dir,
-    docs: { type: "doc", dir, ...options.docs },
-    meta: { type: "meta", dir, ...options.meta },
+    docs: { dir, type: "doc", ...options.docs },
+    meta: { dir, type: "meta", ...options.meta },
+    type: "docs",
   };
 }
 
@@ -65,7 +68,7 @@ export interface LoadedConfig {
 }
 
 export function buildConfig(config: GlobalConfig, cwd: string): LoadedConfig {
-  return { cwd, config, collections: { ...config.collections } };
+  return { collections: { ...config.collections }, config, cwd };
 }
 
 export function applyMdxPreset(options: MarkdownPresetOptions = {}) {

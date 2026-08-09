@@ -1,7 +1,13 @@
-import { ChangeDetectionStrategy, Component, input, model } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  input,
+  model,
+} from "@angular/core";
+
 @Component({
-  selector: "ngxdocs-select-tabs",
   changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: "ngxdocs-select-tabs",
   template: `<section>
     <div role="tablist">
       @for (tab of tabs(); track tab) {

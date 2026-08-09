@@ -1,4 +1,5 @@
-import { validateSchemaValue, type JsonSchema, type JsonSchemaType } from "@ngxdocs/api-docs";
+import { validateSchemaValue } from "@ngxdocs/api-docs";
+import type { JsonSchema, JsonSchemaType } from "@ngxdocs/api-docs";
 export function typeMatches(value: unknown, type: JsonSchemaType): boolean {
   return validateSchemaValue(value, { type }).length === 0;
 }

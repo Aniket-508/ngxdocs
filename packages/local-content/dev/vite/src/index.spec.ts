@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from "vitest";
 import type { LocalSource } from "@ngxdocs/local-content";
 import type { ViteDevServer } from "vite";
+import { describe, expect, it, vi } from "vitest";
+
 import { localContentPlugin, watchWithVite } from "./index";
 
 describe("local-content Vite integration", () => {
@@ -16,16 +17,18 @@ describe("local-content Vite integration", () => {
     const add = vi.fn();
     const send = vi.fn();
     const server = {
+      hot: { send },
       watcher: {
         add,
         on: (event: string, listener: (file: string) => void) => {
           listeners.set(event, listener);
         },
       },
-      hot: { send },
     } as unknown as ViteDevServer;
     const plugin = localContentPlugin();
-    const configure = plugin.configureServer as (value: ViteDevServer) => (() => void) | void;
+    const configure = plugin.configureServer as (
+      value: ViteDevServer
+    ) => (() => void) | void;
     const disposePlugin = configure(server);
 
     listeners.get("change")?.("/workspace/docs/guide/index.md");
@@ -33,7 +36,9 @@ describe("local-content Vite integration", () => {
 
     expect(add).toHaveBeenCalledWith(source.dir);
     expect(invalidateFile).toHaveBeenCalledOnce();
-    expect(invalidateFile).toHaveBeenCalledWith("/workspace/docs/guide/index.md");
+    expect(invalidateFile).toHaveBeenCalledWith(
+      "/workspace/docs/guide/index.md"
+    );
     expect(send).toHaveBeenCalledWith({ type: "full-reload" });
     disposeSource();
     disposePlugin?.();

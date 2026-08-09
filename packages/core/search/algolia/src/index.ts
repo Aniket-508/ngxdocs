@@ -1,1 +1,4 @@
-export { syncSearchProvider as sync, type SearchSyncAdapter } from "ngxdocs-core";
+export {
+  syncSearchProvider as sync,
+  type SearchSyncAdapter,
+} from "ngxdocs-core";

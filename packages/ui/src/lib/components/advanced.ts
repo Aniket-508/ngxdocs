@@ -1,6 +1,12 @@
-import { BaseButton, BaseCollapsible, BasePopover } from "@ngxdocs/base-ui";
 import { CdkMenuModule } from "@angular/cdk/menu";
-import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  signal,
+} from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import {
   lucideCheck,
@@ -12,31 +18,64 @@ import {
   lucidePlug,
   lucideX,
 } from "@ng-icons/lucide";
+import { BaseButton, BaseCollapsible, BasePopover } from "@ngxdocs/base-ui";
 import type { RepositoryMetadata } from "ngxdocs-core";
-import { PageActionIcon, type PageActionIconName } from "./page-action-icon";
+
+import { PageActionIcon } from "./page-action-icon";
+import type { PageActionIconName } from "./page-action-icon";
 
 export const UI_COMPONENT_INVENTORY = [
   "accordion",
+  "api-card",
+  "api-cards",
+  "auto-type-table",
   "banner",
+  "badge",
+  "beta-notice",
+  "breadcrumb",
+  "breadcrumb-item",
+  "changelog",
+  "changelog-entry",
   "button",
   "callout",
   "card",
+  "code-sandbox",
   "code-block",
+  "color-swatch",
+  "color-swatches",
+  "column",
+  "columns",
   "collapsible",
+  "comments",
+  "deprecation-notice",
+  "diff",
+  "diff-line",
   "dynamic-code-block",
+  "expandable",
   "files",
+  "footnote",
+  "footnotes",
   "github-info",
   "heading",
   "image-zoom",
   "inline-toc",
+  "mermaid",
   "navigation-menu",
   "page-actions",
+  "panel",
   "popover",
+  "prompt",
   "scroll-area",
+  "stackblitz",
   "steps",
   "tabs",
+  "tile",
+  "tiles",
   "toc",
+  "tooltip",
   "type-table",
+  "visibility",
+  "youtube",
 ] as const;
 
 export type UiComponentName = (typeof UI_COMPONENT_INVENTORY)[number];
@@ -59,10 +98,10 @@ export const themeNames = [
 export type NgxdocsTheme = (typeof themeNames)[number];
 
 @Component({
-  selector: "ngxdocs-dynamic-code-block",
-  imports: [],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-code-block ngxdocs-dynamic-code-block" },
+  imports: [],
+  selector: "ngxdocs-dynamic-code-block",
   template: `
     <div class="ngxdocs-code-header">
       <span>{{ title() || language() }}</span>
@@ -74,7 +113,9 @@ export type NgxdocsTheme = (typeof themeNames)[number];
   `,
 })
 export class DynamicCodeBlock {
-  readonly code = input.required<string | Promise<string> | (() => string | Promise<string>)>();
+  readonly code = input.required<
+    string | Promise<string> | (() => string | Promise<string>)
+  >();
   readonly language = input("text");
   readonly title = input<string>();
   readonly resolved = signal("");
@@ -89,15 +130,17 @@ export class DynamicCodeBlock {
         return;
       }
       this.loading.set(true);
-      void value.then((code) => this.resolved.set(code)).finally(() => this.loading.set(false));
+      void value
+        .then((code) => this.resolved.set(code))
+        .finally(() => this.loading.set(false));
     });
   }
 }
 
 @Component({
-  selector: "ngxdocs-github-info",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-github-info" },
+  selector: "ngxdocs-github-info",
   template: `
     <a [href]="repository().url" target="_blank" rel="noopener">
       <strong>{{ repository().owner }}/{{ repository().repository }}</strong>
@@ -116,39 +159,45 @@ export class GitHubInfo {
 }
 
 @Component({
-  selector: "ngxdocs-heading",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-heading" },
+  selector: "ngxdocs-heading",
   template: `
     @switch (level()) {
       @case (1) {
         <h1 [id]="id()">
-          <ng-content /> <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
+          <ng-content />
+          <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
         </h1>
       }
       @case (2) {
         <h2 [id]="id()">
-          <ng-content /> <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
+          <ng-content />
+          <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
         </h2>
       }
       @case (3) {
         <h3 [id]="id()">
-          <ng-content /> <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
+          <ng-content />
+          <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
         </h3>
       }
       @case (4) {
         <h4 [id]="id()">
-          <ng-content /> <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
+          <ng-content />
+          <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
         </h4>
       }
       @case (5) {
         <h5 [id]="id()">
-          <ng-content /> <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
+          <ng-content />
+          <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
         </h5>
       }
       @default {
         <h6 [id]="id()">
-          <ng-content /> <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
+          <ng-content />
+          <a [href]="'#' + id()" aria-label="Copy anchor link">#</a>
         </h6>
       }
     }
@@ -160,13 +209,17 @@ export class Heading {
 }
 
 @Component({
-  selector: "ngxdocs-image-zoom",
-  imports: [NgIcon],
-  providers: [provideIcons({ lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-image-zoom" },
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideX })],
+  selector: "ngxdocs-image-zoom",
   template: `
-    <button type="button" class="ngxdocs-image-zoom-trigger" (click)="open.set(true)">
+    <button
+      type="button"
+      class="ngxdocs-image-zoom-trigger"
+      (click)="open.set(true)"
+    >
       <img [src]="src()" [alt]="alt()" [width]="width()" [height]="height()" />
     </button>
     @if (open()) {
@@ -176,7 +229,11 @@ export class Heading {
         aria-modal="true"
         [attr.aria-label]="alt()"
       >
-        <button type="button" aria-label="Close image" (click)="open.set(false)">
+        <button
+          type="button"
+          aria-label="Close image"
+          (click)="open.set(false)"
+        >
           <ng-icon name="lucideX" aria-hidden="true" />
         </button>
         <img [src]="src()" [alt]="alt()" />
@@ -199,9 +256,9 @@ export interface InlineTocItem {
 }
 
 @Component({
-  selector: "ngxdocs-inline-toc",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-inline-toc" },
+  selector: "ngxdocs-inline-toc",
   template: `
     <nav [attr.aria-label]="label()">
       <strong>{{ label() }}</strong>
@@ -228,9 +285,9 @@ export interface NavigationMenuItem {
 }
 
 @Component({
-  selector: "ngxdocs-navigation-menu",
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: "ngxdocs-navigation-menu" },
+  selector: "ngxdocs-navigation-menu",
   template: `
     <nav [attr.aria-label]="label()">
       @for (item of items(); track item.href) {
@@ -254,7 +311,8 @@ export class NavigationMenu {
 }
 
 @Component({
-  selector: "ngxdocs-page-actions",
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: "ngxdocs-page-actions" },
   imports: [CdkMenuModule, NgIcon, PageActionIcon],
   providers: [
     provideIcons({
@@ -267,8 +325,7 @@ export class NavigationMenu {
       lucidePlug,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: "ngxdocs-page-actions" },
+  selector: "ngxdocs-page-actions",
   template: `
     <div class="ngxdocs-page-actions-split">
       <button
@@ -277,7 +334,11 @@ export class NavigationMenu {
         [disabled]="copying()"
         (click)="copyPage()"
       >
-        <ng-icon [name]="copied() ? 'lucideCheck' : 'lucideCopy'" aria-hidden="true" />
+        @if (copied()) {
+          <ng-icon name="lucideCheck" aria-hidden="true" />
+        } @else {
+          <ng-icon name="lucideCopy" aria-hidden="true" />
+        }
         <span>{{ copied() ? "Copied" : "Copy Page" }}</span>
       </button>
       <button
@@ -293,13 +354,23 @@ export class NavigationMenu {
     <ng-template #actionsMenu>
       <div cdkMenu class="ngxdocs-page-actions-menu" aria-label="Page actions">
         @if (markdownUrl()) {
-          <a cdkMenuItem [href]="markdownUrl()" target="_blank" rel="noopener noreferrer">
+          <a
+            cdkMenuItem
+            [href]="markdownUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <ngxdocs-page-action-icon name="markdown" />
             <span>View as Markdown</span>
           </a>
         }
         @if (editUrl()) {
-          <a cdkMenuItem [href]="editUrl()" target="_blank" rel="noopener noreferrer">
+          <a
+            cdkMenuItem
+            [href]="editUrl()"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             <ngxdocs-page-action-icon name="github" />
             <span>Edit on GitHub</span>
           </a>
@@ -366,48 +437,57 @@ export class PageActions {
 
   readonly resolvedPageUrl = computed(() => {
     const configured = this.pageUrl();
-    if (typeof location === "undefined") return configured ?? "";
-    return configured ? new URL(configured, location.origin).href : location.href;
+    if (typeof location === "undefined") {
+      return configured ?? "";
+    }
+    return configured
+      ? new URL(configured, location.origin).href
+      : location.href;
   });
 
-  readonly chatActions: ReadonlyArray<{
+  readonly chatActions: readonly {
     name: string;
     label: string;
     icon: PageActionIconName;
     baseUrl: string;
     parameter?: string;
-  }> = [
-    { name: "v0", label: "Open in v0", icon: "v0", baseUrl: "https://v0.dev" },
+  }[] = [
+    { baseUrl: "https://v0.dev", icon: "v0", label: "Open in v0", name: "v0" },
     {
-      name: "chatgpt",
-      label: "Open in ChatGPT",
-      icon: "chatgpt",
       baseUrl: "https://chatgpt.com",
+      icon: "chatgpt",
+      label: "Open in ChatGPT",
+      name: "chatgpt",
     },
     {
-      name: "claude",
-      label: "Open in Claude",
-      icon: "claude",
       baseUrl: "https://claude.ai/new",
+      icon: "claude",
+      label: "Open in Claude",
+      name: "claude",
     },
     {
-      name: "perplexity",
-      label: "Open in Perplexity",
-      icon: "perplexity",
       baseUrl: "https://perplexity.ai",
+      icon: "perplexity",
+      label: "Open in Perplexity",
+      name: "perplexity",
     },
     {
-      name: "gemini",
-      label: "Open in Gemini",
-      icon: "gemini",
       baseUrl: "https://gemini.google.com/app",
+      icon: "gemini",
+      label: "Open in Gemini",
+      name: "gemini",
     },
-    { name: "grok", label: "Open in Grok", icon: "grok", baseUrl: "https://grok.com" },
     {
-      name: "scira",
-      label: "Open in Scira AI",
-      icon: "scira",
+      baseUrl: "https://grok.com",
+      icon: "grok",
+      label: "Open in Grok",
+      name: "grok",
+    },
+    {
       baseUrl: "https://scira.ai/",
+      icon: "scira",
+      label: "Open in Scira AI",
+      name: "scira",
     },
   ];
 
@@ -419,17 +499,23 @@ Help me understand how to use it. Be ready to explain concepts, give examples, o
   }
 
   async copyPage(): Promise<void> {
-    if (typeof navigator === "undefined" || !navigator.clipboard) return;
+    if (typeof navigator === "undefined" || !navigator.clipboard) {
+      return;
+    }
 
     this.copying.set(true);
     try {
       let content = this.page();
       if (content === undefined && this.markdownUrl()) {
         const response = await fetch(this.markdownUrl()!);
-        if (!response.ok) throw new Error(`Unable to load page Markdown (${response.status})`);
+        if (!response.ok) {
+          throw new Error(`Unable to load page Markdown (${response.status})`);
+        }
         content = await response.text();
       }
-      if (content === undefined) return;
+      if (content === undefined) {
+        return;
+      }
       await navigator.clipboard.writeText(content);
       this.copied.set(true);
     } finally {
@@ -439,9 +525,9 @@ Help me understand how to use it. Be ready to explain concepts, give examples, o
 }
 
 @Component({
-  selector: "ngxdocs-button",
-  imports: [BaseButton],
   host: { class: "ngxdocs-button" },
+  imports: [BaseButton],
+  selector: "ngxdocs-button",
   template: `<ngxdocs-base-button [type]="type()" [disabled]="disabled()">
     <ng-content />
   </ngxdocs-base-button>`,
@@ -452,9 +538,9 @@ export class Button {
 }
 
 @Component({
-  selector: "ngxdocs-collapsible",
-  imports: [BaseCollapsible],
   host: { class: "ngxdocs-collapsible" },
+  imports: [BaseCollapsible],
+  selector: "ngxdocs-collapsible",
   template: `<ngxdocs-base-collapsible
     [title]="label()"
     [open]="open()"
@@ -473,18 +559,20 @@ export class Collapsible {
 }
 
 @Component({
-  selector: "ngxdocs-popover",
-  imports: [BasePopover],
   host: { class: "ngxdocs-popover" },
-  template: `<ngxdocs-base-popover [label]="label()"><ng-content /></ngxdocs-base-popover>`,
+  imports: [BasePopover],
+  selector: "ngxdocs-popover",
+  template: `<ngxdocs-base-popover [label]="label()"
+    ><ng-content
+  /></ngxdocs-base-popover>`,
 })
 export class Popover {
   readonly label = input("Open");
 }
 
 @Component({
-  selector: "ngxdocs-scroll-area",
   host: { class: "ngxdocs-scroll-area", tabindex: "0" },
+  selector: "ngxdocs-scroll-area",
   template: `<ng-content />`,
 })
 export class ScrollArea {}

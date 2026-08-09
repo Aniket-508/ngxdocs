@@ -1,4 +1,4 @@
-export type SidebarDoc = {
+export interface SidebarDoc {
   kind: "doc";
   id: string;
   label: string;
@@ -6,34 +6,39 @@ export type SidebarDoc = {
   icon?: string;
   badge?: string;
   external?: boolean;
-};
+}
 
-export type SidebarCategory = {
+export interface SidebarCategory {
   kind: "category";
   label: string;
   items: SidebarNode[];
+  description?: string;
   icon?: string;
   collapsible?: boolean;
   defaultOpen?: boolean;
-};
+}
 
-export type SidebarBreak = {
+export interface SidebarBreak {
   kind: "break";
-};
+}
 
-export type SidebarSeparator = {
+export interface SidebarSeparator {
   kind: "separator";
   label?: string;
-};
+}
 
-export type SidebarNode = SidebarDoc | SidebarCategory | SidebarBreak | SidebarSeparator;
+export type SidebarNode =
+  | SidebarDoc
+  | SidebarCategory
+  | SidebarBreak
+  | SidebarSeparator;
 
-export type FlatSidebarEntry = {
+export interface FlatSidebarEntry {
   id: string;
   label: string;
   href: string;
   parents: string[];
-};
+}
 
 /**
  * Flatten the sidebar tree into a linear list of doc entries, in their
@@ -41,7 +46,7 @@ export type FlatSidebarEntry = {
  */
 export function flattenSidebar(
   nodes: readonly SidebarNode[] | undefined,
-  locale: string | null,
+  locale: string | null
 ): FlatSidebarEntry[] {
   const out: FlatSidebarEntry[] = [];
   walk(nodes ?? [], locale, [], out);
@@ -52,19 +57,23 @@ function walk(
   nodes: readonly SidebarNode[],
   locale: string | null,
   parents: string[],
-  out: FlatSidebarEntry[],
+  out: FlatSidebarEntry[]
 ): void {
   for (const node of nodes) {
     if (node.kind === "doc") {
-      const href = locale ? `/${locale}/docs/${node.id}` : `/docs/${node.id}`;
-      out.push({ id: node.id, label: node.label, href, parents });
+      const prefix = locale ? `/${locale}` : "";
+      const href = `${prefix}/docs${node.id ? `/${node.id}` : ""}`;
+      out.push({ href, id: node.id, label: node.label, parents });
     } else if (node.kind === "category") {
       walk(node.items, locale, [...parents, node.label], out);
     }
   }
 }
 
-export function findSidebarIndex(flat: readonly FlatSidebarEntry[], slug: string): number {
+export function findSidebarIndex(
+  flat: readonly FlatSidebarEntry[],
+  slug: string
+): number {
   return flat.findIndex((e) => e.id === slug);
 }
 
@@ -76,9 +85,14 @@ export interface BreadcrumbItem {
 export function getBreadcrumbs(
   nodes: readonly SidebarNode[] | undefined,
   slug: string,
-  locale: string | null = null,
+  locale: string | null = null
 ): BreadcrumbItem[] {
   const entry = flattenSidebar(nodes, locale).find((item) => item.id === slug);
-  if (!entry) return [];
-  return [...entry.parents.map((label) => ({ label })), { label: entry.label, href: entry.href }];
+  if (!entry) {
+    return [];
+  }
+  return [
+    ...entry.parents.map((label) => ({ label })),
+    { href: entry.href, label: entry.label },
+  ];
 }

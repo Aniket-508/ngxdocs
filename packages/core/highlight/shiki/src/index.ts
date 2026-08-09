@@ -1,1 +1,6 @@
-export { createShikiFactory, highlight, highlightHast, type HighlightOptions } from "ngxdocs-core";
+export {
+  createShikiFactory,
+  highlight,
+  highlightHast,
+  type HighlightOptions,
+} from "ngxdocs-core";
