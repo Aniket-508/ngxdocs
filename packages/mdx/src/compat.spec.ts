@@ -1,4 +1,5 @@
 import "@angular/compiler";
+import { createMDX } from "ngxdocs-mdx/analog";
 import { runMdxCli } from "ngxdocs-mdx/bin";
 import { createMdxPlugin } from "ngxdocs-mdx/bun";
 import { buildConfig, defineConfig, defineDocs } from "ngxdocs-mdx/config";
@@ -7,7 +8,6 @@ import {
   macroId,
   parseMacroId,
 } from "ngxdocs-mdx/macro";
-import { createMDX } from "ngxdocs-mdx/next";
 import { getRegisteredOptions, register } from "ngxdocs-mdx/node";
 import indexFile from "ngxdocs-mdx/plugins/index-file";
 import jsonSchema from "ngxdocs-mdx/plugins/json-schema";
@@ -17,10 +17,9 @@ import { createClientLoader } from "ngxdocs-mdx/runtime/browser";
 import { dynamic } from "ngxdocs-mdx/runtime/dynamic";
 import { docs } from "ngxdocs-mdx/runtime/macro";
 import { server } from "ngxdocs-mdx/runtime/server";
-import { fumadocsMdx } from "ngxdocs-mdx/vite";
-import metaLoader from "ngxdocs-mdx/webpack/meta";
+import { ngxdocsMdx } from "ngxdocs-mdx/vite";
 
-describe("fumadocs-mdx compatibility entrypoints", () => {
+describe("ngxdocs-mdx entrypoints", () => {
   it("defines and builds typed collection configuration", () => {
     const docsCollection = defineDocs({ dir: "content" });
     const config = defineConfig({ collections: { docs: docsCollection } });
@@ -59,7 +58,7 @@ describe("fumadocs-mdx compatibility entrypoints", () => {
   });
 
   it("publishes build integrations and deterministic transforms", async () => {
-    expect(fumadocsMdx()[0].name).toBe("ngxdocs-mdx");
+    expect(ngxdocsMdx()[0].name).toBe("ngxdocs-mdx");
     expect(rolldown()[0].name).toBe("ngxdocs-mdx");
     expect(createMdxPlugin().name).toBe("ngxdocs-mdx");
     expect(createMDX()({ name: "analog" }).ngxdocsMdx[0].name).toBe(
@@ -81,7 +80,6 @@ describe("fumadocs-mdx compatibility entrypoints", () => {
     await expect(
       Promise.resolve(lastModified({ date: 42 }).transform("body"))
     ).resolves.toContain("42");
-    expect(metaLoader("---\ntitle: Demo\n---\nBody")).toContain("title: Demo");
   });
 
   it("supports macro IDs and loader registration", () => {

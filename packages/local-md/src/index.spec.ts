@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { rendererFromSerialized } from "@ngxdocs/local-md/client";
-import { DevClient } from "@ngxdocs/local-md/dev/react-client";
+import { DevClient } from "@ngxdocs/local-md/dev/angular-client";
 import { localContentPlugin, watchWithVite } from "@ngxdocs/local-md/dev/vite";
 import { watchWithDevServer } from "@ngxdocs/local-md/dev/ws";
 import { executorNative } from "@ngxdocs/local-md/js/executor-native";
@@ -45,7 +45,7 @@ describe("localMd", () => {
     ).toEqual(["meta:meta.json", "page:guide.md"]);
   });
 
-  it("adapts local Markdown into an ngxdocs source", async () => {
+  it("adapts local Markdown into an Ngxdocs source", async () => {
     const source = await localMd({
       basePath: "/handbook",
       dir,

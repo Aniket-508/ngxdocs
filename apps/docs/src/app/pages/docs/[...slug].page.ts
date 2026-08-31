@@ -3,6 +3,7 @@ import type { ElementRef } from "@angular/core";
 import {
   Component,
   PendingTasks,
+  RESPONSE_INIT,
   computed,
   effect,
   inject,
@@ -17,7 +18,7 @@ import {
   injectDocsConfig,
   resolveDocsFrontmatter,
 } from "ngxdocs-core";
-import type { DocsFrontmatterConfig } from "ngxdocs-core";
+import type { DocsFrontmatterConfig, DocsSeoFrontmatter } from "ngxdocs-core";
 import { DocFeedback, DocTopActions, EnhanceCode } from "ngxdocs-ui";
 import { Toc, extractHeadings } from "ngxdocs-ui/components/toc";
 import { DocFooter } from "ngxdocs-ui/layouts/docs/page/slots/footer";
@@ -33,11 +34,8 @@ import {
 
 import { DocSeo } from "../../seo";
 
-interface DocAttributes extends Record<string, unknown> {
-  title?: string;
-  description?: string;
+interface DocAttributes extends Record<string, unknown>, DocsSeoFrontmatter {
   badge?: string;
-  lastUpdated?: string;
 }
 
 interface LoadedDoc {
@@ -108,7 +106,10 @@ const CONTENT_FILES = import.meta.glob<string>("/src/content/**/*.{md,agx}", {
                 />
               </div>
             </details>
-            <analog-markdown class="ngxdocs-prose" [content]="doc.content" />
+            <analog-markdown
+              class="ngxdocs-prose prose"
+              [content]="doc.content"
+            />
             <p class="ngxdocs-doc-last-updated">
               Last updated on
               <time [attr.datetime]="lastUpdatedIso()">{{
@@ -147,6 +148,7 @@ export default class DocPage {
   private readonly locale = inject(CONTENT_LOCALE, { optional: true });
   private readonly pendingTasks = inject(PendingTasks);
   private readonly config = injectDocsConfig();
+  private readonly responseInit = inject(RESPONSE_INIT, { optional: true });
   private readonly contentFiles = normalizeContentFiles(CONTENT_FILES);
   private readonly slug$ = this.router.events.pipe(
     filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -210,7 +212,27 @@ export default class DocPage {
       if (doc) {
         const contentStr =
           typeof doc.content === "string" ? doc.content : undefined;
-        this.seo.apply(slug ?? "", doc.attributes, this.locale, contentStr);
+        const found = doc.content !== "No Content Found";
+        if (!found && this.responseInit) {
+          this.responseInit.status = 404;
+        }
+        this.seo.apply(
+          slug ?? "",
+          {
+            ...doc.attributes,
+            lastUpdated: doc.attributes.lastUpdated ?? this.lastUpdatedIso(),
+            ...(found
+              ? {}
+              : {
+                  description:
+                    "The requested documentation page is unavailable or has moved.",
+                  noindex: true,
+                  title: "Documentation page not found",
+                }),
+          },
+          this.locale,
+          contentStr
+        );
       }
     });
   }

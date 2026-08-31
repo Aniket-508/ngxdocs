@@ -1,11 +1,11 @@
 ---
 title: "Guides"
-description: "Guides for Angular and Analog projects built with ngxdocs."
+description: "Guides for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Guides for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Guides for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

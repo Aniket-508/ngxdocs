@@ -1,11 +1,11 @@
 ---
 title: "Remark Image"
-description: "Remark Image for Angular and Analog projects built with ngxdocs."
+description: "Remark Image for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Remark Image for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Remark Image for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

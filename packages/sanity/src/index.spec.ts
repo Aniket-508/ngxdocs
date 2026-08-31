@@ -21,7 +21,7 @@ const body = [
 ];
 
 describe("Sanity adapter", () => {
-  it("loads GROQ documents and emits ngxdocs pages", async () => {
+  it("loads GROQ documents and emits Ngxdocs pages", async () => {
     const fetch = vi.fn(async () => [
       { _id: "doc", body, slug: { current: "guide" }, title: "Guide" },
     ]);

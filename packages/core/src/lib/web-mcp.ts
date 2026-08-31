@@ -66,7 +66,7 @@ export async function registerWebMcpDocs(
     (manifestPromise ??= fetcher(manifestUrl).then(async (response) => {
       if (!response.ok) {
         throw new Error(
-          `Unable to load the ngxdocs agent manifest (${response.status}).`
+          `Unable to load the Ngxdocs agent manifest (${response.status}).`
         );
       }
       return response.json() as Promise<AgentReadabilityManifest>;

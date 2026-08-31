@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/satteri",
   "version": "0.1.0",
-  "description": "Sätteri-compatible Markdown plugin preset for ngxdocs and Analog.",
+  "description": "Sätteri-compatible Markdown plugin preset for Ngxdocs and Analog.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -15,7 +15,7 @@
     "./compile": "./compile/src/index.ts",
     "./local-md": "./local-md/src/index.ts",
     "./local-md/client": "./local-md/client/src/index.ts",
-    "./local-md/dev/react-client": "./local-md/dev/react-client/src/index.ts",
+    "./local-md/dev/angular-client": "./local-md/dev/angular-client/src/index.ts",
     "./local-md/dev/vite": "./local-md/dev/vite/src/index.ts",
     "./local-md/dev/ws": "./local-md/dev/ws/src/index.ts",
     "./package.json": "./package.json",

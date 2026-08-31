@@ -236,7 +236,7 @@ export class SidebarDrawer {
     const descriptions: Record<string, string> = {
       "API Packages": "OpenAPI, GraphQL, and AsyncAPI",
       CLI: "Project and authoring tools",
-      Framework: "Get started with ngxdocs",
+      Framework: "Get started with Ngxdocs",
       "Headless Core": "Content and navigation primitives",
       MDX: "Markdown authoring toolchain",
       UI: "Angular components and layouts",

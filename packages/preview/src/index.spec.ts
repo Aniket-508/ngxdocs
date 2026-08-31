@@ -12,7 +12,7 @@ import {
   previewVitePlugin,
 } from "./index";
 
-describe("ngxdocs preview", () => {
+describe("Ngxdocs preview", () => {
   it("normalizes preview configuration", () => {
     const plan = createPreviewPlan({
       basePath: "/handbook/",

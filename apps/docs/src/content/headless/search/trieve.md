@@ -1,11 +1,11 @@
 ---
 title: "Trieve"
-description: "Trieve for Angular and Analog projects built with ngxdocs."
+description: "Trieve for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Trieve for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Trieve for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

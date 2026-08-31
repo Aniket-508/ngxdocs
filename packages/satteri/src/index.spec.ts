@@ -13,7 +13,7 @@ import { remarkStructure } from "../remark-structure/src/index";
 import { remarkTs2js } from "../remark-ts2js/src/index";
 import { applySatteriPreset, compileSatteriMarkdown } from "./index";
 
-describe("ngxdocs Sätteri preset", () => {
+describe("Ngxdocs Sätteri preset", () => {
   it("resolves runtime and minimal presets without duplicating defaults", async () => {
     const runtime = await applySatteriPreset()("runtime");
     const minimal = await applySatteriPreset({ preset: "minimal" })("bundler");
@@ -22,7 +22,7 @@ describe("ngxdocs Sätteri preset", () => {
     expect(minimal.transforms).toHaveLength(0);
   });
 
-  it("compiles ngxdocs markdown with anchors, admonitions, and table wrappers", async () => {
+  it("compiles Ngxdocs markdown with anchors, admonitions, and table wrappers", async () => {
     const result = await compileSatteriMarkdown(
       "# Hello world\n\n:::note Heads up\nAngular native.\n:::\n\n| A | B |\n| - | - |\n| 1 | 2 |"
     );

@@ -3,15 +3,7 @@ import { dirname, resolve } from "node:path";
 
 import { z } from "zod";
 
-const frameworks = [
-  "analog",
-  "angular",
-  "next",
-  "astro",
-  "waku",
-  "react-router",
-  "tanstack-start",
-] as const;
+const frameworks = ["analog", "angular"] as const;
 
 export type Framework = (typeof frameworks)[number];
 

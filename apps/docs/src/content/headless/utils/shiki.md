@@ -1,11 +1,11 @@
 ---
 title: "Shiki"
-description: "Shiki for Angular and Analog projects built with ngxdocs."
+description: "Shiki for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Shiki for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Shiki for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

@@ -13,7 +13,7 @@ export interface PluginOptions {
   mdx?: NgxdocsMdxConfig;
 }
 
-export interface FumadocsMdxOptions extends PluginOptions {
+export interface NgxdocsMdxOptions extends PluginOptions {
   generateSource?: boolean;
 }
 
@@ -32,7 +32,7 @@ export default function mdx(options: PluginOptions = {}): Plugin[] {
   return [compiler, ...(options.plugins ?? [])];
 }
 
-export function fumadocsMdx(options: FumadocsMdxOptions = {}): Plugin[] {
+export function ngxdocsMdx(options: NgxdocsMdxOptions = {}): Plugin[] {
   return mdx(options);
 }
 

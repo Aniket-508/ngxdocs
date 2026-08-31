@@ -1,11 +1,11 @@
 ---
 title: "Config"
-description: "Config for Angular and Analog projects built with ngxdocs."
+description: "Config for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Config for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Config for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

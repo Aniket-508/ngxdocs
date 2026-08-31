@@ -5,10 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@ngxdocs/local-content": resolve(
-        import.meta.dirname,
-        "../local-content/src/index.ts"
-      ),
+      // Keep subpaths before package-root aliases because Vite resolves
+      // String aliases in insertion order.
       "@ngxdocs/local-content/dev/vite": resolve(
         import.meta.dirname,
         "../local-content/dev/vite/src/index.ts"
@@ -17,7 +15,10 @@ export default defineConfig({
         import.meta.dirname,
         "../local-content/dev/ws/src/index.ts"
       ),
-      "ngxdocs-obsidian": resolve(import.meta.dirname, "src/index.ts"),
+      "@ngxdocs/local-content": resolve(
+        import.meta.dirname,
+        "../local-content/src/index.ts"
+      ),
       "ngxdocs-obsidian/client": resolve(
         import.meta.dirname,
         "client/src/index.ts"
@@ -31,6 +32,7 @@ export default defineConfig({
         "dev/ws/src/index.ts"
       ),
       "ngxdocs-obsidian/ui": resolve(import.meta.dirname, "ui/src/index.ts"),
+      "ngxdocs-obsidian": resolve(import.meta.dirname, "src/index.ts"),
     },
   },
   test: {

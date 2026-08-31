@@ -1,11 +1,11 @@
 ---
 title: "Component Library"
-description: "Component Library for Angular and Analog projects built with ngxdocs."
+description: "Component Library for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Component Library for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Component Library for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

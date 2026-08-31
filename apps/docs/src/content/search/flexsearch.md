@@ -1,11 +1,11 @@
 ---
 title: "Flexsearch"
-description: "Flexsearch for Angular and Analog projects built with ngxdocs."
+description: "Flexsearch for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Flexsearch for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Flexsearch for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

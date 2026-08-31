@@ -13,10 +13,10 @@ import tsconfigPaths from "vite-tsconfig-paths";
 import { getDefaultConfig } from "../../packages/cli/config/src/index.js";
 import { createSource } from "../../packages/core/src/lib/source.js";
 import { ai } from "../../packages/create-app/plugins/ai/src/index.js";
+import { analogUseSrc } from "../../packages/create-app/plugins/analog-use-src/src/index.js";
+import { analogUseTakumi } from "../../packages/create-app/plugins/analog-use-takumi/src/index.js";
 import { biome } from "../../packages/create-app/plugins/biome/src/index.js";
 import { eslint } from "../../packages/create-app/plugins/eslint/src/index.js";
-import { nextUseSrc } from "../../packages/create-app/plugins/next-use-src/src/index.js";
-import { nextUseTakumi } from "../../packages/create-app/plugins/next-use-takumi/src/index.js";
 import { oramaCloud } from "../../packages/create-app/plugins/orama-cloud/src/index.js";
 import { oxlint } from "../../packages/create-app/plugins/oxlint/src/index.js";
 import { remarkTypeScriptToJavaScript } from "../../packages/docgen/src/index.js";
@@ -40,6 +40,15 @@ const CONTENT_DIR = resolve(import.meta.dirname, "src/content");
 const CLIENT_DIST = resolve(REPO_ROOT, "dist/apps/docs/client");
 const SITE_URL = "https://ngxdocs.dev";
 const NON_DEFAULT_LOCALES = [] as const;
+const contentRouteTail = (file: {
+  name: string;
+  relativePath?: string;
+}): string =>
+  file.name === "index"
+    ? (file.relativePath ?? "").split("/").filter(Boolean).join("/")
+    : [...(file.relativePath ?? "").split("/").filter(Boolean), file.name].join(
+        "/"
+      );
 const DOCGEN_TS2JS_TREE = {
   children: [
     {
@@ -58,16 +67,16 @@ const DOCGEN_TS2JS_SAMPLE = (
   }
 ).children[1].children[0].value;
 const EPUB_SAMPLE = await exportEpub({
-  author: "ngxdocs",
+  author: "Ngxdocs",
   source: createSource([
     {
       attributes: { title: "Introduction" },
       content:
-        "## Angular-native documentation\n\nGenerated from an ngxdocs source.",
+        "## Angular-native documentation\n\nGenerated from an Ngxdocs source.",
       filename: "samples/epub-introduction.md",
     },
   ]),
-  title: "ngxdocs build sample",
+  title: "Ngxdocs build sample",
 });
 const TYPESCRIPT_SAMPLE = await createGenerator().generateTypeTable({
   type: "{ title: string; basePath?: string }",
@@ -76,13 +85,13 @@ const CREATE_APP_PLUGIN_NAMES = [
   ai("openrouter"),
   biome(),
   eslint(),
-  nextUseSrc(),
-  nextUseTakumi(),
+  analogUseSrc(),
+  analogUseTakumi(),
   oramaCloud(),
   oxlint(),
 ].map((plugin) => plugin.name ?? "anonymous");
 const CLI_DEFAULT_CONFIG = await getDefaultConfig(import.meta.dirname);
-const CLI_INSTALLER_NAME = CLI_INSTALLER_MODULE.FumadocsComponentInstaller.name;
+const CLI_INSTALLER_NAME = CLI_INSTALLER_MODULE.NgxdocsComponentInstaller.name;
 const LOCAL_DOCS_SOURCE = createLocalSource({
   dir: CONTENT_DIR,
   integration: {
@@ -176,6 +185,8 @@ export default defineConfig(async ({ mode }) => {
           routes: [
             "/",
             "/docs",
+            "/api/og/home.webp",
+            "/api/og/satori/home.png",
             {
               contentDir: "/src/content",
               outputSourceFile: (file) => file.content,
@@ -184,20 +195,29 @@ export default defineConfig(async ({ mode }) => {
                 if (file.name === "quick-start") {
                   return false;
                 }
-                const tail =
-                  file.name === "index"
-                    ? (file.relativePath ?? "")
-                        .split("/")
-                        .filter(Boolean)
-                        .join("/")
-                    : [
-                        ...(file.relativePath ?? "").split("/").filter(Boolean),
-                        file.name,
-                      ].join("/");
+                const tail = contentRouteTail(file);
                 if (!tail) {
                   return false;
                 }
                 return `/docs/${tail}`;
+              },
+            },
+            {
+              contentDir: "/src/content",
+              outputSourceFile: (file) => file.content,
+              recursive: true,
+              transform: (file) => {
+                const tail = contentRouteTail(file);
+                return tail ? `/api/og/docs/${tail}.webp` : false;
+              },
+            },
+            {
+              contentDir: "/src/content",
+              outputSourceFile: (file) => file.content,
+              recursive: true,
+              transform: (file) => {
+                const tail = contentRouteTail(file);
+                return tail ? `/api/og/satori/docs/${tail}.png` : false;
               },
             },
           ],
@@ -206,6 +226,7 @@ export default defineConfig(async ({ mode }) => {
       }),
       ...ngxdocs({
         agentManifest: {
+          docsRootSlug: "quick-start",
           siteDescription:
             "Angular-native, AI-readable documentation powered by Analog.",
         },
@@ -217,6 +238,7 @@ export default defineConfig(async ({ mode }) => {
           sizes: [320, 640, 1280],
           sourceDir: resolve(import.meta.dirname, "public/img"),
         },
+        llmsTxt: { docsRootSlug: "quick-start" },
         locales: NON_DEFAULT_LOCALES,
         packageJsonPath: resolve(import.meta.dirname, "package.json"),
         redirects: {
@@ -224,8 +246,14 @@ export default defineConfig(async ({ mode }) => {
             { from: "/documentation/*", status: 301, to: "/docs/:splat" },
           ],
         },
-        siteName: "ngxdocs",
+        rss: {
+          docsRootSlug: "quick-start",
+          siteDescription:
+            "New and updated guides from the Ngxdocs documentation.",
+        },
+        siteName: "Ngxdocs",
         siteUrl: SITE_URL,
+        sitemap: { docsRootSlug: "quick-start" },
         skipLlmsLocales: NON_DEFAULT_LOCALES,
       }),
       tailwindcss(),
@@ -253,6 +281,18 @@ export default defineConfig(async ({ mode }) => {
       ],
     },
     root: import.meta.dirname,
+    server: {
+      ...frameworkConfig.server,
+      fs: {
+        ...frameworkConfig.server?.fs,
+        // Fontsource resolves through pnpm's workspace store. Analog serves
+        // This app from apps/docs, so explicitly allow the repository root or
+        // Vite rejects the WOFF2 requests during development.
+        allow: [
+          ...new Set([...(frameworkConfig.server?.fs?.allow ?? []), REPO_ROOT]),
+        ],
+      },
+    },
     test: {
       coverage: {
         provider: "v8",

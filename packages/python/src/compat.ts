@@ -231,9 +231,9 @@ function convertFunction(value: FunctionInterface): string {
 
 function convertParameter(value: ParameterInterface): string {
   const content = value.description
-    ? typeof value.description === "string"
+    ? (typeof value.description === "string"
       ? value.description
-      : convertDoc(value.description)
+      : convertDoc(value.description))
     : "";
   return element(
     "PyParameter",

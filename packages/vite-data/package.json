@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/vite-data",
   "version": "0.1.0",
-  "description": "Typed virtual data modules for ngxdocs and Vite.",
+  "description": "Typed virtual data modules for Ngxdocs and Vite.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

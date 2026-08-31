@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/basehub",
   "version": "0.1.0",
-  "description": "BaseHub rich-text and content source adapter for ngxdocs.",
+  "description": "BaseHub rich-text and content source adapter for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

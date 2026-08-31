@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/notion",
   "version": "0.1.0",
-  "description": "Notion data source and block renderer for ngxdocs.",
+  "description": "Notion data source and block renderer for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

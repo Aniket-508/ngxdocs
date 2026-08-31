@@ -1,11 +1,11 @@
 ---
 title: "Flux"
-description: "Flux for Angular and Analog projects built with ngxdocs."
+description: "Flux for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Flux for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Flux for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

@@ -27,6 +27,7 @@ export interface LlmsTxtOptions {
   siteName: string;
   contentDir: string;
   distDir: string;
+  docsRootSlug?: string;
   skipLocales?: readonly string[];
 }
 
@@ -35,7 +36,33 @@ export interface SitemapOptions {
   contentDir: string;
   distDir: string;
   defaultLocale?: string;
+  docsRootSlug?: string;
+  extraPaths?: readonly string[];
   locales?: readonly string[];
+}
+
+export interface RobotsTxtOptions {
+  siteUrl: string;
+  distDir: string;
+  sitemapPath?: string;
+  host?: string;
+  groups?: readonly {
+    userAgent: string;
+    allow?: readonly string[];
+    disallow?: readonly string[];
+  }[];
+}
+
+export interface RssOptions {
+  siteUrl: string;
+  siteName: string;
+  siteDescription: string;
+  contentDir: string;
+  distDir: string;
+  defaultLocale?: string;
+  docsRootSlug?: string;
+  locales?: readonly string[];
+  limit?: number;
 }
 
 export interface HeadersOptions {
@@ -65,6 +92,7 @@ export interface AgentManifestOptions {
   contentDir: string;
   distDir: string;
   basePath?: string;
+  docsRootSlug?: string;
   locales?: readonly string[];
   defaultLocale?: string;
   mcpEndpoint?: string;
@@ -154,6 +182,11 @@ export function copyMarkdownPlugin(options: CopyMarkdownOptions): Plugin {
 }
 
 export function llmsTxtPlugin(options: LlmsTxtOptions): Plugin {
+  const docUrl = (slug: string) =>
+    new URL(
+      documentationPath(slug, options.docsRootSlug),
+      `${options.siteUrl.replace(/\/$/, "")}/`
+    ).href;
   return {
     apply: "build",
     async closeBundle() {
@@ -187,7 +220,7 @@ export function llmsTxtPlugin(options: LlmsTxtOptions): Plugin {
       const index = docs
         .map(
           (doc) =>
-            `- [${doc.title}](${options.siteUrl}/docs/${doc.slug}): ${doc.description ?? doc.title}`
+            `- [${doc.title}](${docUrl(doc.slug)}): ${doc.description ?? doc.title}`
         )
         .join("\n");
       await writeFile(
@@ -197,7 +230,7 @@ export function llmsTxtPlugin(options: LlmsTxtOptions): Plugin {
       const full = docs
         .map(
           (doc) =>
-            `# ${doc.title}\n\nURL: ${options.siteUrl}/docs/${doc.slug}\n\n${doc.body.trim()}`
+            `# ${doc.title}\n\nURL: ${docUrl(doc.slug)}\n\n${doc.body.trim()}`
         )
         .join("\n---\n\n");
       await writeFile(resolve(options.distDir, "llms-full.txt"), full);
@@ -220,7 +253,7 @@ export function llmsTxtPlugin(options: LlmsTxtOptions): Plugin {
         const entries = sectionDocs
           .map(
             (doc) =>
-              `- [${doc.title}](${options.siteUrl}/docs/${doc.slug}): ${doc.description ?? doc.title}`
+              `- [${doc.title}](${docUrl(doc.slug)}): ${doc.description ?? doc.title}`
           )
           .join("\n");
         const output = resolve(options.distDir, "docs", section, "llms.txt");
@@ -244,13 +277,17 @@ export function sitemapPlugin(options: SitemapOptions): Plugin {
   const locales = options.locales ?? [];
   const localeSet = new Set(locales);
   const url = (locale: string, slug: string) =>
-    locale === defaultLocale
-      ? `${options.siteUrl}/docs/${slug}`
-      : `${options.siteUrl}/${locale}/docs/${slug}`;
+    new URL(
+      `${locale === defaultLocale ? "" : `/${locale}`}${documentationPath(
+        slug,
+        options.docsRootSlug
+      )}`,
+      `${options.siteUrl.replace(/\/$/, "")}/`
+    ).href;
   return {
     apply: "build",
     async closeBundle() {
-      const entries = new Map<string, Set<string>>();
+      const entries = new Map<string, Map<string, string>>();
       for (const file of await walkFiles(options.contentDir, {
         extensions: ["md", "mdx"],
       })) {
@@ -259,12 +296,12 @@ export function sitemapPlugin(options: SitemapOptions): Plugin {
         ).replace(/\.mdx?$/, "");
         const parts = relativePath.split("/");
         const locale = localeSet.has(parts[0]) ? parts.shift()! : defaultLocale;
-        const slug = parts.join("/");
+        const slug = normalizeDocumentationSlug(parts.join("/"));
         if (!slug) {
           continue;
         }
-        const found = entries.get(slug) ?? new Set<string>();
-        found.add(locale);
+        const found = entries.get(slug) ?? new Map<string, string>();
+        found.set(locale, (await stat(file)).mtime.toISOString());
         entries.set(slug, found);
       }
       const urls: string[] = [];
@@ -274,16 +311,34 @@ export function sitemapPlugin(options: SitemapOptions): Plugin {
           ...locales.filter((locale) => found.has(locale)),
         ];
         for (const locale of ordered) {
-          const alternates = ordered
-            .map(
+          const lastmod = found.get(locale);
+          if (!lastmod) {
+            continue;
+          }
+          const alternates = [
+            ...ordered.map(
               (alternate) =>
                 `    <xhtml:link rel="alternate" hreflang="${escapeXml(alternate)}" href="${escapeXml(url(alternate, slug))}"/>`
-            )
-            .join("\n");
+            ),
+            ...(found.has(defaultLocale)
+              ? [
+                  `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(url(defaultLocale, slug))}"/>`,
+                ]
+              : []),
+          ].join("\n");
           urls.push(
-            `  <url>\n    <loc>${escapeXml(url(locale, slug))}</loc>\n${alternates}\n  </url>`
+            `  <url>\n    <loc>${escapeXml(url(locale, slug))}</loc>\n    <lastmod>${escapeXml(lastmod)}</lastmod>\n${alternates}\n  </url>`
           );
         }
+      }
+      for (const path of options.extraPaths ?? ["/"]) {
+        const { href } = new URL(
+          path,
+          `${options.siteUrl.replace(/\/$/, "")}/`
+        );
+        urls.unshift(
+          `  <url>\n    <loc>${escapeXml(href)}</loc>\n    <xhtml:link rel="alternate" hreflang="${escapeXml(defaultLocale)}" href="${escapeXml(href)}"/>\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(href)}"/>\n  </url>`
+        );
       }
       const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join("\n")}\n</urlset>\n`;
       await mkdir(options.distDir, { recursive: true });
@@ -291,6 +346,97 @@ export function sitemapPlugin(options: SitemapOptions): Plugin {
       this.info(`sitemap.xml: ${entries.size} docs, ${urls.length} URLs`);
     },
     name: "ngxdocs:sitemap",
+  };
+}
+
+export function robotsTxtPlugin(options: RobotsTxtOptions): Plugin {
+  return {
+    apply: "build",
+    async closeBundle() {
+      const groups = options.groups ?? [{ allow: ["/"], userAgent: "*" }];
+      const lines = groups.flatMap((group) => [
+        `User-agent: ${group.userAgent}`,
+        ...(group.allow ?? []).map((path) => `Allow: ${path}`),
+        ...(group.disallow ?? []).map((path) => `Disallow: ${path}`),
+        "",
+      ]);
+      const sitemapUrl = new URL(
+        options.sitemapPath ?? "/sitemap.xml",
+        `${options.siteUrl.replace(/\/$/, "")}/`
+      ).href;
+      if (options.host) {
+        lines.push(`Host: ${options.host}`);
+      }
+      lines.push(`Sitemap: ${sitemapUrl}`, "");
+      await mkdir(options.distDir, { recursive: true });
+      await writeFile(resolve(options.distDir, "robots.txt"), lines.join("\n"));
+      this.info(`robots.txt: emitted ${groups.length} crawler group(s)`);
+    },
+    name: "ngxdocs:robots-txt",
+  };
+}
+
+export function rssPlugin(options: RssOptions): Plugin {
+  const defaultLocale = options.defaultLocale ?? "en";
+  const locales = new Set(options.locales ?? []);
+  return {
+    apply: "build",
+    async closeBundle() {
+      const items = [] as {
+        title: string;
+        description: string;
+        url: string;
+        updated: Date;
+      }[];
+      for (const file of await walkFiles(options.contentDir, {
+        extensions: ["md", "mdx"],
+      })) {
+        const source = normalizePath(
+          relative(options.contentDir, file)
+        ).replace(/\.mdx?$/, "");
+        const segments = source.split("/");
+        if (locales.has(segments[0]) && segments[0] !== defaultLocale) {
+          continue;
+        }
+        if (segments[0] === defaultLocale) {
+          segments.shift();
+        }
+        const slug = normalizeDocumentationSlug(segments.join("/"));
+        if (!slug) {
+          continue;
+        }
+        const parsed = stripFrontmatter(await readFile(file, "utf8"));
+        const url = new URL(
+          documentationPath(slug, options.docsRootSlug),
+          `${options.siteUrl.replace(/\/$/, "")}/`
+        ).href;
+        items.push({
+          description: parsed.description ?? parsed.title ?? slug,
+          title: parsed.title ?? slug,
+          updated: (await stat(file)).mtime,
+          url,
+        });
+      }
+      items.sort(
+        (left, right) => right.updated.getTime() - left.updated.getTime()
+      );
+      const limited = items.slice(0, options.limit ?? 50);
+      const selfUrl = new URL(
+        "/rss.xml",
+        `${options.siteUrl.replace(/\/$/, "")}/`
+      ).href;
+      const itemXml = limited
+        .map(
+          (item) =>
+            `    <item>\n      <title>${escapeXml(item.title)}</title>\n      <link>${escapeXml(item.url)}</link>\n      <guid isPermaLink="true">${escapeXml(item.url)}</guid>\n      <description>${escapeXml(item.description)}</description>\n      <pubDate>${item.updated.toUTCString()}</pubDate>\n    </item>`
+        )
+        .join("\n");
+      const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n  <channel>\n    <title>${escapeXml(options.siteName)}</title>\n    <link>${escapeXml(options.siteUrl)}</link>\n    <description>${escapeXml(options.siteDescription)}</description>\n    <language>${escapeXml(defaultLocale)}</language>\n    <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml"/>\n${itemXml}\n  </channel>\n</rss>\n`;
+      await mkdir(options.distDir, { recursive: true });
+      await writeFile(resolve(options.distDir, "rss.xml"), xml);
+      this.info(`rss.xml: emitted ${limited.length} documentation updates`);
+    },
+    name: "ngxdocs:rss",
   };
 }
 
@@ -373,11 +519,17 @@ export function agentManifestPlugin(options: AgentManifestOptions): Plugin {
           const locale = locales.has(segments[0])
             ? segments.shift()
             : undefined;
-          const pathname =
-            `${locale && locale !== defaultLocale ? `/${locale}` : ""}${basePath}/${segments.join("/")}`.replace(
-              /\/$/,
-              ""
-            );
+          const slug = segments.join("/");
+          const docPath =
+            basePath === "/docs"
+              ? documentationPath(slug, options.docsRootSlug)
+              : `${basePath}/${normalizeDocumentationSlug(slug)}`.replace(
+                  /\/$/,
+                  ""
+                );
+          const pathname = `${
+            locale && locale !== defaultLocale ? `/${locale}` : ""
+          }${docPath}`;
           return {
             title: parsed.title ?? segments.at(-1) ?? options.siteName,
             ...(parsed.description ? { description: parsed.description } : {}),
@@ -519,4 +671,16 @@ function stripFrontmatter(text: string): {
 
 function cleanScalar(value: string): string {
   return value.trim().replaceAll(/^['"]|['"]$/g, "");
+}
+
+function normalizeDocumentationSlug(slug: string): string {
+  return slug.replace(/(?:^|\/)index$/, "").replaceAll(/^\/+|\/+$/g, "");
+}
+
+function documentationPath(slug: string, docsRootSlug?: string): string {
+  const normalized = normalizeDocumentationSlug(slug);
+  if (!normalized || normalized === docsRootSlug) {
+    return "/docs";
+  }
+  return `/docs/${normalized}`;
 }

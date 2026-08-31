@@ -1,11 +1,11 @@
 ---
 title: "Search"
-description: "Search for Angular and Analog projects built with ngxdocs."
+description: "Search for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Search for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Search for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

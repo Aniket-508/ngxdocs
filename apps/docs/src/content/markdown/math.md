@@ -1,11 +1,11 @@
 ---
 title: "Math"
-description: "Math for Angular and Analog projects built with ngxdocs."
+description: "Math for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Math for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Math for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

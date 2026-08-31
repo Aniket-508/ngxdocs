@@ -56,7 +56,7 @@ import { ThemeToggle } from "./theme-toggle";
               [href]="url"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="View ngxdocs on GitHub"
+              aria-label="View Ngxdocs on GitHub"
             >
               <svg
                 aria-hidden="true"

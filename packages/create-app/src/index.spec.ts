@@ -5,10 +5,10 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ai } from "../plugins/ai/src/index";
+import { analogUseSrc } from "../plugins/analog-use-src/src/index";
+import { analogUseTakumi } from "../plugins/analog-use-takumi/src/index";
 import { biome } from "../plugins/biome/src/index";
 import { eslint } from "../plugins/eslint/src/index";
-import { nextUseSrc } from "../plugins/next-use-src/src/index";
-import { nextUseTakumi } from "../plugins/next-use-takumi/src/index";
 import { oramaCloud } from "../plugins/orama-cloud/src/index";
 import { oxlint } from "../plugins/oxlint/src/index";
 import {
@@ -102,7 +102,7 @@ describe("create-ngxdocs-app", () => {
     ).toBe("docs");
   });
 
-  it("ships functional Angular equivalents for every reference plugin export", async () => {
+  it("ships functional Angular equivalents for every built-in plugin export", async () => {
     const cwd = await mkdtemp(join(tmpdir(), "create-ngxdocs-builtins-"));
     temporary.push(cwd);
     const logs: string[] = [];
@@ -111,11 +111,11 @@ describe("create-ngxdocs-app", () => {
       log: (message) => logs.push(message),
       name: "handbook",
       plugins: [
-        nextUseSrc(),
+        analogUseSrc(),
         eslint(),
         biome(),
         oxlint(),
-        nextUseTakumi(),
+        analogUseTakumi(),
         oramaCloud(),
         ai("openrouter"),
       ],

@@ -68,6 +68,6 @@ export function server<Config = Record<string, unknown>>() {
   };
 }
 
-export function toFumadocsSource<T>(entries: T): T {
+export function toNgxdocsSource<T>(entries: T): T {
   return entries;
 }

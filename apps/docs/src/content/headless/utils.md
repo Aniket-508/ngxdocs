@@ -1,11 +1,11 @@
 ---
 title: "Utils"
-description: "Utils for Angular and Analog projects built with ngxdocs."
+description: "Utils for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Utils for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Utils for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

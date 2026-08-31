@@ -1,11 +1,11 @@
 ---
 title: "Orama Cloud"
-description: "Orama Cloud for Angular and Analog projects built with ngxdocs."
+description: "Orama Cloud for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Orama Cloud for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Orama Cloud for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

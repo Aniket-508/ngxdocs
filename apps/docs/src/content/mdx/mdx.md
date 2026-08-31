@@ -1,11 +1,11 @@
 ---
 title: "MDX"
-description: "MDX for Angular and Analog projects built with ngxdocs."
+description: "MDX for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-MDX for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+MDX for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

@@ -1,11 +1,11 @@
 ---
 title: "Docs"
-description: "Docs for Angular and Analog projects built with ngxdocs."
+description: "Docs for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Docs for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Docs for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

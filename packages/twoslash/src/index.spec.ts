@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import { createFileSystemTypesCache } from "../cache-fs/src/index";
 import { analyzeTwoslash, transformerTwoslash } from "./index";
 
-describe("ngxdocs Twoslash", () => {
+describe("Ngxdocs Twoslash", () => {
   it("keeps the standalone TypeScript analyzer as an additional API", () => {
     const result = analyzeTwoslash(
       'const greeting = "hello" as const\n//    ^?\nconst count: number = "bad"'

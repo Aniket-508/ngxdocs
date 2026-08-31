@@ -7,7 +7,7 @@ import {
 } from "./index";
 
 describe("create-ngxdocs-versions", () => {
-  it("keeps Analog, Angular, and ngxdocs template versions in one catalog", () => {
+  it("keeps Analog, Angular, and Ngxdocs template versions in one catalog", () => {
     expect(getCatalogVersion("@angular/core")).toBe("^22.0.0");
     expect(versionCatalog["@analogjs/platform"]).toBe("^2.6.0");
     expect(

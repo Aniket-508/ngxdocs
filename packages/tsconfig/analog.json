@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "ngxdocs Analog application",
+  "display": "Ngxdocs Analog application",
   "extends": "./base.json",
   "compilerOptions": {
     "allowImportingTsExtensions": false,

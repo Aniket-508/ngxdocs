@@ -1,1 +1,0 @@
-export { highlight, highlightHast, type HighlightOptions } from "ngxdocs-core";

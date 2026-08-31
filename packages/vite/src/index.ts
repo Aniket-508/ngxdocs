@@ -11,6 +11,8 @@ import {
   llmsTxtPlugin,
   optimizeImagesPlugin,
   redirectsPlugin,
+  robotsTxtPlugin,
+  rssPlugin,
   sitemapPlugin,
 } from "./build-plugins.ts";
 import type {
@@ -20,6 +22,8 @@ import type {
   ImageOptimizationOptions,
   LlmsTxtOptions,
   RedirectsOptions,
+  RobotsTxtOptions,
+  RssOptions,
   SitemapOptions,
 } from "./build-plugins.ts";
 import { createDocsManifestDefinition } from "./manifest.ts";
@@ -48,6 +52,13 @@ export interface NgxdocsPluginOptions {
         "contentDir" | "distDir" | "siteUrl" | "siteName"
       >;
   brokenLinks?: false | Omit<Partial<BrokenLinksOptions>, "distDir">;
+  robotsTxt?: false | Omit<Partial<RobotsTxtOptions>, "distDir" | "siteUrl">;
+  rss?:
+    | false
+    | Omit<
+        Partial<RssOptions>,
+        "contentDir" | "distDir" | "siteUrl" | "siteName"
+      >;
   headers?: false | Omit<Partial<HeadersOptions>, "distDir">;
   redirects?: false | Omit<RedirectsOptions, "distDir">;
   agentManifest?:
@@ -101,6 +112,29 @@ export function ngxdocsVitePlugin(options: NgxdocsPluginOptions): Plugin[] {
         siteUrl: options.siteUrl,
         skipLocales: options.skipLlmsLocales,
         ...options.llmsTxt,
+      })
+    );
+  }
+  if (options.robotsTxt !== false) {
+    plugins.push(
+      robotsTxtPlugin({
+        distDir: options.distDir,
+        siteUrl: options.siteUrl,
+        ...options.robotsTxt,
+      })
+    );
+  }
+  if (options.rss !== false && options.rss !== undefined) {
+    plugins.push(
+      rssPlugin({
+        contentDir: options.contentDir,
+        defaultLocale: options.defaultLocale,
+        distDir: options.distDir,
+        locales: options.locales,
+        siteDescription: `${options.siteName} documentation updates`,
+        siteName: options.siteName,
+        siteUrl: options.siteUrl,
+        ...options.rss,
       })
     );
   }

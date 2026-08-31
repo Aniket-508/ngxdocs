@@ -4,10 +4,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   PLATFORM_ID,
   inject,
-  input,
 } from "@angular/core";
 import { injectDocsConfig, registerWebMcpDocs } from "ngxdocs-core";
 import type { DocsAnalyticsConfig } from "ngxdocs-core";
@@ -129,60 +127,5 @@ export class RuntimeIntegrations implements AfterViewInit {
         signal: controller.signal,
       });
     }
-  }
-}
-
-@Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    "[attr.data-provider]": "config.comments ? config.comments.provider : null",
-    class: "ngxdocs-comments",
-  },
-  selector: "ngxdocs-comments",
-  template: ``,
-})
-export class Comments implements AfterViewInit {
-  protected readonly config = injectDocsConfig();
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly platformId = inject(PLATFORM_ID);
-  readonly term = input<string>();
-
-  ngAfterViewInit(): void {
-    if (!isPlatformBrowser(this.platformId) || !this.config.comments) {
-      return;
-    }
-    const { comments } = this.config;
-    const script = document.createElement("script");
-    script.async = true;
-    script.crossOrigin = "anonymous";
-    if (comments.provider === "giscus") {
-      script.src = "https://giscus.app/client.js";
-      const attributes: Record<string, string> = {
-        category: comments.category,
-        "category-id": comments.categoryId,
-        "input-position": comments.inputPosition ?? "bottom",
-        lang: comments.lang ?? "en",
-        mapping: comments.mapping ?? "pathname",
-        reactions: comments.reactions === false ? "0" : "1",
-        repo: comments.repo,
-        "repo-id": comments.repoId,
-        theme: comments.theme ?? "preferred_color_scheme",
-      };
-      for (const [name, value] of Object.entries(attributes)) {
-        script.setAttribute(`data-${name}`, value);
-      }
-    } else {
-      script.src = "https://utteranc.es/client.js";
-      script.setAttribute("repo", comments.repo);
-      script.setAttribute(
-        "issue-term",
-        this.term() ?? comments.issueTerm ?? "pathname"
-      );
-      if (comments.label) {
-        script.setAttribute("label", comments.label);
-      }
-      script.setAttribute("theme", comments.theme ?? "github-light");
-    }
-    this.host.nativeElement.append(script);
   }
 }

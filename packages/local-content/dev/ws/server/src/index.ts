@@ -31,7 +31,7 @@ const WATCH_EVENTS = new Set<DevWatchEvent>([
 export interface DevServerOptions {
   port: number;
   host?: string;
-  /** Customize the watcher after ngxdocs applies its safe defaults. */
+  /** Customize the watcher after Ngxdocs applies its safe defaults. */
   watchOptions?: (options: ChokidarOptions) => ChokidarOptions;
 }
 

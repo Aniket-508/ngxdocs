@@ -1,11 +1,11 @@
 ---
 title: "Dynamic"
-description: "Dynamic for Angular and Analog projects built with ngxdocs."
+description: "Dynamic for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Dynamic for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Dynamic for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

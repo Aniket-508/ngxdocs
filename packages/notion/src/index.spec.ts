@@ -49,7 +49,7 @@ describe("Notion adapter", () => {
                 type: "heading_2",
               },
             ]
-          : block_id === "heading"
+          : (block_id === "heading"
             ? [
                 {
                   id: "text",
@@ -57,7 +57,7 @@ describe("Notion adapter", () => {
                   paragraph: { rich_text: [{ plain_text: "Nested" }] },
                 },
               ]
-            : [],
+            : []),
     }));
     const source = createNotion({
       client: {
@@ -128,7 +128,7 @@ describe("Notion adapter", () => {
     const notion = createNotion({ client, dataSourceId });
     const resolver = createNotionFileUrlResolver({ pageId });
     expect(resolver(block)).toBe(
-      `/api/notion/file?page=${pageId}&block=${blockId}`
+      `/api/notion/file?block=${blockId}&page=${pageId}`
     );
 
     const response = await createNotionFileHandler(notion)(

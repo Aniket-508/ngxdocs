@@ -159,16 +159,16 @@ export function createSchemaControl(
   if (schema.type === "array") {
     const values = Array.isArray(value)
       ? value
-      : Array.isArray(schema.default)
+      : (Array.isArray(schema.default)
         ? schema.default
-        : [];
+        : []);
     return new FormArray(
       values.map((item) => createSchemaControl(schema.items ?? {}, item)),
       { validators: validatorsFor(schema, required) }
     );
   }
   const fallback =
-    schema.type === "boolean" ? false : schema.type === "number" ? null : "";
+    schema.type === "boolean" ? false : (schema.type === "number" ? null : "");
   return new FormControl(value ?? fallback, {
     validators: validatorsFor(schema, required),
   });
@@ -203,9 +203,9 @@ export function createSignalSchemaControl(
   if (schema.type === "array") {
     const values = Array.isArray(value)
       ? value
-      : Array.isArray(schema.default)
+      : (Array.isArray(schema.default)
         ? schema.default
-        : [];
+        : []);
     return new FormArray(
       values.map((item) => createSignalSchemaControl(schema.items ?? {}, item)),
       { validators: validatorsFor(schema, required) }

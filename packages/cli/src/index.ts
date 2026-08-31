@@ -6,33 +6,23 @@ export * from "./eval";
 
 export type CliComponent =
   | "accordion"
-  | "api-card"
-  | "api-cards"
   | "auto-type-table"
   | "banner"
   | "badge"
-  | "beta-notice"
-  | "breadcrumb"
-  | "breadcrumb-item"
   | "callout"
   | "card"
   | "changelog"
   | "changelog-entry"
   | "code-block"
-  | "code-sandbox"
   | "color-swatch"
   | "color-swatches"
   | "column"
   | "columns"
-  | "comments"
-  | "deprecation-notice"
   | "diff"
   | "diff-line"
   | "dynamic-code-block"
   | "expandable"
   | "files"
-  | "footnote"
-  | "footnotes"
   | "github-info"
   | "heading"
   | "image-zoom"
@@ -43,7 +33,6 @@ export type CliComponent =
   | "panel"
   | "prompt"
   | "steps"
-  | "stackblitz"
   | "tabs"
   | "tile"
   | "tiles"
@@ -143,7 +132,7 @@ export const componentRegistry: readonly CliComponent[] = [
 export const builtInRegistry: ComponentRegistryDocument = {
   components: componentRegistry.map((name) => ({
     dependencies: ["ngxdocs-ui"],
-    description: `Angular wrapper for the ngxdocs ${name} primitive.`,
+    description: `Angular wrapper for the Ngxdocs ${name} primitive.`,
     files: createComponentPlan([name]),
     name,
   })),
@@ -176,7 +165,7 @@ export function createComponentPlan(
 ): ScaffoldFile[] {
   return components.map((component) => {
     if (!componentRegistry.includes(component)) {
-      throw new Error(`Unknown ngxdocs component: ${component}`);
+      throw new Error(`Unknown Ngxdocs component: ${component}`);
     }
     const className = componentClassName(component);
     return {
@@ -194,7 +183,7 @@ export async function fetchComponentRegistry(
     signal: options.signal,
   });
   if (!response.ok) {
-    throw new Error(`Failed to fetch ngxdocs registry (${response.status})`);
+    throw new Error(`Failed to fetch Ngxdocs registry (${response.status})`);
   }
   return validateRegistry(await response.json());
 }
@@ -289,9 +278,9 @@ export async function diffScaffold(
       const status =
         before === undefined
           ? "create"
-          : before === file.content
+          : (before === file.content
             ? "unchanged"
-            : "update";
+            : "update");
       return {
         after: file.content,
         before,
@@ -364,22 +353,14 @@ export async function doctor(cwd = process.cwd()): Promise<DoctorResult> {
 
 function componentClassName(component: CliComponent): string {
   const aliases: Partial<Record<CliComponent, string>> = {
-    "api-card": "ApiCard",
-    "api-cards": "ApiCards",
-    "beta-notice": "BetaNotice",
-    breadcrumb: "Breadcrumb",
     changelog: "Changelog",
-    "code-sandbox": "CodeSandbox",
     "color-swatch": "ColorSwatch",
     columns: "Columns",
-    comments: "Comments",
-    "deprecation-notice": "DeprecationNotice",
     "dynamic-code-block": "DynamicCodeBlock",
     "github-info": "GitHubInfo",
     "image-zoom": "ImageZoom",
     "inline-toc": "InlineToc",
     "page-actions": "PageActions",
-    stackblitz: "StackBlitz",
     toc: "Toc",
     youtube: "YouTube",
   };

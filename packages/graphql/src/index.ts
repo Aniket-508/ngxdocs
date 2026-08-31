@@ -288,9 +288,9 @@ export function generateGraphQlOperationExample(
   const root =
     kind === "query"
       ? schema.getQueryType()
-      : kind === "mutation"
+      : (kind === "mutation"
         ? schema.getMutationType()
-        : schema.getSubscriptionType();
+        : schema.getSubscriptionType());
   const field = root?.getFields()[name];
   if (!field) {
     return undefined;

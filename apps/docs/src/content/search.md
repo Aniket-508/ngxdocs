@@ -6,7 +6,7 @@ lastUpdated: "2026-08-09"
 
 ## Local search
 
-Local search indexes the pages exposed by the active ngxdocs source and filters them to the visible metadata tree. It needs no service, API key, or network request.
+Local search indexes the pages exposed by the active Ngxdocs source and filters them to the visible metadata tree. It needs no service, API key, or network request.
 
 ```ts
 search: {

@@ -11,6 +11,7 @@ import { provideClientHydration } from "@angular/platform-browser";
 import { withInMemoryScrolling, withRouterConfig } from "@angular/router";
 import { provideAnalogDocs } from "@ngxdocs/content";
 import { provideNgxDocs } from "ngxdocs-core";
+import { provideAnalogDocsFramework } from "ngxdocs-core/framework/analog";
 
 import { ScrollRestorer } from "./scroll";
 import { getSidebar } from "./sidebar";
@@ -33,6 +34,7 @@ export const appConfig: ApplicationConfig = {
     provideClientHydration(),
     provideContent(withMarkdownRenderer()),
     provideAnalogDocs(),
+    provideAnalogDocsFramework(),
     provideNgxDocs(() => ({
       ai: {
         manifestUrl: "/agent-readability.json",
@@ -41,11 +43,10 @@ export const appConfig: ApplicationConfig = {
       },
       analytics: false,
       brand: {
-        logoAlt: "ngxdocs",
+        logoAlt: "Ngxdocs",
         logoSrc: "/img/logos/ngxdocs-logo.svg",
-        name: "ngxdocs",
+        name: "Ngxdocs",
       },
-      comments: false,
       feedback: { enabled: true },
       fonts: {
         mono: [
@@ -55,8 +56,8 @@ export const appConfig: ApplicationConfig = {
           "monospace",
         ],
         sans: [
-          "Inter Variable",
-          "Inter",
+          "Geist Variable",
+          "Geist",
           "ui-sans-serif",
           "system-ui",
           "sans-serif",

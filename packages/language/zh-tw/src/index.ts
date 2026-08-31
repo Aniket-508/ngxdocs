@@ -7,7 +7,7 @@ type Translations = Readonly<Record<string, string>> & { displayName: string };
 
 const translations = {
   displayName: "繁體中文",
-  // Fumadocs-ui
+  // Ngxdocs UI
   "Ask AI(AI chat button)": "詢問 AI",
   "Back to Home(404 not found page)": "返回首頁",
   "Choose a language(language switcher)": "選擇語言",
@@ -61,7 +61,7 @@ const translations = {
   "Type(type table)": "型別",
   "View as Markdown(page actions)": "以 Markdown 檢視",
 
-  // @fumadocs/api-docs
+  // @ngxdocs/api-docs
   "Default(schema UI)": "預設",
   "Deprecated(schema UI)": "已棄用",
   "Enter Property Name(playground)": "輸入屬性名稱",
@@ -86,7 +86,7 @@ const translations = {
   "Upload(playground)": "上傳",
   "Value in(schema UI)": "值於",
 
-  // Fumadocs-openapi
+  // Ngxdocs-openapi
   "Access Token(playground)": "存取權杖",
   "Authenticate using username and password.(OAuth dialog)":
     "使用使用者名稱和密碼進行驗證。",
@@ -172,7 +172,7 @@ const translations = {
   "Username(OAuth dialog)": "使用者名稱",
   "loading...(playground server select)": "載入中...",
 
-  // @fumadocs/asyncapi
+  // @ngxdocs/asyncapi
   "Address(asyncapi channel section)": "位址",
   Bindings: "繫結",
   "Bindings(operation page)": "繫結",
@@ -189,7 +189,7 @@ const translations = {
   "Payload(operation page)": "承載內容",
   "Reply(operation page)": "回覆",
 
-  // @fumadocs/story
+  // @ngxdocs/story
   "Encountered error when rendering the component.(story error boundary)":
     "渲染元件時發生錯誤。",
   "Enter bigint(story arguments form)": "輸入 bigint",

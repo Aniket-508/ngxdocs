@@ -65,15 +65,11 @@ export function toNgxdocsSource<
   return output;
 }
 
-/** Compatibility spelling for code migrating directly from @fumadocs/content/runtime. */
-export const toFumadocsSource = toNgxdocsSource;
-
 export function docsStore<Mdx extends MdxStoreData, Meta extends MetaStoreData>(
   mdxStore: FileCollectionStore<Mdx>,
   metaStore: FileCollectionStore<Meta>
 ) {
   return {
-    toFumadocsSource: () => toNgxdocsSource(mdxStore, metaStore),
     toNgxdocsSource: () => toNgxdocsSource(mdxStore, metaStore),
   };
 }

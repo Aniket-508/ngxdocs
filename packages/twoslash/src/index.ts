@@ -26,7 +26,7 @@ let cachedInstance: TwoslashInstance | undefined;
 
 // This is highly inspired by https://github.com/shikijs/shiki/blob/main/packages/vitepress-twoslash
 /**
- * This transformer **must** be used with the `rehype-code` plugin of Fumadocs.
+ * This transformer **must** be used with the Ngxdocs `rehype-code` plugin.
  */
 export function transformerTwoslash(
   _options: TransformerTwoslashOptions = {}

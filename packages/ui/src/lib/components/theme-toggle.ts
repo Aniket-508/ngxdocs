@@ -76,9 +76,9 @@ export class ThemeService {
     const preference = this.preferenceState();
     const resolved =
       preference === "system"
-        ? this.mediaQuery?.matches
+        ? (this.mediaQuery?.matches
           ? "dark"
-          : "light"
+          : "light")
         : preference;
     this.resolvedState.set(resolved);
     document.documentElement.classList.toggle("dark", resolved === "dark");

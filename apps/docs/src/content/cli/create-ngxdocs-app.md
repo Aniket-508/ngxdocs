@@ -1,11 +1,11 @@
 ---
-title: "Create ngxdocs App"
-description: "Create ngxdocs App for Angular and Analog projects built with ngxdocs."
+title: "Create Ngxdocs App"
+description: "Create Ngxdocs App for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Create ngxdocs App for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Create Ngxdocs App for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

@@ -26,7 +26,7 @@ describe("EPUB export", () => {
         author: "Tarkaworks",
         outputPath,
         source,
-        title: "ngxdocs",
+        title: "Ngxdocs",
       });
 
       expect(archive.subarray(0, 2).toString()).toBe("PK");

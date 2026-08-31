@@ -83,8 +83,8 @@ class DependencyPlan implements InstallerDependencies {
   }
 }
 
-/** Angular registry installer with the same public constructor and install methods as Fumadocs. */
-export class FumadocsComponentInstaller {
+/** Install Angular registry components into an Ngxdocs project. */
+export class NgxdocsComponentInstaller {
   constructor(
     private readonly connector: RegistryConnector,
     private readonly config: LoadedConfig,
@@ -124,7 +124,7 @@ export class FumadocsComponentInstaller {
     const registry = this.connector.registry ?? builtInRegistry;
     const component = registry.components.find((entry) => entry.name === name);
     if (!component) {
-      throw new Error(`Unknown ngxdocs registry component: ${name}`);
+      throw new Error(`Unknown Ngxdocs registry component: ${name}`);
     }
     return component;
   }
@@ -157,6 +157,3 @@ export class FumadocsComponentInstaller {
     return `${this.config.baseDir}/${clean}`;
   }
 }
-
-/** Angular-branded alias for new integrations. */
-export { FumadocsComponentInstaller as NgxdocsComponentInstaller };

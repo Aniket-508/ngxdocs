@@ -13,6 +13,9 @@ describe("documentation primitives", () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.dataset.type).toBe("warning");
     expect(fixture.nativeElement.textContent).toContain("Heads up");
+    expect(
+      fixture.nativeElement.querySelector(".ngxdocs-callout-title")?.tagName
+    ).toBe("P");
   });
 
   it("exports interactive and tabular primitives", () => {

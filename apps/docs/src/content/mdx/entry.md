@@ -1,11 +1,11 @@
 ---
 title: "Entry"
-description: "Entry for Angular and Analog projects built with ngxdocs."
+description: "Entry for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Entry for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Entry for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

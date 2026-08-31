@@ -7,7 +7,7 @@ import {
   getDefaultConfig,
   initConfig,
 } from "../config/src/index";
-import { FumadocsComponentInstaller } from "../registry/installer/src/index";
+import { NgxdocsComponentInstaller } from "../registry/installer/src/index";
 import {
   auditDocs,
   builtInRegistry,
@@ -21,7 +21,7 @@ import {
   updateComponents,
 } from "./index";
 
-describe("ngxdocs CLI plans", () => {
+describe("Ngxdocs CLI plans", () => {
   it("creates a framework-aware initialization plan", () => {
     const plan = createInitPlan({ brand: "Acme", localSearch: true });
     expect(plan.map((file) => file.path)).toContain(
@@ -38,7 +38,7 @@ describe("ngxdocs CLI plans", () => {
     expect(file.content).toContain("Callout");
   });
 
-  it("covers the complete ngxdocs component registry", () => {
+  it("covers the complete Ngxdocs component registry", () => {
     expect(componentRegistry).toEqual(
       expect.arrayContaining([
         "banner",
@@ -104,7 +104,7 @@ describe("ngxdocs CLI plans", () => {
     const cwd = await mkdtemp(join(tmpdir(), "ngxdocs-cli-installer-"));
     await writeFile(join(cwd, "package.json"), "{}\n");
     const config = await getDefaultConfig(cwd);
-    const installer = new FumadocsComponentInstaller(
+    const installer = new NgxdocsComponentInstaller(
       {
         getComponent: async () => ({
           dependencies: ["ngxdocs-ui"],

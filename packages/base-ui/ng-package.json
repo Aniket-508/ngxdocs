@@ -4,9 +4,12 @@
   "assets": ["style.css", "components/image-zoom2.css", "css"],
   "lib": { "entryFile": "src/index.ts" },
   "allowedNonPeerDependencies": [
+    "@resvg/resvg-js",
     "@ng-icons/core",
     "@ng-icons/lucide",
     "@spartan-ng/brain",
-    "ngxdocs-core"
+    "ngxdocs-core",
+    "satori",
+    "takumi-js"
   ]
 }

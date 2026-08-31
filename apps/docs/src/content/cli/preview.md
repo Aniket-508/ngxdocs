@@ -1,11 +1,11 @@
 ---
 title: "Preview"
-description: "Preview for Angular and Analog projects built with ngxdocs."
+description: "Preview for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Preview for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Preview for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

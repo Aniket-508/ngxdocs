@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/language",
   "version": "0.1.0",
-  "description": "Shared runtime language packs for ngxdocs packages.",
+  "description": "Shared runtime language packs for Ngxdocs packages.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

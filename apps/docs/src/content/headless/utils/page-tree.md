@@ -1,11 +1,11 @@
 ---
 title: "Page Tree"
-description: "Page Tree for Angular and Analog projects built with ngxdocs."
+description: "Page Tree for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Page Tree for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Page Tree for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

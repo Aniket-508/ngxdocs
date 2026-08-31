@@ -1,7 +1,7 @@
 {
   "name": "ngxdocs-python",
   "version": "0.1.0",
-  "description": "Python module introspection, Angular reference rendering, and Markdown generation for ngxdocs.",
+  "description": "Python module introspection, Angular reference rendering, and Markdown generation for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

@@ -4,12 +4,10 @@ import type { WatchableSource } from "@ngxdocs/local-content";
 import { WebSocket } from "ws";
 import type { RawData } from "ws";
 
-// These values intentionally match Fumadocs' published local-md wire contract.
-export const DEV_SERVER_PATH = "/_fumadocs_local_md";
+export const DEV_SERVER_PATH = "/_ngxdocs_local_md";
 export const DEV_SERVER_ENV_NAMES = [
-  "FD_LOCAL_MD_DEV_SERVER_URL",
-  "NEXT_PUBLIC_FD_LOCAL_MD_DEV_SERVER_URL",
-  "VITE_FD_LOCAL_MD_DEV_SERVER_URL",
+  "NGXDOCS_LOCAL_MD_DEV_SERVER_URL",
+  "VITE_NGXDOCS_LOCAL_MD_DEV_SERVER_URL",
 ] as const;
 
 export type DevWatchEvent =
@@ -66,19 +64,14 @@ export function decodeDevEvent(value: string): DevServerEvent | undefined {
 export function getDevServerUrlFromEnv(): string | undefined {
   if (typeof process === "object" && "env" in process) {
     return (
-      process.env["FD_LOCAL_MD_DEV_SERVER_URL"] ??
-      process.env["NEXT_PUBLIC_FD_LOCAL_MD_DEV_SERVER_URL"] ??
-      process.env["VITE_FD_LOCAL_MD_DEV_SERVER_URL"]
+      process.env[DEV_SERVER_ENV_NAMES[0]] ??
+      process.env[DEV_SERVER_ENV_NAMES[1]]
     );
   }
   const { env } = import.meta as ImportMeta & {
     env?: Record<string, string | undefined>;
   };
-  return (
-    env?.[DEV_SERVER_ENV_NAMES[0]] ??
-    env?.[DEV_SERVER_ENV_NAMES[1]] ??
-    env?.[DEV_SERVER_ENV_NAMES[2]]
-  );
+  return env?.[DEV_SERVER_ENV_NAMES[0]] ?? env?.[DEV_SERVER_ENV_NAMES[1]];
 }
 
 export function setDevServerUrlInEnv(url: string): void {

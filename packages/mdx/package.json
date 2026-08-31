@@ -1,7 +1,7 @@
 {
   "name": "ngxdocs-mdx",
   "version": "0.1.0",
-  "description": "Marked extensions and build-time Markdown utilities for ngxdocs.",
+  "description": "Marked extensions and build-time Markdown utilities for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -16,7 +16,7 @@
     "./bun": "./bun/src/index.ts",
     "./config": "./config/src/index.ts",
     "./macro": "./macro/src/index.ts",
-    "./next": "./next/src/index.ts",
+    "./analog": "./analog/src/index.ts",
     "./node": "./node/src/index.ts",
     "./node/_loader": "./node/_loader/src/index.ts",
     "./node/loader": "./node/loader/src/index.ts",
@@ -30,9 +30,6 @@
     "./runtime/server": "./runtime/server/src/index.ts",
     "./runtime/types": "./runtime/types/src/index.ts",
     "./vite": "./vite/src/index.ts",
-    "./webpack/macro": "./webpack/macro/src/index.ts",
-    "./webpack/mdx": "./webpack/mdx/src/index.ts",
-    "./webpack/meta": "./webpack/meta/src/index.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {

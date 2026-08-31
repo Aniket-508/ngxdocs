@@ -1,5 +1,1 @@
-export {
-  generateOgImageResponse,
-  generateOgSvg,
-  type OgImageOptions,
-} from "ngxdocs-core";
+export * from "@ngxdocs/base-ui/og";

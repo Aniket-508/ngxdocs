@@ -11,7 +11,7 @@ const preview = await startPreview({
   host: value("--host", "localhost"),
   port: Number(value("--port", "4174")),
 });
-process.stdout.write(`ngxdocs preview: ${preview.plan.url}\n`);
+process.stdout.write(`Ngxdocs preview: ${preview.plan.url}\n`);
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, async () => {
     await preview.close();

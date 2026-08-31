@@ -18,7 +18,6 @@
     "./dev/vite": "./dev/vite/src/index.ts",
     "./dev/ws": "./dev/ws/src/index.ts",
     "./ui": "./ui/src/index.ts",
-    "./transform": "./transform/src/index.ts",
     "./css/*": "./css/*",
     "./package.json": "./package.json"
   },
@@ -28,6 +27,7 @@
   "dependencies": {
     "@ngxdocs/local-content": "0.1.0",
     "front-matter": "^4.0.2",
+    "marked": "^15.0.12",
     "ngxdocs-core": "0.1.0",
     "tinyglobby": "^0.2.17"
   },

@@ -37,4 +37,4 @@ provideNgxDocs(() => ({
 - `comments`, `analytics`, and `feedback` enable optional integrations.
 - `frontmatter` extends or validates project-specific page metadata.
 
-Keep application-specific values in the app config and reusable behavior in the corresponding ngxdocs package.
+Keep application-specific values in the app config and reusable behavior in the corresponding Ngxdocs package.

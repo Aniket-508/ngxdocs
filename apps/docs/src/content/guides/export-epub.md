@@ -1,11 +1,11 @@
 ---
 title: "Export EPUB"
-description: "Export EPUB for Angular and Analog projects built with ngxdocs."
+description: "Export EPUB for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Export EPUB for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Export EPUB for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

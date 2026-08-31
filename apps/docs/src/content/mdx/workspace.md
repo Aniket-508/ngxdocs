@@ -1,11 +1,11 @@
 ---
 title: "Workspace"
-description: "Workspace for Angular and Analog projects built with ngxdocs."
+description: "Workspace for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Workspace for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Workspace for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

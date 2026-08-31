@@ -1,11 +1,11 @@
 ---
 title: "Internationalization"
-description: "Internationalization for Angular and Analog projects built with ngxdocs."
+description: "Internationalization for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Internationalization for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Internationalization for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

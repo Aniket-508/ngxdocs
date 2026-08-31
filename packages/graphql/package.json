@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/graphql",
   "version": "0.1.0",
-  "description": "GraphQL schema documentation, virtual sources, and Angular playground UI for ngxdocs.",
+  "description": "GraphQL schema documentation, virtual sources, and Angular playground UI for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

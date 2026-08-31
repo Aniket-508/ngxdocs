@@ -4,7 +4,7 @@ description: "Build sectioned, ordered navigation from content metadata."
 lastUpdated: "2026-08-09"
 ---
 
-ngxdocs represents navigation as a tree of documents, categories, separators, and breaks. The docs application generates that tree from `meta.json`; library consumers can also provide the same `SidebarNode[]` structure directly.
+Ngxdocs represents navigation as a tree of documents, categories, separators, and breaks. The docs application generates that tree from `meta.json`; library consumers can also provide the same `SidebarNode[]` structure directly.
 
 ## Documents
 

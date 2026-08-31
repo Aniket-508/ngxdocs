@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/cli",
   "version": "0.1.0",
-  "description": "Project and component scaffolding CLI for ngxdocs.",
+  "description": "Project and component scaffolding CLI for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

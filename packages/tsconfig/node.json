@@ -1,6 +1,6 @@
 {
   "$schema": "https://json.schemastore.org/tsconfig",
-  "display": "ngxdocs Node tooling",
+  "display": "Ngxdocs Node tooling",
   "extends": "./base.json",
   "compilerOptions": {
     "lib": ["ES2022"],

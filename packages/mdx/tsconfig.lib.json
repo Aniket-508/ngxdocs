@@ -14,13 +14,12 @@
     "bun/**/*.ts",
     "config/**/*.ts",
     "macro/**/*.ts",
-    "next/**/*.ts",
+    "analog/**/*.ts",
     "node/**/*.ts",
     "plugins/**/*.ts",
     "rolldown/**/*.ts",
     "runtime/**/*.ts",
-    "vite/**/*.ts",
-    "webpack/**/*.ts"
+    "vite/**/*.ts"
   ],
   "angularCompilerOptions": {
     "compilationMode": "partial",

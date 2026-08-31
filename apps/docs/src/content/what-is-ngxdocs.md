@@ -1,16 +1,16 @@
 ---
-title: What is ngxdocs
+title: What is Ngxdocs
 description: "An Angular-native documentation framework powered by Analog."
 lastUpdated: "2026-08-09"
 ---
 
-ngxdocs turns Markdown and Angular components into a searchable, server-rendered documentation site. It follows the composable package model familiar from Fumadocs, but its runtime is Angular: standalone components, dependency injection, signals, Angular Router, and Analog file routes.
+Ngxdocs turns Markdown and Angular components into a searchable, server-rendered documentation site. It follows the composable package model familiar from Fumadocs, but its runtime is Angular: standalone components, dependency injection, signals, Angular Router, and Analog file routes.
 
 ## How it is organized
 
 `ngxdocs-core` owns framework-independent contracts such as configuration, page trees, frontmatter, sources, and locale-aware links.
 
-`@ngxdocs/content` adapts Analog content files into the ngxdocs source API.
+`@ngxdocs/content` adapts Analog content files into the Ngxdocs source API.
 
 `ngxdocs-ui` provides accessible documentation layouts and components. Its interactive primitives are Angular components and use Spartan UI where a headless primitive is needed.
 

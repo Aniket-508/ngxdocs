@@ -1,11 +1,11 @@
 ---
 title: "Notebook"
-description: "Notebook for Angular and Analog projects built with ngxdocs."
+description: "Notebook for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Notebook for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Notebook for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

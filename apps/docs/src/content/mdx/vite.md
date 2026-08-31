@@ -1,11 +1,11 @@
 ---
 title: "Vite"
-description: "Vite for Angular and Analog projects built with ngxdocs."
+description: "Vite for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Vite for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Vite for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

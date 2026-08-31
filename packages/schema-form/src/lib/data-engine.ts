@@ -8,7 +8,7 @@ export interface DataEngineEventContext {
 export interface DataEngineUpdateContext extends DataEngineEventContext {
   /** True when the mutation cannot alter any descendant field values. */
   shallow: boolean;
-  /** Fumadocs/STF-compatible spelling for `shallow`. */
+  /** Schema-form spelling for a shallow update. */
   swallow: boolean;
 }
 

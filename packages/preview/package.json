@@ -1,7 +1,7 @@
 {
   "name": "ngxdocs-preview",
   "version": "0.1.0",
-  "description": "Instant local content preview server and Vite integration for ngxdocs.",
+  "description": "Instant local content preview server and Vite integration for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

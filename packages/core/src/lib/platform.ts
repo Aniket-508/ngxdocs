@@ -119,10 +119,171 @@ export interface OgImageOptions {
   readonly title: string;
   readonly description?: string;
   readonly siteName?: string;
+  readonly path?: string;
   readonly accent?: string;
+  readonly accentSecondary?: string;
   readonly background?: string;
+  readonly foreground?: string;
+  readonly muted?: string;
   readonly width?: number;
   readonly height?: number;
+}
+
+export type OgImageElementChild = OgImageElement | string | number | null;
+
+/**
+ * Renderer-neutral element shape understood by Satori, Takumi, and other
+ * React-element-compatible image renderers. It deliberately avoids a React
+ * dependency so Angular applications can generate social cards server-side.
+ */
+export interface OgImageElement {
+  readonly type: string;
+  readonly props: {
+    readonly children?: OgImageElementChild | readonly OgImageElementChild[];
+    readonly style?: Readonly<Record<string, string | number>>;
+    readonly [key: string]: unknown;
+  };
+}
+
+export function createOgImageElement(options: OgImageOptions): OgImageElement {
+  const accent = options.accent ?? "#e40035";
+  const accentSecondary = options.accentSecondary ?? "#6c00f5";
+  const background = options.background ?? "#09090b";
+  const foreground = options.foreground ?? "#fafafa";
+  const muted = options.muted ?? "#a1a1aa";
+  const titleSize = options.title.length > 54 ? 58 : 68;
+
+  const element = (
+    type: string,
+    props: OgImageElement["props"]
+  ): OgImageElement => ({ props, type });
+
+  return element("div", {
+    children: [
+      element("div", {
+        style: {
+          background: `radial-gradient(circle, ${accentSecondary}66 0%, transparent 68%)`,
+          height: 620,
+          position: "absolute",
+          right: -180,
+          top: -270,
+          width: 620,
+        },
+      }),
+      element("div", {
+        style: {
+          background: `radial-gradient(circle, ${accent}40 0%, transparent 70%)`,
+          bottom: -320,
+          height: 620,
+          left: -180,
+          position: "absolute",
+          width: 620,
+        },
+      }),
+      element("div", {
+        children: [
+          element("div", {
+            children: "N",
+            style: {
+              alignItems: "center",
+              background: `linear-gradient(135deg, ${accent} 0%, ${accentSecondary} 100%)`,
+              borderRadius: 16,
+              color: "#ffffff",
+              display: "flex",
+              fontSize: 30,
+              fontWeight: 800,
+              height: 58,
+              justifyContent: "center",
+              width: 58,
+            },
+          }),
+          element("div", {
+            children: options.siteName ?? "Ngxdocs",
+            style: {
+              color: foreground,
+              fontSize: 30,
+              fontWeight: 700,
+              letterSpacing: -0.8,
+            },
+          }),
+        ],
+        style: {
+          alignItems: "center",
+          display: "flex",
+          gap: 18,
+        },
+      }),
+      element("div", {
+        children: [
+          element("div", {
+            children: options.title,
+            style: {
+              color: foreground,
+              display: "flex",
+              fontSize: titleSize,
+              fontWeight: 700,
+              letterSpacing: -2.8,
+              lineHeight: 1.06,
+              maxWidth: 1000,
+            },
+          }),
+          options.description
+            ? element("div", {
+                children: options.description,
+                style: {
+                  color: muted,
+                  display: "flex",
+                  fontSize: 28,
+                  fontWeight: 400,
+                  lineHeight: 1.42,
+                  maxWidth: 940,
+                },
+              })
+            : null,
+        ],
+        style: {
+          display: "flex",
+          flex: 1,
+          flexDirection: "column",
+          gap: 24,
+          justifyContent: "center",
+          paddingBottom: 12,
+          paddingTop: 24,
+        },
+      }),
+      element("div", {
+        children: [
+          element("div", {
+            children: options.path ?? "ngxdocs.dev",
+            style: { color: muted, fontSize: 22, fontWeight: 500 },
+          }),
+          element("div", {
+            style: {
+              background: `linear-gradient(90deg, ${accent} 0%, ${accentSecondary} 100%)`,
+              borderRadius: 999,
+              height: 6,
+              width: 190,
+            },
+          }),
+        ],
+        style: {
+          alignItems: "center",
+          display: "flex",
+          justifyContent: "space-between",
+        },
+      }),
+    ],
+    style: {
+      background,
+      display: "flex",
+      flexDirection: "column",
+      height: "100%",
+      overflow: "hidden",
+      padding: "62px 72px 54px",
+      position: "relative",
+      width: "100%",
+    },
+  });
 }
 
 export function generateOgSvg(options: OgImageOptions): string {
@@ -133,7 +294,7 @@ export function generateOgSvg(options: OgImageOptions): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="100%" height="100%" fill="${escapeXml(background)}"/>
   <rect x="72" y="76" width="10" height="${height - 152}" rx="5" fill="${escapeXml(accent)}"/>
-  <text x="112" y="150" fill="${escapeXml(accent)}" font-family="ui-sans-serif,system-ui" font-size="30" font-weight="700">${escapeXml(options.siteName ?? "ngxdocs")}</text>
+  <text x="112" y="150" fill="${escapeXml(accent)}" font-family="ui-sans-serif,system-ui" font-size="30" font-weight="700">${escapeXml(options.siteName ?? "Ngxdocs")}</text>
   <foreignObject x="112" y="190" width="${width - 184}" height="${height - 250}"><div xmlns="http://www.w3.org/1999/xhtml" style="color:white;font:700 64px/1.08 ui-sans-serif,system-ui;display:flex;flex-direction:column;gap:28px"><div>${escapeXml(options.title)}</div>${options.description ? `<div style="color:#a1a1aa;font:400 30px/1.4 ui-sans-serif,system-ui">${escapeXml(options.description)}</div>` : ""}</div></foreignObject>
 </svg>`;
 }

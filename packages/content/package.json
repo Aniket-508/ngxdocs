@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/content",
   "version": "0.1.0",
-  "description": "Analog content adapter and collection utilities for ngxdocs.",
+  "description": "Analog content adapter and collection utilities for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

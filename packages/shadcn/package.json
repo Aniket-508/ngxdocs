@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/shadcn",
   "version": "0.1.0",
-  "description": "Copy-owned Angular component registry integration for ngxdocs.",
+  "description": "Copy-owned Angular component registry integration for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -13,7 +13,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./commands": "./commands/src/index.ts",
-    "./rsc": "./rsc/src/index.ts",
+    "./snippets": "./snippets/src/index.ts",
     "./package.json": "./package.json"
   },
   "publishConfig": {

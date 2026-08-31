@@ -1,11 +1,11 @@
 ---
 title: "Steps"
-description: "Use the Angular-native Steps component in ngxdocs documentation."
+description: "Use the Angular-native Steps component in Ngxdocs documentation."
 ---
 
 ## Overview
 
-Use the Angular-native Steps component in ngxdocs documentation. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Use the Angular-native Steps component in Ngxdocs documentation. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

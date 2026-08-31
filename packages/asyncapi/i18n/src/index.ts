@@ -26,7 +26,7 @@ const keys = [
   "server",
 ] as const satisfies readonly (keyof Translations)[];
 
-/** Translation-key extension consumed by ngxdocs language providers. */
+/** Translation-key extension consumed by Ngxdocs language providers. */
 export function asyncapiTranslations(): AsyncApiTranslationExtension {
   return { keys };
 }

@@ -11,7 +11,7 @@ const running = await startLocalMarkdownDevServer({
   host: value("--host", "localhost"),
   port: Number(value("--port", "0")),
 });
-process.stdout.write(`ngxdocs local-md: ${running.server.url}\n`);
+process.stdout.write(`Ngxdocs local-md: ${running.server.url}\n`);
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.once(signal, async () => {
     await running.close();

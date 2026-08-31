@@ -61,7 +61,7 @@ export function parseToc<Title>(
   legacyOptions: LegacyParseTocOptions = {}
 ): BaseHubTocItem<Title>[] | DocsTocItem[] {
   if (isParseTocOptions(input)) {
-    return parseFumadocsToc(input);
+    return parseStructuredToc(input);
   }
 
   const node = input;
@@ -97,7 +97,7 @@ export function parseToc<Title>(
   return items;
 }
 
-function parseFumadocsToc<Title>(
+function parseStructuredToc<Title>(
   options: ParseTOCOptions<Title>
 ): BaseHubTocItem<Title>[] {
   const { node: root, render, initialLevel = 0 } = options;
