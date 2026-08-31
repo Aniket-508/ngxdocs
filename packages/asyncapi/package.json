@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/asyncapi",
   "version": "0.1.0",
-  "description": "AsyncAPI source generation and interactive Angular reference UI for ngxdocs.",
+  "description": "AsyncAPI source generation and interactive Angular reference UI for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

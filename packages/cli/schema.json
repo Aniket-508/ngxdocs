@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ngxdocs.dev/schemas/cli.json",
-  "title": "ngxdocs CLI configuration",
+  "title": "Ngxdocs CLI configuration",
   "type": "object",
   "properties": {
     "$schema": { "type": "string" },
@@ -22,15 +22,7 @@
       "default": "spartan"
     },
     "framework": {
-      "enum": [
-        "analog",
-        "angular",
-        "next",
-        "astro",
-        "waku",
-        "react-router",
-        "tanstack-start"
-      ]
+      "enum": ["analog", "angular"]
     },
     "commands": {
       "type": "object",

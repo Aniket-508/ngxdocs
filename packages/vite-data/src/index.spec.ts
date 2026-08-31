@@ -35,7 +35,7 @@ describe("typed virtual data", () => {
       resolved
     );
     expect(await hook(plugin, "load").call({}, resolved)).toBe(
-      'const data = {"count":2,"unsafe":"\\u003c/script>","size":"4"};\nexport default data;\n'
+      'const data = {"count":2,"size":"4","unsafe":"\\u003c/script>"};\nexport default data;\n'
     );
     expect(
       await hook(plugin, "resolveId").call({}, "virtual:other/test")

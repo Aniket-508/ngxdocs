@@ -1,11 +1,11 @@
 ---
 title: "Remark MDX Files"
-description: "Remark MDX Files for Angular and Analog projects built with ngxdocs."
+description: "Remark MDX Files for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Remark MDX Files for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Remark MDX Files for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

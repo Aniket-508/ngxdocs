@@ -1,6 +1,7 @@
 import {
   createDisclosureState,
   createNativeFlexSearchIndex,
+  createOgImageElement,
   createRovingFocusState,
   fetchRepositoryMetadata,
   generateOgImageResponse,
@@ -36,6 +37,15 @@ describe("core platform parity", () => {
     const response = generateOgImageResponse({ title: "Docs" });
     expect(response.headers.get("content-type")).toContain("image/svg+xml");
     await expect(response.text()).resolves.toContain("<svg");
+    expect(
+      JSON.stringify(
+        createOgImageElement({
+          description: "Built with Analog",
+          path: "example.com/docs",
+          title: "Angular docs",
+        })
+      )
+    ).toContain("example.com/docs");
   });
 
   it("loads repository metadata and creates file links", async () => {

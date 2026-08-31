@@ -1,11 +1,11 @@
 ---
 title: "Remark Steps"
-description: "Remark Steps for Angular and Analog projects built with ngxdocs."
+description: "Remark Steps for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Remark Steps for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Remark Steps for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

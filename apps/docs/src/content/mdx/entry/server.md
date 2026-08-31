@@ -1,11 +1,11 @@
 ---
 title: "Server"
-description: "Server for Angular and Analog projects built with ngxdocs."
+description: "Server for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Server for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Server for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

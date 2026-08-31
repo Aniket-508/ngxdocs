@@ -81,7 +81,7 @@ export function createPreviewPlan(
     include: config.include ?? ["**/*.md", "**/*.mdx"],
     port,
     root,
-    title: config.title ?? "ngxdocs preview",
+    title: config.title ?? "Ngxdocs preview",
     url: `http://${host}:${port}`,
   };
 }

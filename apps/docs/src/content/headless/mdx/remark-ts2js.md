@@ -1,11 +1,11 @@
 ---
 title: "Remark TypeScript to JavaScript"
-description: "Remark TypeScript to JavaScript for Angular and Analog projects built with ngxdocs."
+description: "Remark TypeScript to JavaScript for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Remark TypeScript to JavaScript for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Remark TypeScript to JavaScript for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

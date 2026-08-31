@@ -1,11 +1,11 @@
 ---
 title: "Translations"
-description: "Translations for Angular and Analog projects built with ngxdocs."
+description: "Translations for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Translations for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Translations for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

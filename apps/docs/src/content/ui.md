@@ -16,4 +16,4 @@ The docs, glass, notebook, and flux entry points share the same source and navig
 
 ## Styling
 
-Import `ngxdocs-ui/styles.css` for structural styles and `ngxdocs-ui/themes.css` for the built-in theme variables. Applications can override the CSS custom properties without forking components.
+Import `ngxdocs-ui/css/spartan.css` to load the structural styles and Spartan variable bridge. The complete shell and every UI component consume the same `--background`, `--foreground`, `--card`, `--primary`, `--muted`, `--accent`, `--border`, `--ring`, and `--radius` contract, so a generated theme can replace the palette without forking components.

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 import { RouterLink } from "@angular/router";
 import { NgIcon, provideIcons } from "@ng-icons/core";
 import {
@@ -10,6 +10,8 @@ import {
   lucidePalette,
   lucideSearch,
 } from "@ng-icons/lucide";
+
+import { DocSeo } from "../seo";
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,7 +57,7 @@ import {
 
         <div
           class="landing-product-preview"
-          aria-label="ngxdocs documentation interface preview"
+          aria-label="Ngxdocs documentation interface preview"
         >
           <div class="landing-preview-topbar">
             <div class="landing-preview-brand">
@@ -65,7 +67,7 @@ import {
                 width="22"
                 height="22"
               />
-              <strong>ngxdocs</strong>
+              <strong>Ngxdocs</strong>
             </div>
             <div class="landing-preview-search">
               <ng-icon name="lucideSearch" size="13" aria-hidden="true" />
@@ -77,7 +79,7 @@ import {
           <div class="landing-preview-grid">
             <aside class="landing-preview-sidebar" aria-hidden="true">
               <span class="is-active">Quick Start</span>
-              <span>What is ngxdocs?</span>
+              <span>What is Ngxdocs?</span>
               <span>Comparisons</span>
               <strong>Writing</strong>
               <span>Page conventions</span>
@@ -98,7 +100,7 @@ import {
               </div>
               <hr />
               <p>
-                ngxdocs combines a framework-agnostic content model with
+                Ngxdocs combines a framework-agnostic content model with
                 Angular-native components and a polished default theme.
               </p>
               <div class="landing-preview-callout">
@@ -108,14 +110,14 @@ import {
                   injection.</span
                 >
               </div>
-              <h3>Why ngxdocs?</h3>
+              <h3>Why Ngxdocs?</h3>
               <div class="landing-preview-lines">
                 <span></span><span></span><span></span>
               </div>
             </article>
             <aside class="landing-preview-toc" aria-hidden="true">
               <strong>On this page</strong>
-              <span class="is-active">Why ngxdocs?</span>
+              <span class="is-active">Why Ngxdocs?</span>
               <span>Architecture</span>
               <span>Where to go next</span>
             </aside>
@@ -179,7 +181,7 @@ import {
             <ng-icon name="lucideArrowRight" size="14" aria-hidden="true" />
           </a>
         </div>
-        <div class="landing-stack" aria-label="ngxdocs package layers">
+        <div class="landing-stack" aria-label="Ngxdocs package layers">
           @for (layer of layers; track layer.name; let index = $index) {
             <div class="landing-stack-card" [style.--stack-index]="index">
               <span>0{{ index + 1 }}</span>
@@ -211,6 +213,12 @@ import {
   `,
 })
 export default class HomePage {
+  private readonly seo = inject(DocSeo);
+
+  constructor() {
+    this.seo.applyHome();
+  }
+
   readonly features = [
     {
       description:

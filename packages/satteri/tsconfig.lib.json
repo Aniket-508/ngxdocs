@@ -13,8 +13,8 @@
       "@ngxdocs/local-md/client": [
         "dist/packages/local-md/types/ngxdocs-local-md-client.d.ts"
       ],
-      "@ngxdocs/local-md/dev/react-client": [
-        "dist/packages/local-md/types/ngxdocs-local-md-dev-react-client.d.ts"
+      "@ngxdocs/local-md/dev/angular-client": [
+        "dist/packages/local-md/types/ngxdocs-local-md-dev-angular-client.d.ts"
       ],
       "@ngxdocs/local-md/dev/vite": [
         "dist/packages/local-md/types/ngxdocs-local-md-dev-vite.d.ts"

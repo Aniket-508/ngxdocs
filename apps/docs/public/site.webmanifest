@@ -1,0 +1,17 @@
+{
+  "name": "Ngxdocs",
+  "short_name": "Ngxdocs",
+  "description": "A complete Angular-native documentation framework powered by Analog.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

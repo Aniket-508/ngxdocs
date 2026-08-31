@@ -240,7 +240,7 @@ export function formatEvalReport(
     return JSON.stringify(report, null, 2);
   }
   return [
-    "# ngxdocs evaluation report",
+    "# Ngxdocs evaluation report",
     "",
     `Score: **${report.score}%** · ${report.passed} passed · ${report.failed} failed`,
     "",

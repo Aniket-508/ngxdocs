@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/shared",
   "version": "0.1.0",
-  "description": "Shared filesystem, package, and serialization utilities for ngxdocs build tooling.",
+  "description": "Shared filesystem, package, and serialization utilities for Ngxdocs build tooling.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

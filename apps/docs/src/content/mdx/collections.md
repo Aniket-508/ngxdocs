@@ -1,11 +1,11 @@
 ---
 title: "Collections"
-description: "Collections for Angular and Analog projects built with ngxdocs."
+description: "Collections for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Collections for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Collections for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

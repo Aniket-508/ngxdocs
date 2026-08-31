@@ -1,11 +1,11 @@
 ---
 title: "Typegen"
-description: "Typegen for Angular and Analog projects built with ngxdocs."
+description: "Typegen for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Typegen for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Typegen for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

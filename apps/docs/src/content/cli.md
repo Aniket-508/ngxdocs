@@ -1,10 +1,10 @@
 ---
 title: CLI
-description: "Create, inspect, and maintain ngxdocs applications."
+description: "Create, inspect, and maintain Ngxdocs applications."
 lastUpdated: "2026-08-09"
 ---
 
-The ngxdocs command-line packages automate project creation and repeatable authoring tasks.
+The Ngxdocs command-line packages automate project creation and repeatable authoring tasks.
 
 ## Create an application
 

@@ -1,16 +1,33 @@
 ---
 title: "OG Image Generation"
-description: "Connect OG Image Generation to an Angular and Analog documentation project."
+description: "Generate dynamic social cards for Angular documentation with Satori or Takumi."
+lastUpdated: "2026-08-10"
 ---
 
-## Overview
+Ngxdocs provides renderer-neutral Open Graph templates and two server-side image adapters. Both produce 1200×630 cards from the same title, description, brand, colors, and path.
 
-Connect OG Image Generation to an Angular and Analog documentation project. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+## Choose a renderer
 
-## Package
+- `@ngxdocs/base-ui/og` renders the template with Satori and converts its SVG output to PNG with Resvg. Supply at least one TTF, OTF, or WOFF font.
+- `@ngxdocs/base-ui/og/takumi` renders PNG or WebP directly. It is the default used by this documentation site.
 
-Install or import the feature from `ngxdocs-core`. Public APIs remain framework-native and tree-shakeable.
+Both entry points export `generateOgImageResponse()`, `renderOgImage()`, `createOgImageElement()`, and the shared `OgImageOptions` type.
 
-## In this documentation
+## Metadata
 
-Use the sidebar to continue through related configuration, authoring, and integration pages.
+`DocSeo` assigns every documentation page a canonical image URL such as `/api/og/docs/quick-start.webp`. Analog exposes files in `src/server/routes` under `/api` by default. Ngxdocs also emits image type, size, and alt metadata for Open Graph and Twitter cards.
+
+Set `ogImage` in frontmatter to override the generated card for one page:
+
+```yaml
+---
+title: Deployment
+description: Deploy an Ngxdocs site.
+ogImage: /img/deployment-card.webp
+imageAlt: Ngxdocs deployment providers
+---
+```
+
+## Static and server deployments
+
+Analog can execute these endpoints at request time on a server deployment. Static deployments add every OG endpoint to `prerender.routes`, so the same dynamic templates become deployable image files during generation.

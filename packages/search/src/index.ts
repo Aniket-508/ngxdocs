@@ -105,7 +105,7 @@ export function createStaticSearchClient(index: SearchIndex): SearchClient {
   };
 }
 
-/** SDK-compatible Algolia adapter without coupling ngxdocs to a specific Algolia SDK version. */
+/** SDK-compatible Algolia adapter without coupling Ngxdocs to a specific Algolia SDK version. */
 export function createAlgoliaSearchClient<
   Hit extends RemoteSearchRecord = RemoteSearchRecord,
 >(options: AlgoliaSearchAdapterOptions<Hit>): SearchClient {
@@ -186,8 +186,8 @@ export function createMixedbreadSearchClient<
 }
 
 /**
- * Locale-aware in-memory server with the same entry point as Fumadocs'
- * FlexSearch integration. Applications can swap the implementation while
+ * Locale-aware in-memory FlexSearch server for Ngxdocs. Applications can swap
+ * the implementation while
  * preserving the SearchClient contract.
  */
 export function createFlexSearchServer(
@@ -414,7 +414,7 @@ function excerptFor(body: string, terms: readonly string[]): string {
   const lower = body.toLowerCase();
   const match = terms.reduce((best, term) => {
     const index = lower.indexOf(term);
-    return index === -1 ? best : best < 0 ? index : Math.min(best, index);
+    return index === -1 ? best : (best < 0 ? index : Math.min(best, index));
   }, -1);
   const start = Math.max(0, match - 45);
   const end = Math.min(body.length, start + 145);

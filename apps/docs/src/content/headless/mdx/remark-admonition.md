@@ -1,11 +1,11 @@
 ---
 title: "Remark Admonition"
-description: "Remark Admonition for Angular and Analog projects built with ngxdocs."
+description: "Remark Admonition for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Remark Admonition for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Remark Admonition for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

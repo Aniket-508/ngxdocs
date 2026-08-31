@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/tailwind",
   "version": "0.1.0",
-  "description": "Reusable Tailwind CSS typography and semantic theme utilities for ngxdocs.",
+  "description": "Reusable Tailwind CSS typography and semantic theme utilities for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -19,6 +19,7 @@
     "access": "public"
   },
   "dependencies": {
+    "@fastify/deepmerge": "^3.2.1",
     "postcss-selector-parser": "^7.1.5"
   },
   "peerDependencies": {

@@ -438,7 +438,7 @@ function websocketTextFrame(message: LocalContentProtocolMessage): Buffer {
   if (payload.length < 126) {
     return Buffer.concat([Buffer.from([0x81, payload.length]), payload]);
   }
-  if (payload.length <= 0xff_ff) {
+  if (payload.length <= 0xFF_FF) {
     const header = Buffer.allocUnsafe(4);
     header[0] = 0x81;
     header[1] = 126;
@@ -471,5 +471,5 @@ function isWithin(parent: string, file: string): boolean {
 }
 
 function defaultErrorHandler(error: unknown, file: string): void {
-  console.error(`[ngxdocs] Failed to parse ${file}`, error);
+  console.error(`[Ngxdocs] Failed to parse ${file}`, error);
 }

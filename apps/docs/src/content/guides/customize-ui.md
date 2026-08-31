@@ -1,11 +1,11 @@
 ---
 title: "Customize UI"
-description: "Customize UI for Angular and Analog projects built with ngxdocs."
+description: "Customize UI for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Customize UI for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Customize UI for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

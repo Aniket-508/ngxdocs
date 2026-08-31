@@ -1,10 +1,10 @@
 # Contributing Guide
 
-Thank you for your interest in contributing to ngxdocs. This guide explains how to propose changes and run the project locally.
+Thank you for your interest in contributing to Ngxdocs. This guide explains how to propose changes and run the project locally.
 
 ## Guidelines
 
-ngxdocs is an [Nx](https://nx.dev/) monorepo managed with [pnpm](https://pnpm.io/) and released with [Tegami](https://tegami.fuma-nama.dev/).
+Ngxdocs is an [Nx](https://nx.dev/) monorepo managed with [pnpm](https://pnpm.io/) and released with [Tegami](https://tegami.fuma-nama.dev/).
 
 ### Before submitting
 

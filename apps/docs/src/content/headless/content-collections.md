@@ -1,11 +1,11 @@
 ---
 title: "Content Collections"
-description: "Content Collections for Angular and Analog projects built with ngxdocs."
+description: "Content Collections for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Content Collections for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Content Collections for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

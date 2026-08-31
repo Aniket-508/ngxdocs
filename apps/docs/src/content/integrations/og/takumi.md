@@ -1,16 +1,36 @@
 ---
 title: "Takumi"
-description: "Connect Takumi to an Angular and Analog documentation project."
+description: "Render fast WebP or PNG Open Graph cards from an Analog server route."
+lastUpdated: "2026-08-10"
 ---
 
-## Overview
+Takumi renders the shared Ngxdocs card directly to encoded image bytes. It supports WebP and PNG without a browser or an intermediate SVG rasterization step.
 
-Connect Takumi to an Angular and Analog documentation project. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+## Create an Analog route
 
-## Package
+Install `takumi-js`, then add a catch-all server route:
 
-Install or import the feature from `ngxdocs-core`. Public APIs remain framework-native and tree-shakeable.
+```ts
+// src/server/routes/og/[...slug].get.ts
+import { generateOgImageResponse } from "@ngxdocs/base-ui/og/takumi";
+import { defineEventHandler, getRouterParam } from "h3";
 
-## In this documentation
+export default defineEventHandler((event) =>
+  generateOgImageResponse({
+    title: getRouterParam(event, "slug") ?? "Documentation",
+    description: "Angular-native documentation powered by Analog.",
+    siteName: "Ngxdocs",
+    path: "ngxdocs.dev/docs",
+    format: "webp",
+    quality: 88,
+  })
+);
+```
 
-Use the sidebar to continue through related configuration, authoring, and integration pages.
+The response includes the correct `image/webp` content type and revalidation cache headers. Use `format: "png"` when a platform requires PNG.
+
+With Analog's default API prefix, this route is available at `/api/og/:slug`.
+
+## Use a custom template
+
+`createOgImageElement()` returns a renderer-neutral element tree. Pass it to Takumi's `render()` or `ImageResponse` when you need to add custom layers while keeping the Ngxdocs visual foundation.

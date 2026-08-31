@@ -1,11 +1,11 @@
 ---
 title: "Orama"
-description: "Orama for Angular and Analog projects built with ngxdocs."
+description: "Orama for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Orama for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Orama for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

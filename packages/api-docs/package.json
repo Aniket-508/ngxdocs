@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/api-docs",
   "version": "0.1.0",
-  "description": "Shared JSON Schema utilities and Angular API documentation components for ngxdocs.",
+  "description": "Shared JSON Schema utilities and Angular API documentation components for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

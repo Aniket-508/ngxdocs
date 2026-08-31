@@ -101,6 +101,5 @@ describe("defineDocs", () => {
       },
     ]);
     expect(docsStore(pages, meta).toNgxdocsSource()).toEqual(source);
-    expect(docsStore(pages, meta).toFumadocsSource()).toEqual(source);
   });
 });

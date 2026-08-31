@@ -10,9 +10,9 @@ const terminal = createInterface({ input: stdin, output: stdout });
 name ||= await terminal.question("Project name: ");
 const template = args.includes("--api")
   ? "api"
-  : args.includes("--blog")
+  : (args.includes("--blog")
     ? "blog"
-    : "docs";
+    : "docs");
 const packageManager = args.includes("--npm")
   ? "npm"
   : args.includes("--yarn")

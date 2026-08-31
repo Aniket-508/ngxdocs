@@ -208,7 +208,7 @@ docs-footer {
   border-radius: 0.3rem;
   background: var(--bg, #fff);
   color: var(--fg-subtle, #98a2b3);
-  font-family: inherit;
+  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.62rem;
 }
 .ngxdocs-search-backdrop {
@@ -262,7 +262,7 @@ docs-footer {
   border: 1px solid var(--ngxdocs-border);
   border-radius: 0.35rem;
   background: var(--bg-subtle, #f8fafc);
-  font-family: inherit;
+  font-family: var(--font-mono, ui-monospace, monospace);
   font-size: 0.62rem;
 }
 .ngxdocs-search-results {
@@ -1241,16 +1241,17 @@ docs-footer {
   }
 }
 
-/* Blume-compatible Angular authoring primitives */
+/* Angular authoring primitives */
 .ngxdocs-badge {
-  --badge-color: var(--fg-muted, #52525b);
+  --badge-color: var(--ngxdocs-badge-color, var(--fg-muted, #52525b));
   --badge-bg: var(--bg-subtle, #f4f4f5);
   display: inline-flex;
   align-items: center;
   width: fit-content;
+  gap: 0.25rem;
   padding: 0.16rem 0.5rem;
   border: 1px solid color-mix(in srgb, var(--badge-color) 30%, transparent);
-  border-radius: 999px;
+  border-radius: 0.375rem;
   color: var(--badge-color);
   background: color-mix(in srgb, var(--badge-color) 9%, var(--badge-bg));
   font-size: 0.72rem;
@@ -1259,9 +1260,6 @@ docs-footer {
 }
 .ngxdocs-badge[data-variant="accent"] {
   --badge-color: var(--brand, #c8173b);
-}
-.ngxdocs-badge[data-variant="info"] {
-  --badge-color: #2563eb;
 }
 .ngxdocs-badge[data-variant="success"] {
   --badge-color: #15803d;
@@ -1272,15 +1270,41 @@ docs-footer {
 .ngxdocs-badge[data-variant="danger"] {
   --badge-color: #dc2626;
 }
-.ngxdocs-badge[data-variant="neutral"] {
-  --badge-color: #71717a;
+.ngxdocs-badge[data-color="blue"] {
+  --badge-color: #2563eb;
+}
+.ngxdocs-badge[data-color="purple"] {
+  --badge-color: #7c3aed;
+}
+.ngxdocs-badge[data-color="yellow"] {
+  --badge-color: #a16207;
+}
+.ngxdocs-badge[data-shape="pill"] {
+  border-radius: 999px;
+}
+.ngxdocs-badge[data-size="xs"] {
+  padding: 0.05rem 0.375rem;
+  font-size: 0.625rem;
+}
+.ngxdocs-badge[data-size="sm"] {
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+}
+.ngxdocs-badge[data-size="lg"] {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.875rem;
+}
+.ngxdocs-badge[data-stroke="true"] {
+  background: transparent;
+}
+.ngxdocs-badge[aria-disabled="true"] {
+  opacity: 0.5;
 }
 
 .ngxdocs-expandable,
 .ngxdocs-panel,
 .ngxdocs-diff,
-.ngxdocs-prompt,
-.ngxdocs-live-embed {
+.ngxdocs-prompt {
   display: block;
   margin-block: 1.25rem;
   border: 1px solid var(--border, #e4e4e7);
@@ -1288,11 +1312,27 @@ docs-footer {
   background: var(--bg-elevated, #fff);
   overflow: clip;
 }
-.ngxdocs-expandable summary {
+.ngxdocs-expandable [brnCollapsibleTrigger] {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 0;
+  color: inherit;
+  background: transparent;
   padding: 0.8rem 1rem;
   font-weight: 600;
   cursor: pointer;
+  text-align: start;
   user-select: none;
+}
+.ngxdocs-expandable-chevron {
+  transition: transform 150ms ease;
+}
+.ngxdocs-expandable
+  [brnCollapsible][data-state="open"]
+  .ngxdocs-expandable-chevron {
+  transform: rotate(180deg);
 }
 .ngxdocs-expandable-content,
 .ngxdocs-panel-content {
@@ -1363,15 +1403,13 @@ docs-footer {
 }
 
 .ngxdocs-tiles,
-.ngxdocs-api-cards,
 .ngxdocs-color-swatches {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.8rem;
   margin-block: 1.25rem;
 }
-.ngxdocs-tile,
-.ngxdocs-api-card {
+.ngxdocs-tile {
   display: block;
   min-width: 0;
   border: 1px solid var(--border, #e4e4e7);
@@ -1382,8 +1420,7 @@ docs-footer {
     background 140ms ease,
     transform 140ms ease;
 }
-.ngxdocs-tile:hover,
-.ngxdocs-api-card:hover {
+.ngxdocs-tile:hover {
   border-color: color-mix(
     in srgb,
     var(--brand, #c8173b) 45%,
@@ -1392,8 +1429,7 @@ docs-footer {
   background: var(--bg-subtle, #f7f7f8);
   transform: translateY(-1px);
 }
-.ngxdocs-tile-inner,
-.ngxdocs-api-card > a {
+.ngxdocs-tile-inner {
   display: flex;
   min-height: 100%;
   gap: 0.8rem;
@@ -1407,57 +1443,27 @@ docs-footer {
   align-items: flex-start;
   color: var(--brand, #c8173b);
 }
-.ngxdocs-tile-copy,
-.ngxdocs-api-card > a {
+.ngxdocs-tile-copy {
   min-width: 0;
 }
 .ngxdocs-tile-copy,
-.ngxdocs-api-card > a,
 .ngxdocs-color-swatch-copy {
   flex-direction: column;
 }
 .ngxdocs-tile-copy {
   display: flex;
 }
-.ngxdocs-tile-copy span,
-.ngxdocs-api-card small {
+.ngxdocs-tile-copy span {
   margin-top: 0.2rem;
   color: var(--fg-muted, #71717a);
   font-size: 0.82rem;
   line-height: 1.45;
 }
-.ngxdocs-api-card > a > span {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-.ngxdocs-api-card code[data-method] {
-  padding: 0.16rem 0.4rem;
-  border-radius: 0.3rem;
-  color: #2563eb;
-  background: color-mix(in srgb, #2563eb 10%, transparent);
-  font-size: 0.67rem;
-  font-weight: 700;
-}
-.ngxdocs-api-card code[data-method="get"] {
-  color: #15803d;
-  background: color-mix(in srgb, #15803d 10%, transparent);
-}
-.ngxdocs-api-card code[data-method="delete"] {
-  color: #dc2626;
-  background: color-mix(in srgb, #dc2626 10%, transparent);
-}
-.ngxdocs-api-card code[data-method="put"],
-.ngxdocs-api-card code[data-method="patch"] {
-  color: #b45309;
-  background: color-mix(in srgb, #b45309 10%, transparent);
-}
-
 .ngxdocs-prompt {
   padding: 0.85rem;
 }
-.ngxdocs-prompt > p {
+.ngxdocs-prompt-body > p {
+  flex: 1;
   margin: 0 0 0.55rem;
   color: var(--fg-muted, #71717a);
   font-size: 0.8rem;
@@ -1466,22 +1472,35 @@ docs-footer {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.7rem 0.75rem;
-  border-radius: 0.5rem;
-  background: var(--code-bg, #f6f8fa);
+  justify-content: space-between;
+  padding: 0.25rem;
 }
-.ngxdocs-prompt-body code {
-  min-width: 0;
-  flex: 1;
-  overflow-wrap: anywhere;
+.ngxdocs-prompt-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
 }
-.ngxdocs-prompt-body button {
-  padding: 0.3rem 0.55rem;
+.ngxdocs-prompt-actions button,
+.ngxdocs-prompt-actions a {
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.4rem 0.7rem;
   border: 1px solid var(--border, #e4e4e7);
   border-radius: 0.4rem;
   color: var(--fg, #18181b);
   background: var(--bg-elevated, #fff);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-decoration: none;
   cursor: pointer;
+}
+.ngxdocs-prompt-actions button {
+  color: var(--primary-foreground, #fff);
+  border-color: var(--primary, var(--brand, #c8173b));
+  background: var(--primary, var(--brand, #c8173b));
 }
 .ngxdocs-visibility[data-visibility="agents"] {
   display: none;
@@ -1502,34 +1521,40 @@ docs-footer {
   border: 0;
   border-radius: 0;
 }
-.ngxdocs-diff-line {
+.ngxdocs-diff-line,
+.ngxdocs-diff-generated-line {
   position: relative;
   display: block;
   min-height: 1.45rem;
   padding-inline: 3rem 1rem;
   white-space: pre-wrap;
 }
-.ngxdocs-diff-line::before {
+.ngxdocs-diff-line::before,
+.ngxdocs-diff-generated-line::before {
   position: absolute;
   left: 0.65rem;
   width: 1.8rem;
   color: var(--fg-subtle, #a1a1aa);
-  content: attr(data-line);
+  content: attr(data-new-line);
   text-align: right;
 }
-.ngxdocs-diff-line[data-type="addition"] {
+.ngxdocs-diff-line[data-type="addition"],
+.ngxdocs-diff-generated-line[data-type="addition"] {
   background: color-mix(in srgb, #22c55e 12%, transparent);
 }
-.ngxdocs-diff-line[data-type="addition"]::after {
+.ngxdocs-diff-line[data-type="addition"]::after,
+.ngxdocs-diff-generated-line[data-type="addition"]::after {
   position: absolute;
   left: 2.65rem;
   color: #16a34a;
   content: "+";
 }
-.ngxdocs-diff-line[data-type="deletion"] {
+.ngxdocs-diff-line[data-type="deletion"],
+.ngxdocs-diff-generated-line[data-type="deletion"] {
   background: color-mix(in srgb, #ef4444 12%, transparent);
 }
-.ngxdocs-diff-line[data-type="deletion"]::after {
+.ngxdocs-diff-line[data-type="deletion"]::after,
+.ngxdocs-diff-generated-line[data-type="deletion"]::after {
   position: absolute;
   left: 2.65rem;
   color: #dc2626;
@@ -1550,8 +1575,7 @@ docs-footer {
   aspect-ratio: 16 / 9;
   background: #09090b;
 }
-.ngxdocs-embed-frame iframe,
-.ngxdocs-live-embed iframe {
+.ngxdocs-embed-frame iframe {
   width: 100%;
   height: 100%;
   display: block;
@@ -1562,9 +1586,6 @@ docs-footer {
   color: var(--fg-muted, #71717a);
   font-size: 0.8rem;
   text-align: center;
-}
-.ngxdocs-live-embed {
-  min-height: 20rem;
 }
 .ngxdocs-mermaid-output {
   overflow-x: auto;
@@ -1650,85 +1671,9 @@ docs-footer {
   font-size: 0.78rem;
 }
 
-.ngxdocs-footnotes {
-  display: block;
-  margin-block-start: 3rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--border, #e4e4e7);
-  color: var(--fg-muted, #71717a);
-  font-size: 0.875rem;
-}
-.ngxdocs-footnotes h2 {
-  color: var(--fg, #18181b);
-  font-size: 1rem;
-}
-.ngxdocs-footnotes ol {
-  display: grid;
-  gap: 0.5rem;
-  padding-inline-start: 1.5rem;
-}
-.ngxdocs-footnote {
-  display: list-item;
-}
-.ngxdocs-footnote-backlink {
-  margin-inline-start: 0.35rem;
-  text-decoration: none;
-}
-
-.ngxdocs-breadcrumb ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.ngxdocs-breadcrumb-item li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  color: var(--fg-muted, #71717a);
-  font-size: 0.78rem;
-}
-.ngxdocs-breadcrumb-item:not(:last-child) li::after {
-  color: var(--fg-subtle, #a1a1aa);
-  content: "/";
-}
-.ngxdocs-breadcrumb-item [aria-current="page"] {
-  color: var(--fg, #18181b);
-}
-
-.ngxdocs-deprecation-notice,
-.ngxdocs-beta-notice {
-  display: flex;
-  gap: 0.7rem;
-  margin-block: 1.25rem;
-  padding: 0.8rem 0.9rem;
-  border: 1px solid color-mix(in srgb, #f59e0b 35%, var(--border, #e4e4e7));
-  border-radius: 0.65rem;
-  background: color-mix(in srgb, #f59e0b 8%, var(--bg-elevated, #fff));
-  font-size: 0.88rem;
-}
-.ngxdocs-beta-notice {
-  border-color: color-mix(in srgb, #8b5cf6 35%, var(--border, #e4e4e7));
-  background: color-mix(in srgb, #8b5cf6 8%, var(--bg-elevated, #fff));
-}
-.ngxdocs-deprecation-notice a,
-.ngxdocs-beta-notice a {
-  color: var(--link, #b61535);
-  font-weight: 600;
-}
-.ngxdocs-comments:not(:empty) {
-  display: block;
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--border, #e4e4e7);
-}
-
 @media (max-width: 680px) {
   .ngxdocs-columns,
   .ngxdocs-tiles,
-  .ngxdocs-api-cards,
   .ngxdocs-color-swatches {
     grid-template-columns: 1fr;
   }
@@ -1740,7 +1685,6 @@ docs-footer {
   .ngxdocs-doc-toc-rail,
   .ngxdocs-mobile-toc,
   .ngxdocs-page-actions,
-  .ngxdocs-comments,
   .ngxdocs-runtime-integrations,
   .code-copy-btn {
     display: none !important;
@@ -1780,19 +1724,67 @@ docs-footer {
 }
 
 .ngxdocs-callout {
-  padding: 1rem 1.125rem;
-  border-left-width: 4px;
+  --ngxdocs-callout-color: #3b82f6;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-block: 1rem;
+  padding: 0.75rem 0.75rem 0.75rem 0.25rem;
+  background: var(--color-fd-card, var(--ngxdocs-surface));
+  color: var(--color-fd-card-foreground, var(--fg));
+  font-size: 0.875rem;
+  line-height: 1.5;
+  box-shadow:
+    0 4px 6px -1px color-mix(in srgb, #000 8%, transparent),
+    0 2px 4px -2px color-mix(in srgb, #000 8%, transparent);
+}
+.ngxdocs-callout[data-type="note"],
+.ngxdocs-callout[data-type="info"] {
+  --ngxdocs-callout-color: #3b82f6;
 }
 .ngxdocs-callout[data-type="tip"] {
-  border-left-color: #10b981;
+  --ngxdocs-callout-color: #10b981;
 }
-.ngxdocs-callout[data-type="warning"],
+.ngxdocs-callout[data-type="warning"] {
+  --ngxdocs-callout-color: #f59e0b;
+}
 .ngxdocs-callout[data-type="caution"] {
-  border-left-color: #f59e0b;
+  --ngxdocs-callout-color: #ef4444;
+}
+.ngxdocs-callout-accent {
+  align-self: stretch;
+  width: 0.125rem;
+  flex: 0 0 auto;
+  border-radius: 0.125rem;
+  background: color-mix(in srgb, var(--ngxdocs-callout-color) 50%, transparent);
+}
+.ngxdocs-callout-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 auto;
+  margin-inline-end: -0.125rem;
+  color: var(--ngxdocs-callout-color);
+}
+.ngxdocs-callout-content {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 .ngxdocs-callout-title {
-  display: block;
-  margin-bottom: 0.35rem;
+  margin: 0 !important;
+  color: var(--color-fd-card-foreground, var(--fg));
+  font-weight: 500;
+}
+.ngxdocs-callout-description {
+  color: var(--color-fd-muted-foreground, var(--ngxdocs-muted));
+}
+.ngxdocs-callout-description > :first-child {
+  margin-top: 0;
+}
+.ngxdocs-callout-description > :last-child {
+  margin-bottom: 0;
 }
 
 .ngxdocs-cards {

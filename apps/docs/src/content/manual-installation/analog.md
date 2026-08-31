@@ -1,12 +1,12 @@
 ---
 title: Analog
-description: "Connect the ngxdocs shell to Analog file-based routes."
+description: "Connect the Ngxdocs shell to Analog file-based routes."
 lastUpdated: "2026-08-09"
 ---
 
 ## Create the docs layout
 
-Add `src/app/pages/docs.page.ts` and render the ngxdocs layout around Analog's child route outlet.
+Add `src/app/pages/docs.page.ts` and render the Ngxdocs layout around Analog's child route outlet.
 
 ```ts
 import { Component } from "@angular/core";
@@ -28,7 +28,7 @@ export default class DocsLayoutPage {}
 
 Use `src/app/pages/docs/[...slug].page.ts` for documentation URLs. Resolve the route slug against the injected docs source, render the Markdown content, and pass the page tree to the sidebar and pagination components.
 
-The ngxdocs example application in this repository is a complete reference implementation of this route.
+The Ngxdocs example application in this repository is a complete reference implementation of this route.
 
 ## Server rendering
 

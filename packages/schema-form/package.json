@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/schema-form",
   "version": "0.1.0",
-  "description": "Path-aware data engine and Angular-native JSON Schema forms for ngxdocs playgrounds.",
+  "description": "Path-aware data engine and Angular-native JSON Schema forms for Ngxdocs playgrounds.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

@@ -1,7 +1,7 @@
 {
   "name": "ngxdocs-core",
   "version": "0.1.0",
-  "description": "Headless source, page-tree, configuration, and i18n primitives for ngxdocs.",
+  "description": "Headless source, page-tree, configuration, and i18n primitives for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -21,16 +21,11 @@
     "./content/toc": "./content/toc/src/index.ts",
     "./dynamic-link": "./dynamic-link/src/index.ts",
     "./framework": "./framework/src/index.ts",
-    "./framework/astro": "./framework/astro/src/index.ts",
-    "./framework/next": "./framework/next/src/index.ts",
-    "./framework/react-router": "./framework/react-router/src/index.ts",
-    "./framework/tanstack": "./framework/tanstack/src/index.ts",
-    "./framework/waku": "./framework/waku/src/index.ts",
+    "./framework/analog": "./framework/analog/src/index.ts",
     "./highlight": "./highlight/src/index.ts",
     "./highlight/client": "./highlight/client/src/index.ts",
     "./highlight/shiki": "./highlight/shiki/src/index.ts",
     "./highlight/shiki/full": "./highlight/shiki/full/src/index.ts",
-    "./highlight/shiki/react": "./highlight/shiki/react/src/index.ts",
     "./i18n": "./i18n/src/index.ts",
     "./i18n/middleware": "./i18n/middleware/src/index.ts",
     "./link": "./link/src/index.ts",
@@ -95,6 +90,7 @@
   },
   "peerDependencies": {
     "@angular/core": "^22.0.0",
+    "@angular/router": "^22.0.0",
     "rxjs": "^7.8.0"
   }
 }

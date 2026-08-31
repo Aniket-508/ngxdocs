@@ -1,10 +1,10 @@
 ---
 title: Quick Start
-description: "Create an Angular documentation site with ngxdocs and Analog."
+description: "Create an Angular documentation site with Ngxdocs and Analog."
 lastUpdated: "2026-08-09"
 ---
 
-ngxdocs is a documentation framework built for Angular. Analog provides the file-based routing, server rendering, and Vite toolchain; ngxdocs provides the content source, navigation, search, layouts, and authoring components.
+Ngxdocs is a documentation framework built for Angular. Analog provides the file-based routing, server rendering, and Vite toolchain; Ngxdocs provides the content source, navigation, search, layouts, and authoring components.
 
 ## Create a project
 
@@ -40,13 +40,13 @@ description: A short description used by search and page metadata.
 
 ## Start here
 
-Write regular Markdown. ngxdocs renders it inside the Angular docs layout.
+Write regular Markdown. Ngxdocs renders it inside the Angular docs layout.
 ```
 
 Then add `first-guide` to `src/content/guides/meta.json`. The page appears in the sidebar without changing an Angular component.
 
 ## Next steps
 
-- Read **What is ngxdocs** for the package architecture.
-- Use **Manual Installation** when adding ngxdocs to an existing Analog app.
+- Read **What is Ngxdocs** for the package architecture.
+- Use **Manual Installation** when adding Ngxdocs to an existing Analog app.
 - Open **Page Conventions** to learn the `meta.json` format.

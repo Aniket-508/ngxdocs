@@ -1,11 +1,11 @@
 ---
 title: "Negotiation"
-description: "Negotiation for Angular and Analog projects built with ngxdocs."
+description: "Negotiation for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Negotiation for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Negotiation for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

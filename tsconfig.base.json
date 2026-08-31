@@ -35,20 +35,8 @@
       "ngxdocs-core/content/toc": ["packages/core/content/toc/src/index.ts"],
       "ngxdocs-core/dynamic-link": ["packages/core/dynamic-link/src/index.ts"],
       "ngxdocs-core/framework": ["packages/core/framework/src/index.ts"],
-      "ngxdocs-core/framework/astro": [
-        "packages/core/framework/astro/src/index.ts"
-      ],
-      "ngxdocs-core/framework/next": [
-        "packages/core/framework/next/src/index.ts"
-      ],
-      "ngxdocs-core/framework/react-router": [
-        "packages/core/framework/react-router/src/index.ts"
-      ],
-      "ngxdocs-core/framework/tanstack": [
-        "packages/core/framework/tanstack/src/index.ts"
-      ],
-      "ngxdocs-core/framework/waku": [
-        "packages/core/framework/waku/src/index.ts"
+      "ngxdocs-core/framework/analog": [
+        "packages/core/framework/analog/src/index.ts"
       ],
       "ngxdocs-core/highlight": ["packages/core/highlight/src/index.ts"],
       "ngxdocs-core/highlight/client": [
@@ -59,9 +47,6 @@
       ],
       "ngxdocs-core/highlight/shiki/full": [
         "packages/core/highlight/shiki/full/src/index.ts"
-      ],
-      "ngxdocs-core/highlight/shiki/react": [
-        "packages/core/highlight/shiki/react/src/index.ts"
       ],
       "ngxdocs-core/i18n": ["packages/core/i18n/src/index.ts"],
       "ngxdocs-core/i18n/middleware": [
@@ -524,23 +509,11 @@
       "@ngxdocs/base-ui/og": ["packages/base-ui/og/src/index.ts"],
       "@ngxdocs/base-ui/og/takumi": ["packages/base-ui/og/takumi/src/index.ts"],
       "@ngxdocs/base-ui/page": ["packages/base-ui/page/src/index.ts"],
-      "@ngxdocs/base-ui/provider/astro": [
-        "packages/base-ui/provider/astro/src/index.ts"
+      "@ngxdocs/base-ui/provider/analog": [
+        "packages/base-ui/provider/analog/src/index.ts"
       ],
       "@ngxdocs/base-ui/provider/base": [
         "packages/base-ui/provider/base/src/index.ts"
-      ],
-      "@ngxdocs/base-ui/provider/next": [
-        "packages/base-ui/provider/next/src/index.ts"
-      ],
-      "@ngxdocs/base-ui/provider/react-router": [
-        "packages/base-ui/provider/react-router/src/index.ts"
-      ],
-      "@ngxdocs/base-ui/provider/tanstack": [
-        "packages/base-ui/provider/tanstack/src/index.ts"
-      ],
-      "@ngxdocs/base-ui/provider/waku": [
-        "packages/base-ui/provider/waku/src/index.ts"
       ],
       "@ngxdocs/base-ui/utils/use-copy-button": [
         "packages/base-ui/utils/use-copy-button/src/index.ts"
@@ -574,16 +547,16 @@
       "@ngxdocs/local-content/dev/ws": [
         "packages/local-content/dev/ws/src/index.ts"
       ],
-      "@ngxdocs/local-content/dev/ws/react": [
-        "packages/local-content/dev/ws/react/src/index.ts"
+      "@ngxdocs/local-content/dev/ws/angular": [
+        "packages/local-content/dev/ws/angular/src/index.ts"
       ],
       "@ngxdocs/local-content/dev/ws/server": [
         "packages/local-content/dev/ws/server/src/index.ts"
       ],
       "@ngxdocs/local-md": ["packages/local-md/src/index.ts"],
       "@ngxdocs/local-md/client": ["packages/local-md/client/src/index.ts"],
-      "@ngxdocs/local-md/dev/react-client": [
-        "packages/local-md/dev/react-client/src/index.ts"
+      "@ngxdocs/local-md/dev/angular-client": [
+        "packages/local-md/dev/angular-client/src/index.ts"
       ],
       "@ngxdocs/local-md/dev/vite": ["packages/local-md/dev/vite/src/index.ts"],
       "@ngxdocs/local-md/dev/ws": ["packages/local-md/dev/ws/src/index.ts"],
@@ -615,8 +588,8 @@
       "@ngxdocs/satteri/local-md/client": [
         "packages/satteri/local-md/client/src/index.ts"
       ],
-      "@ngxdocs/satteri/local-md/dev/react-client": [
-        "packages/satteri/local-md/dev/react-client/src/index.ts"
+      "@ngxdocs/satteri/local-md/dev/angular-client": [
+        "packages/satteri/local-md/dev/angular-client/src/index.ts"
       ],
       "@ngxdocs/satteri/local-md/dev/vite": [
         "packages/satteri/local-md/dev/vite/src/index.ts"
@@ -681,21 +654,20 @@
       ],
       "@ngxdocs/shadcn": ["packages/shadcn/src/index.ts"],
       "@ngxdocs/shadcn/commands": ["packages/shadcn/commands/src/index.ts"],
-      "@ngxdocs/shadcn/rsc": ["packages/shadcn/rsc/src/index.ts"],
+      "@ngxdocs/shadcn/snippets": ["packages/shadcn/snippets/src/index.ts"],
       "@ngxdocs/tailwind": ["packages/tailwind/src/index.ts"],
       "@ngxdocs/tailwind/typography": [
         "packages/tailwind/typography/src/index.ts"
       ],
       "@ngxdocs/story": ["packages/story/src/index.ts"],
       "@ngxdocs/story/i18n": ["packages/story/i18n/src/index.ts"],
-      "@ngxdocs/story/next": ["packages/story/next/src/index.ts"],
-      "@ngxdocs/story/next/client": ["packages/story/next/client/src/index.ts"],
+      "@ngxdocs/story/analog": ["packages/story/analog/src/index.ts"],
+      "@ngxdocs/story/analog/client": [
+        "packages/story/analog/client/src/index.ts"
+      ],
       "@ngxdocs/story/type-tree": ["packages/story/type-tree/src/index.ts"],
       "@ngxdocs/story/vite": ["packages/story/vite/src/index.ts"],
       "@ngxdocs/story/vite/client": ["packages/story/vite/client/src/index.ts"],
-      "@ngxdocs/story/webpack/story": [
-        "packages/story/webpack/story/src/index.ts"
-      ],
       "@ngxdocs/vite": ["packages/vite/src/index.ts"],
       "@ngxdocs/vite-data": ["packages/vite-data/src/index.ts"],
       "ngxdocs-ui": ["packages/ui/src/index.ts"],
@@ -705,8 +677,8 @@
       "ngxdocs-ui/components/banner": [
         "packages/ui/components/banner/src/index.ts"
       ],
-      "ngxdocs-ui/components/blume": [
-        "packages/ui/components/blume/src/index.ts"
+      "ngxdocs-ui/components/authoring": [
+        "packages/ui/components/authoring/src/index.ts"
       ],
       "ngxdocs-ui/components/callout": [
         "packages/ui/components/callout/src/index.ts"
@@ -939,16 +911,10 @@
       "ngxdocs-ui/og": ["packages/ui/og/src/index.ts"],
       "ngxdocs-ui/og/takumi": ["packages/ui/og/takumi/src/index.ts"],
       "ngxdocs-ui/page": ["packages/ui/page/src/index.ts"],
-      "ngxdocs-ui/provider/astro": ["packages/ui/provider/astro/src/index.ts"],
+      "ngxdocs-ui/provider/analog": [
+        "packages/ui/provider/analog/src/index.ts"
+      ],
       "ngxdocs-ui/provider/base": ["packages/ui/provider/base/src/index.ts"],
-      "ngxdocs-ui/provider/next": ["packages/ui/provider/next/src/index.ts"],
-      "ngxdocs-ui/provider/react-router": [
-        "packages/ui/provider/react-router/src/index.ts"
-      ],
-      "ngxdocs-ui/provider/tanstack": [
-        "packages/ui/provider/tanstack/src/index.ts"
-      ],
-      "ngxdocs-ui/provider/waku": ["packages/ui/provider/waku/src/index.ts"],
       "ngxdocs-ui/utils/get-sidebar-tabs": [
         "packages/ui/utils/get-sidebar-tabs/src/index.ts"
       ],
@@ -967,7 +933,7 @@
       "ngxdocs-mdx/bun": ["packages/mdx/bun/src/index.ts"],
       "ngxdocs-mdx/config": ["packages/mdx/config/src/index.ts"],
       "ngxdocs-mdx/macro": ["packages/mdx/macro/src/index.ts"],
-      "ngxdocs-mdx/next": ["packages/mdx/next/src/index.ts"],
+      "ngxdocs-mdx/analog": ["packages/mdx/analog/src/index.ts"],
       "ngxdocs-mdx/node": ["packages/mdx/node/src/index.ts"],
       "ngxdocs-mdx/node/_loader": ["packages/mdx/node/_loader/src/index.ts"],
       "ngxdocs-mdx/node/loader": ["packages/mdx/node/loader/src/index.ts"],
@@ -993,9 +959,6 @@
       ],
       "ngxdocs-mdx/runtime/types": ["packages/mdx/runtime/types/src/index.ts"],
       "ngxdocs-mdx/vite": ["packages/mdx/vite/src/index.ts"],
-      "ngxdocs-mdx/webpack/macro": ["packages/mdx/webpack/macro/src/index.ts"],
-      "ngxdocs-mdx/webpack/mdx": ["packages/mdx/webpack/mdx/src/index.ts"],
-      "ngxdocs-mdx/webpack/meta": ["packages/mdx/webpack/meta/src/index.ts"],
       "ngxdocs-openapi": ["packages/openapi/src/index.ts"],
       "ngxdocs-openapi/i18n": ["packages/openapi/i18n/src/index.ts"],
       "ngxdocs-openapi/playground/client": [
@@ -1040,9 +1003,6 @@
       "ngxdocs-obsidian/dev/vite": ["packages/obsidian/dev/vite/src/index.ts"],
       "ngxdocs-obsidian/dev/ws": ["packages/obsidian/dev/ws/src/index.ts"],
       "ngxdocs-obsidian/ui": ["packages/obsidian/ui/src/index.ts"],
-      "ngxdocs-obsidian/transform": [
-        "packages/obsidian/transform/src/index.ts"
-      ],
       "ngxdocs-preview": ["packages/preview/src/index.ts"],
       "ngxdocs-preview/config": ["packages/preview/config/src/index.ts"],
       "ngxdocs-python": ["packages/python/src/index.ts"],

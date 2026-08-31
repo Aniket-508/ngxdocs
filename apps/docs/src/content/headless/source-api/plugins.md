@@ -1,11 +1,11 @@
 ---
 title: "Plugins"
-description: "Plugins for Angular and Analog projects built with ngxdocs."
+description: "Plugins for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Plugins for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Plugins for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

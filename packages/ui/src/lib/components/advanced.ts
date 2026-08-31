@@ -26,35 +26,25 @@ import type { PageActionIconName } from "./page-action-icon";
 
 export const UI_COMPONENT_INVENTORY = [
   "accordion",
-  "api-card",
-  "api-cards",
   "auto-type-table",
   "banner",
   "badge",
-  "beta-notice",
-  "breadcrumb",
-  "breadcrumb-item",
   "changelog",
   "changelog-entry",
   "button",
   "callout",
   "card",
-  "code-sandbox",
   "code-block",
   "color-swatch",
   "color-swatches",
   "column",
   "columns",
   "collapsible",
-  "comments",
-  "deprecation-notice",
   "diff",
   "diff-line",
   "dynamic-code-block",
   "expandable",
   "files",
-  "footnote",
-  "footnotes",
   "github-info",
   "heading",
   "image-zoom",
@@ -66,7 +56,6 @@ export const UI_COMPONENT_INVENTORY = [
   "popover",
   "prompt",
   "scroll-area",
-  "stackblitz",
   "steps",
   "tabs",
   "tile",
@@ -90,7 +79,7 @@ export const themeNames = [
   "ocean",
   "purple",
   "ruby",
-  "shadcn",
+  "spartan",
   "solar",
   "vitepress",
 ] as const;
@@ -492,7 +481,7 @@ export class PageActions {
   ];
 
   promptUrl(baseUrl: string, parameter = "q"): string {
-    const prompt = `I'm looking at this ngxdocs documentation: ${this.resolvedPageUrl()}.
+    const prompt = `I'm looking at this Ngxdocs documentation: ${this.resolvedPageUrl()}.
 Help me understand how to use it. Be ready to explain concepts, give examples, or help debug based on it.
 `;
     return `${baseUrl}?${new URLSearchParams({ [parameter]: prompt })}`;

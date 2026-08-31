@@ -5,26 +5,25 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "@ngxdocs/local-content": fileURLToPath(
-        new URL("../local-content/src/index.ts", import.meta.url)
-      ),
+      // Keep subpaths before package-root aliases because Vite resolves
+      // String aliases in insertion order.
       "@ngxdocs/local-content/dev/vite": fileURLToPath(
         new URL("../local-content/dev/vite/src/index.ts", import.meta.url)
+      ),
+      "@ngxdocs/local-content/dev/ws/angular": fileURLToPath(
+        new URL("../local-content/dev/ws/angular/src/index.ts", import.meta.url)
       ),
       "@ngxdocs/local-content/dev/ws": fileURLToPath(
         new URL("../local-content/dev/ws/src/index.ts", import.meta.url)
       ),
-      "@ngxdocs/local-content/dev/ws/react": fileURLToPath(
-        new URL("../local-content/dev/ws/react/src/index.ts", import.meta.url)
-      ),
-      "@ngxdocs/local-md": fileURLToPath(
-        new URL("src/index.ts", import.meta.url)
+      "@ngxdocs/local-content": fileURLToPath(
+        new URL("../local-content/src/index.ts", import.meta.url)
       ),
       "@ngxdocs/local-md/client": fileURLToPath(
         new URL("client/src/index.ts", import.meta.url)
       ),
-      "@ngxdocs/local-md/dev/react-client": fileURLToPath(
-        new URL("dev/react-client/src/index.ts", import.meta.url)
+      "@ngxdocs/local-md/dev/angular-client": fileURLToPath(
+        new URL("dev/angular-client/src/index.ts", import.meta.url)
       ),
       "@ngxdocs/local-md/dev/vite": fileURLToPath(
         new URL("dev/vite/src/index.ts", import.meta.url)
@@ -40,6 +39,9 @@ export default defineConfig({
       ),
       "@ngxdocs/local-md/js/executor-virtual": fileURLToPath(
         new URL("js/executor-virtual/src/index.ts", import.meta.url)
+      ),
+      "@ngxdocs/local-md": fileURLToPath(
+        new URL("src/index.ts", import.meta.url)
       ),
       "ngxdocs-core": fileURLToPath(
         new URL("../core/src/index.ts", import.meta.url)

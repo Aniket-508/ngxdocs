@@ -1,4 +1,8 @@
-import { loadNgxdocsManifest, searchNgxdocsManifest } from "./index";
+import {
+  createNgxdocsMcpDiscovery,
+  loadNgxdocsManifest,
+  searchNgxdocsManifest,
+} from "./index";
 import type { NgxdocsManifest } from "./index";
 
 const manifest: NgxdocsManifest = {
@@ -27,7 +31,12 @@ describe("@ngxdocs/mcp-server", () => {
       })
     ).resolves.toEqual(manifest);
     expect(fetcher).toHaveBeenCalledWith(
-      "https://docs.example.com/agent-readability.json"
+      "https://docs.example.com/agent-readability.json",
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          accept: expect.stringContaining("application/json"),
+        }),
+      })
     );
   });
 
@@ -36,5 +45,16 @@ describe("@ngxdocs/mcp-server", () => {
     expect(searchNgxdocsManifest(manifest, "deployment")[0]?.title).toBe(
       "Deployment"
     );
+  });
+
+  it("publishes Streamable HTTP and stdio discovery metadata", () => {
+    expect(
+      createNgxdocsMcpDiscovery("https://docs.example.com", "/api/mcp")
+    ).toEqual({
+      description: "Search and read this Ngxdocs documentation site.",
+      endpoint: "https://docs.example.com/api/mcp",
+      name: "ngxdocs",
+      transports: ["streamable-http", "stdio"],
+    });
   });
 });

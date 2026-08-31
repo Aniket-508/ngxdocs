@@ -46,7 +46,7 @@ describe("@ngxdocs/vite", () => {
     });
   });
 
-  it("creates manifest, sitemap, llms, and broken-link plugins", async () => {
+  it("creates manifest, sitemap, llms, robots, and broken-link plugins", async () => {
     const root = await mkdtemp(join(tmpdir(), "ngxdocs-vite-suite-"));
     const contentDir = join(root, "content");
     await mkdir(contentDir);
@@ -69,6 +69,7 @@ describe("@ngxdocs/vite", () => {
       "ngxdocs:vite-data",
       "ngxdocs:sitemap",
       "ngxdocs:llms-txt",
+      "ngxdocs:robots-txt",
       "ngxdocs:broken-links",
     ]);
 
@@ -96,10 +97,56 @@ describe("@ngxdocs/vite", () => {
     expect(await readFile(join(root, "dist", "llms.txt"), "utf8")).toContain(
       "[Intro](https://example.com/docs/intro)"
     );
+
+    const robots = plugins.find(({ name }) => name === "ngxdocs:robots-txt");
+    if (typeof robots?.closeBundle !== "function") {
+      throw new Error("Missing robots hook");
+    }
+    await robots.closeBundle.call({ info() {} } as never);
+    expect(await readFile(join(root, "dist", "robots.txt"), "utf8")).toContain(
+      "Sitemap: https://example.com/sitemap.xml"
+    );
+  });
+
+  it("maps the root document correctly and emits complete sitemap alternates", async () => {
+    const root = await mkdtemp(join(tmpdir(), "ngxdocs-vite-seo-"));
+    const contentDir = join(root, "content");
+    const distDir = join(root, "dist");
+    await mkdir(contentDir);
+    await writeFile(
+      join(contentDir, "quick-start.md"),
+      "---\ntitle: Quick Start\n---\n\nStart here"
+    );
+    await writeFile(join(root, "package.json"), "{}");
+    const plugins = ngxdocsVitePlugin({
+      brokenLinks: false,
+      contentDir,
+      distDir,
+      llmsTxt: { docsRootSlug: "quick-start" },
+      manifest: false,
+      packageJsonPath: join(root, "package.json"),
+      siteName: "Example",
+      siteUrl: "https://example.com",
+      sitemap: { docsRootSlug: "quick-start" },
+    });
+    for (const plugin of plugins) {
+      if (typeof plugin.closeBundle === "function") {
+        await plugin.closeBundle.call({ info() {} } as never);
+      }
+    }
+    const sitemap = await readFile(join(distDir, "sitemap.xml"), "utf8");
+    expect(sitemap).toContain("<loc>https://example.com/</loc>");
+    expect(sitemap).toContain("<loc>https://example.com/docs</loc>");
+    expect(sitemap).not.toContain("/docs/quick-start");
+    expect(sitemap).toContain('hreflang="x-default"');
+    expect(sitemap).toContain("<lastmod>");
+    expect(await readFile(join(distDir, "llms.txt"), "utf8")).toContain(
+      "[Quick Start](https://example.com/docs)"
+    );
   });
 
   it("emits hosting headers, redirects, and the agent readability manifest", async () => {
-    const root = await mkdtemp(join(tmpdir(), "ngxdocs-vite-blume-"));
+    const root = await mkdtemp(join(tmpdir(), "ngxdocs-vite-build-"));
     const contentDir = join(root, "content");
     const distDir = join(root, "dist");
     await mkdir(contentDir);
@@ -117,6 +164,7 @@ describe("@ngxdocs/vite", () => {
       llmsTxt: false,
       packageJsonPath: join(root, "package.json"),
       redirects: { entries: [{ from: "/old/*", to: "/docs/:splat" }] },
+      rss: { siteDescription: "Latest Example documentation." },
       siteName: "Example",
       siteUrl: "https://example.com",
       sitemap: false,
@@ -140,5 +188,8 @@ describe("@ngxdocs/vite", () => {
       docs: [expect.objectContaining({ title: "Intro" })],
       name: "Example",
     });
+    expect(await readFile(join(distDir, "rss.xml"), "utf8")).toContain(
+      '<atom:link href="https://example.com/rss.xml"'
+    );
   });
 });

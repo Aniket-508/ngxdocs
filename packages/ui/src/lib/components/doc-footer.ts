@@ -95,7 +95,7 @@ export class DocTopActions {
         @if (choice()) {
           <div>
             <strong id="guide-feedback">Thanks for your feedback.</strong>
-            <p>It helps us improve the ngxdocs guides.</p>
+            <p>It helps us improve the Ngxdocs guides.</p>
           </div>
         } @else {
           <div>

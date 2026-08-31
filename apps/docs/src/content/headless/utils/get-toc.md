@@ -1,11 +1,11 @@
 ---
 title: "Get Table of Contents"
-description: "Get Table of Contents for Angular and Analog projects built with ngxdocs."
+description: "Get Table of Contents for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Get Table of Contents for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Get Table of Contents for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

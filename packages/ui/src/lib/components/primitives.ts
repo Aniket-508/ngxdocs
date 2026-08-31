@@ -10,7 +10,13 @@ import {
   signal,
 } from "@angular/core";
 import { NgIcon, provideIcons } from "@ng-icons/core";
-import { lucideCheck, lucideCopy } from "@ng-icons/lucide";
+import {
+  lucideCheck,
+  lucideCopy,
+  lucideInfo,
+  lucideLightbulb,
+  lucideTriangleAlert,
+} from "@ng-icons/lucide";
 import { BaseAccordion } from "@ngxdocs/base-ui";
 import {
   BrnTabs,
@@ -23,17 +29,40 @@ export type CalloutType = "note" | "info" | "tip" | "warning" | "caution";
 
 @Component({
   host: { "[attr.data-type]": "type()", class: "ngxdocs-callout" },
+  imports: [NgIcon],
+  providers: [
+    provideIcons({ lucideInfo, lucideLightbulb, lucideTriangleAlert }),
+  ],
   selector: "ngxdocs-callout",
   template: `
-    @if (title()) {
-      <strong class="ngxdocs-callout-title">{{ title() }}</strong>
-    }
-    <ng-content />
+    <span class="ngxdocs-callout-accent" aria-hidden="true"></span>
+    <ng-icon
+      class="ngxdocs-callout-icon"
+      [name]="iconName()"
+      aria-hidden="true"
+    />
+    <div class="ngxdocs-callout-content">
+      @if (title()) {
+        <p class="ngxdocs-callout-title">{{ title() }}</p>
+      }
+      <div class="ngxdocs-callout-description">
+        <ng-content />
+      </div>
+    </div>
   `,
 })
 export class Callout {
   readonly type = input<CalloutType>("note");
   readonly title = input<string>();
+  readonly iconName = computed(() => {
+    if (this.type() === "tip") {
+      return "lucideLightbulb";
+    }
+    if (this.type() === "warning" || this.type() === "caution") {
+      return "lucideTriangleAlert";
+    }
+    return "lucideInfo";
+  });
 }
 
 @Component({

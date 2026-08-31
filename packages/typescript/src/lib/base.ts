@@ -142,9 +142,9 @@ export async function createProject(
     options.tsconfigPath ??
     (existsSync("./tsconfig.json")
       ? "./tsconfig.json"
-      : existsSync("./tsconfig.base.json")
+      : (existsSync("./tsconfig.base.json")
         ? "./tsconfig.base.json"
-        : undefined);
+        : undefined));
   return new Project({
     skipAddingFilesFromTsConfig: true,
     tsConfigFilePath,
@@ -349,8 +349,8 @@ async function getDocEntry(
 
   for (const tag of tags) {
     switch (tag.name) {
-      case "fumadocsType": {
-        // Replace full type with @fumadocsType
+      case "ngxdocsType": {
+        // Replace the full type with @ngxdocsType.
         const match = /`(?<name>.+)`$/.exec(tag.text)?.[1];
         if (match) {
           entry.type = match;
@@ -365,7 +365,7 @@ async function getDocEntry(
         }
         break;
       }
-      case "fumadocsHref": {
+      case "ngxdocsHref": {
         // Add anchor to output property type
         const content = tag.text.trim();
         if (content.length > 0) {

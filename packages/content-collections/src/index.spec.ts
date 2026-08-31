@@ -49,7 +49,7 @@ describe("Content Collections adapter", () => {
     ]);
   });
 
-  it("creates a complete ngxdocs source", () => {
+  it("creates a complete Ngxdocs source", () => {
     const source = createContentCollectionSource(documents);
     expect(source.pages.map((page) => page.slug)).toEqual([
       "guides/install",

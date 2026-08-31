@@ -1,3 +1,4 @@
+import { deepmerge } from "@fastify/deepmerge";
 import parser from "postcss-selector-parser";
 import type { Pseudo } from "postcss-selector-parser";
 import plugin from "tailwindcss/plugin";
@@ -76,34 +77,7 @@ function configToCss(
   );
 }
 
-function dm(...values: unknown[]): Record<string, unknown> {
-  return values.reduce<Record<string, unknown>>(
-    (output, value) => mergeObjects(output, value as Record<string, unknown>),
-    {}
-  );
-}
-
-function mergeObjects(
-  left: Record<string, unknown>,
-  right: Record<string, unknown>
-): Record<string, unknown> {
-  const output = { ...left };
-  for (const [key, value] of Object.entries(right)) {
-    const previous = output[key];
-    if (Array.isArray(previous) && Array.isArray(value)) {
-      output[key] = [...previous, ...value];
-    } else if (isObject(previous) && isObject(value)) {
-      output[key] = mergeObjects(previous, value);
-    } else {
-      output[key] = value;
-    }
-  }
-  return output;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+const dm = deepmerge({ all: true });
 const parseSelector = parser();
 
 function commonTrailingPseudos(selector: string) {

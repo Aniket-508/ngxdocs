@@ -58,7 +58,7 @@ export default class AsyncApiPage {
     info: {
       description:
         "Live event-driven API documentation rendered by @ngxdocs/asyncapi.",
-      title: "ngxdocs events",
+      title: "Ngxdocs events",
       version: "1.0.0",
     },
     operations: {

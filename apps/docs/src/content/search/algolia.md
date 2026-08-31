@@ -1,11 +1,11 @@
 ---
 title: "Algolia"
-description: "Algolia for Angular and Analog projects built with ngxdocs."
+description: "Algolia for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Algolia for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Algolia for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

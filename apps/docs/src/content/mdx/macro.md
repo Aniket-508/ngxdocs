@@ -1,11 +1,11 @@
 ---
 title: "Macro"
-description: "Macro for Angular and Analog projects built with ngxdocs."
+description: "Macro for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Macro for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Macro for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

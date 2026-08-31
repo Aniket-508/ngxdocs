@@ -2,6 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { basename, dirname, relative, resolve } from "node:path";
 
 import frontMatter from "front-matter";
+import { Marked } from "marked";
 import { createSource } from "ngxdocs-core";
 import type {
   DocsContentFile,
@@ -80,7 +81,7 @@ export interface DocsTocEntry {
 }
 
 export interface ObsidianStructuredData {
-  headings: { id: string; content: string }[];
+  headings: { id: string; level: number; content: string }[];
   contents: { heading?: string; content: string }[];
 }
 
@@ -118,11 +119,12 @@ export function rendererFromSerialized(
     options.toc ??
     structuredData.headings.map((heading) => ({
       id: heading.id,
-      level: 2,
+      level: heading.level,
       title: heading.content,
     }));
+  const parser = new Marked();
   const renderSync = (): ObsidianRendererResult => ({
-    body: options.markdown,
+    body: parser.parse(options.markdown, { async: false }) as string,
     toc,
   });
   return {
@@ -147,7 +149,7 @@ function createObsidianStructuredData(
     const match = /^(#{1,6})\s+(.+)$/.exec(line);
     if (match) {
       heading = slug(match[2]);
-      headings.push({ content: match[2], id: heading });
+      headings.push({ content: match[2], id: heading, level: match[1].length });
     } else if (line.trim()) {
       contents.push({ content: line.trim(), heading });
     }

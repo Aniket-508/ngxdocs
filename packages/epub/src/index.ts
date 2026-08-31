@@ -61,7 +61,7 @@ function resolveCoverPath(
 }
 
 /**
- * Export an ngxdocs source to an EPUB 3 buffer.
+ * Export an Ngxdocs source to an EPUB 3 buffer.
  *
  * Pages follow their sidebar navigation order, with `source.pages` used as a
  * fallback for custom sources whose tree does not resolve to pages.

@@ -1,10 +1,10 @@
 ---
 title: Markdown
-description: "Author ngxdocs pages with frontmatter, headings, code, and Angular components."
+description: "Author Ngxdocs pages with frontmatter, headings, code, and Angular components."
 lastUpdated: "2026-08-09"
 ---
 
-ngxdocs uses Analog's content pipeline to load Markdown and AGX files. Standard Markdown remains the default authoring format.
+Ngxdocs uses Analog's content pipeline to load Markdown and AGX files. Standard Markdown remains the default authoring format.
 
 ## Frontmatter
 
@@ -13,7 +13,7 @@ Every page should declare a title and concise description.
 ```md
 ---
 title: Configure search
-description: Add local or hosted search to an ngxdocs site.
+description: Add local or hosted search to an Ngxdocs site.
 lastUpdated: "2026-08-09"
 ---
 ```
@@ -26,7 +26,7 @@ Second- and third-level headings become the page table of contents. Keep heading
 
 ## Code blocks
 
-Use fenced code blocks with a language identifier. ngxdocs enhances rendered blocks with syntax metadata and copy controls without requiring a client-only Markdown renderer.
+Use fenced code blocks with a language identifier. Ngxdocs enhances rendered blocks with syntax metadata and copy controls without requiring a client-only Markdown renderer.
 
 ## Angular-rich content
 

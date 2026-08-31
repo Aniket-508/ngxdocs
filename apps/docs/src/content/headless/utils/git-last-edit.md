@@ -1,11 +1,11 @@
 ---
 title: "Git Last Edit"
-description: "Git Last Edit for Angular and Analog projects built with ngxdocs."
+description: "Git Last Edit for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Git Last Edit for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Git Last Edit for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

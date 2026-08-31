@@ -50,9 +50,9 @@ export function typeNodeToSchema(node: TypeNode): SchemaFormSchema {
         type:
           typeof node.value === "boolean"
             ? "boolean"
-            : typeof node.value === "number"
+            : (typeof node.value === "number"
               ? "number"
-              : "string",
+              : "string"),
       };
     }
     case "boolean": {

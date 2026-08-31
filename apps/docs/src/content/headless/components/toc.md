@@ -1,11 +1,11 @@
 ---
 title: "Table of Contents"
-description: "Table of Contents for Angular and Analog projects built with ngxdocs."
+description: "Table of Contents for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Table of Contents for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Table of Contents for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

@@ -1,11 +1,11 @@
 ---
 title: "Home Layout"
-description: "Home Layout for Angular and Analog projects built with ngxdocs."
+description: "Home Layout for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Home Layout for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Home Layout for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

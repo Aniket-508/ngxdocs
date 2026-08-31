@@ -5,7 +5,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   resolve: {
     alias: {
-      "ngxdocs-mdx": fileURLToPath(new URL("src/index.ts", import.meta.url)),
+      // Vite resolves string aliases in insertion order, so subpaths must
+      // Precede parent and package-root aliases.
       "ngxdocs-mdx/bin": fileURLToPath(
         new URL("bin/src/index.ts", import.meta.url)
       ),
@@ -18,17 +19,17 @@ export default defineConfig({
       "ngxdocs-mdx/macro": fileURLToPath(
         new URL("macro/src/index.ts", import.meta.url)
       ),
-      "ngxdocs-mdx/next": fileURLToPath(
-        new URL("next/src/index.ts", import.meta.url)
-      ),
-      "ngxdocs-mdx/node": fileURLToPath(
-        new URL("node/src/index.ts", import.meta.url)
+      "ngxdocs-mdx/analog": fileURLToPath(
+        new URL("analog/src/index.ts", import.meta.url)
       ),
       "ngxdocs-mdx/node/_loader": fileURLToPath(
         new URL("node/_loader/src/index.ts", import.meta.url)
       ),
       "ngxdocs-mdx/node/loader": fileURLToPath(
         new URL("node/loader/src/index.ts", import.meta.url)
+      ),
+      "ngxdocs-mdx/node": fileURLToPath(
+        new URL("node/src/index.ts", import.meta.url)
       ),
       "ngxdocs-mdx/plugins/index-file": fileURLToPath(
         new URL("plugins/index-file/src/index.ts", import.meta.url)
@@ -60,15 +61,7 @@ export default defineConfig({
       "ngxdocs-mdx/vite": fileURLToPath(
         new URL("vite/src/index.ts", import.meta.url)
       ),
-      "ngxdocs-mdx/webpack/macro": fileURLToPath(
-        new URL("webpack/macro/src/index.ts", import.meta.url)
-      ),
-      "ngxdocs-mdx/webpack/mdx": fileURLToPath(
-        new URL("webpack/mdx/src/index.ts", import.meta.url)
-      ),
-      "ngxdocs-mdx/webpack/meta": fileURLToPath(
-        new URL("webpack/meta/src/index.ts", import.meta.url)
-      ),
+      "ngxdocs-mdx": fileURLToPath(new URL("src/index.ts", import.meta.url)),
     },
   },
   test: {

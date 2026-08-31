@@ -66,7 +66,7 @@ describe("TypeScript documentation generator", () => {
     const docs = await createGenerator().generateTypeTable({
       type: "{ enabled: boolean; count?: number }",
     });
-    expect(docs[0].name).toBe("$Fumadocs");
+    expect(docs[0].name).toBe("$Ngxdocs");
     expect(docs[0].entries.map((entry) => entry.name)).toEqual([
       "enabled",
       "count",

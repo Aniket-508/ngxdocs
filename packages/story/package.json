@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/story",
   "version": "0.1.0",
-  "description": "Interactive Angular component stories and TypeScript type-tree controls for ngxdocs.",
+  "description": "Interactive Angular component stories and TypeScript type-tree controls for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -15,12 +15,11 @@
   "exports": {
     ".": "./src/index.ts",
     "./i18n": "./i18n/src/index.ts",
-    "./next": "./next/src/index.ts",
-    "./next/client": "./next/client/src/index.ts",
+    "./analog": "./analog/src/index.ts",
+    "./analog/client": "./analog/client/src/index.ts",
     "./type-tree": "./type-tree/src/index.ts",
     "./vite": "./vite/src/index.ts",
     "./vite/client": "./vite/client/src/index.ts",
-    "./webpack/story": "./webpack/story/src/index.ts",
     "./css/*": "./css/*",
     "./package.json": "./package.json"
   },

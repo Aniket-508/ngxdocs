@@ -23,7 +23,7 @@ if (command === "init") {
   const brandIndex = args.indexOf("--brand");
   const brand = brandIndex !== -1 ? args[brandIndex + 1] : undefined;
   const written = await applyScaffold(createInitPlan({ brand }), { overwrite });
-  console.log(`Created ${written.length} ngxdocs files.`);
+  console.log(`Created ${written.length} Ngxdocs files.`);
 } else if (command === "add") {
   const names = args.filter((arg) => !arg.startsWith("--"));
   const selected = names[0] === "all" ? componentRegistry : names;

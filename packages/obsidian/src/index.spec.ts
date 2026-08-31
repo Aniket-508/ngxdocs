@@ -74,7 +74,7 @@ describe("Obsidian adapter", () => {
       markdown: "## Install\n\nUse Angular.",
     });
     expect(renderer.renderSync()).toMatchObject({
-      body: "## Install\n\nUse Angular.",
+      body: expect.stringContaining("<h2>Install</h2>"),
       toc: [{ id: "install", title: "Install" }],
     });
     expect((await renderer.render()).body).toContain("Angular");

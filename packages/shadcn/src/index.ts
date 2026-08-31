@@ -7,12 +7,12 @@ export * from "./manual-installation";
 export * from "./types";
 export * from "./commands";
 
-export interface ShadcnRegistryOptions {
+export interface SpartanRegistryOptions {
   /** Absolute or project-relative path to registry.json. */
   registryPath: string;
 }
 
-export function createShadcnDocs(options: ShadcnRegistryOptions) {
+export function createSpartanDocs(options: SpartanRegistryOptions) {
   const context: RegistryContext = {
     directory: dirname(options.registryPath),
     registryPath: options.registryPath,

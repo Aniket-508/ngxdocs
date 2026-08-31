@@ -1,7 +1,7 @@
 {
   "name": "ngxdocs-search",
   "version": "0.1.0",
-  "description": "Static and remote search clients for ngxdocs.",
+  "description": "Static and remote search clients for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

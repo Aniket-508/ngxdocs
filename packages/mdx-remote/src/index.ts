@@ -94,8 +94,8 @@ export type CompileMDXOptions<
   TFrontmatter extends DocsFrontmatter = DocsFrontmatter,
 > = CompileMdxOptions<TFrontmatter>;
 
-export interface FumadocsPresetOptions {
-  preset?: "fumadocs";
+export interface NgxdocsPresetOptions {
+  preset?: "ngxdocs";
   remarkPlugins?: ResolvePlugins;
   rehypePlugins?: ResolvePlugins;
   imageDir?: string;
@@ -108,7 +108,7 @@ export interface FumadocsPresetOptions {
 }
 
 export type CompilerOptions =
-  | FumadocsPresetOptions
+  | NgxdocsPresetOptions
   | { preset: "minimal"; [key: string]: unknown };
 export type MDXOptions = CompilerOptions;
 

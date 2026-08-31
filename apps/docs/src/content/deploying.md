@@ -1,10 +1,10 @@
 ---
 title: Deploying
-description: "Deploy an ngxdocs application anywhere Analog can run."
+description: "Deploy an Ngxdocs application anywhere Analog can run."
 lastUpdated: "2026-08-09"
 ---
 
-ngxdocs does not introduce a separate deployment runtime. Build and deploy the documentation as an Analog application.
+Ngxdocs does not introduce a separate deployment runtime. Build and deploy the documentation as an Analog application.
 
 ## Choose an Analog preset
 
@@ -20,4 +20,4 @@ Use the deployment preset for your hosting provider in the Analog Vite configura
 
 ## Repository deployment
 
-This repository includes `zerops.yaml` for deploying the ngxdocs site through Zerops. Other providers can use the normal Analog adapter and output conventions without changes to content or UI packages.
+This repository includes `zerops.yaml` for deploying the Ngxdocs site through Zerops. Other providers can use the normal Analog adapter and output conventions without changes to content or UI packages.

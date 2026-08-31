@@ -45,9 +45,18 @@ function walk(dir, out = []) {
   return out;
 }
 
-const urls = ["/"];
+const urls = new Set(["/"]);
 for (const file of walk(contentDir)) {
   const rel = relative(contentDir, file).replace(/\.md$/, "");
+
+  // The root metadata assigns Quick Start the empty docs slug, so its public
+  // URL is /docs. Keep this in sync with the matching prerender transform in
+  // Vite.config.ts, which skips the non-canonical /docs/quick-start route.
+  if (rel === "quick-start") {
+    urls.add("/docs");
+    continue;
+  }
+
   const parts = rel.split("/");
   const index = parts.at(-1) === "index";
   if (index) {
@@ -56,16 +65,16 @@ for (const file of walk(contentDir)) {
   if (locales.has(parts[0])) {
     const locale = parts.shift();
     if (parts.length) {
-      urls.push(`/${locale}/docs/${parts.join("/")}`);
+      urls.add(`/${locale}/docs/${parts.join("/")}`);
     }
   } else if (parts.length) {
-    urls.push(`/docs/${parts.join("/")}`);
+    urls.add(`/docs/${parts.join("/")}`);
   }
 }
-urls.sort();
+const sortedUrls = [...urls].sort();
 
 const failures = [];
-for (const url of urls) {
+for (const url of sortedUrls) {
   if (staticMode) {
     const file = resolve(staticDir, url.replace(/^\/+/, ""), "index.html");
     try {
@@ -102,8 +111,8 @@ for (const url of urls) {
 
 console.log(
   staticMode
-    ? `checked ${urls.length} URLs in ${staticDir}`
-    : `checked ${urls.length} URLs against ${baseUrl}`
+    ? `checked ${sortedUrls.length} URLs in ${staticDir}`
+    : `checked ${sortedUrls.length} URLs against ${baseUrl}`
 );
 if (failures.length > 0) {
   console.error(`\n${failures.length} failed:`);

@@ -16,10 +16,9 @@
   "include": [
     "src/**/*.ts",
     "i18n/src/**/*.ts",
-    "next/**/*.ts",
+    "analog/**/*.ts",
     "type-tree/src/**/*.ts",
-    "vite/**/*.ts",
-    "webpack/**/*.ts"
+    "vite/**/*.ts"
   ],
   "angularCompilerOptions": {
     "compilationMode": "partial",

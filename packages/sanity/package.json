@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/sanity",
   "version": "0.1.0",
-  "description": "Sanity GROQ, Portable Text, image, and content source adapter for ngxdocs.",
+  "description": "Sanity GROQ, Portable Text, image, and content source adapter for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {

@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "dependencies": {
+    "@fontsource-variable/geist": "5.3.0",
+    "@fontsource-variable/jetbrains-mono": "5.3.0",
+    "@fontsource/inter": "4.5.15",
     "@ng-icons/core": "^35.0.1",
     "@ng-icons/lucide": "^35.0.1",
     "@ngxdocs/api-docs": "workspace:*",

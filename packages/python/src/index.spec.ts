@@ -41,7 +41,7 @@ const moduleFixture: PythonModule = {
   version: "1.0.0",
 };
 
-describe("ngxdocs Python", () => {
+describe("Ngxdocs Python", () => {
   const directories: string[] = [];
   afterEach(async () => {
     await Promise.all(

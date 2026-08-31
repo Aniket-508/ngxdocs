@@ -4,8 +4,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { snippetTitle } from "../rsc/src/index";
-import { createShadcnDocs, formatAddCommand } from "./index";
+import { snippetTitle } from "../snippets/src/index";
+import { createSpartanDocs, formatAddCommand } from "./index";
 
 describe("Angular component registry", () => {
   it("recursively expands local dependencies into manual installation snippets", async () => {
@@ -43,7 +43,7 @@ describe("Angular component registry", () => {
       })
     );
 
-    const snippets = await createShadcnDocs({
+    const snippets = await createSpartanDocs({
       registryPath: join(directory, "registry.json"),
     }).getManualInstallation({ name: "card" });
     expect(snippets).toEqual(

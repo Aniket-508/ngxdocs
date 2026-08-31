@@ -110,33 +110,21 @@ export interface DocsFrontmatterConfig {
   schema?: DocsFrontmatterSchema;
 }
 
-export type DocsCommentsConfig =
-  | false
-  | {
-      provider: "giscus";
-      repo: `${string}/${string}`;
-      repoId: string;
-      category: string;
-      categoryId: string;
-      mapping?:
-        | "pathname"
-        | "url"
-        | "title"
-        | "og:title"
-        | "specific"
-        | "number";
-      reactions?: boolean;
-      inputPosition?: "top" | "bottom";
-      theme?: string;
-      lang?: string;
-    }
-  | {
-      provider: "utterances";
-      repo: `${string}/${string}`;
-      issueTerm?: "pathname" | "url" | "title" | "og:title" | string;
-      label?: string;
-      theme?: string;
-    };
+/** Standard SEO fields understood by Ngxdocs page integrations. */
+export interface DocsSeoFrontmatter {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  image?: string;
+  ogImage?: string;
+  imageAlt?: string;
+  keywords?: string | readonly string[];
+  author?: string;
+  authors?: readonly string[];
+  published?: string;
+  lastUpdated?: string;
+  noindex?: boolean;
+}
 
 export type DocsAnalyticsConfig =
   | false
@@ -177,8 +165,6 @@ export interface DocsConfig {
   fonts?: DocsFontsConfig;
   /** Extend and validate content frontmatter before a page is rendered. */
   frontmatter?: DocsFrontmatterConfig;
-  /** Optional Giscus or Utterances discussion thread rendered below docs pages. */
-  comments?: DocsCommentsConfig;
   /** Optional privacy-friendly or product analytics integration. */
   analytics?: DocsAnalyticsConfig;
   /** Agent-readable documentation and browser WebMCP settings. */

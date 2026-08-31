@@ -1,11 +1,11 @@
 ---
 title: "Include"
-description: "Include for Angular and Analog projects built with ngxdocs."
+description: "Include for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Include for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Include for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 

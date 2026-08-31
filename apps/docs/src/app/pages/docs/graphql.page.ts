@@ -10,7 +10,7 @@ import { createGraphQLPage } from "@ngxdocs/graphql/ui";
 import { DocSeo } from "../../seo";
 
 const schema = `
-  "A publishable ngxdocs package."
+  "A publishable Ngxdocs package."
   type Package {
     name: String!
     version: String!
@@ -58,7 +58,7 @@ const schema = `
       </p>
       <ngxdocs-graphql-reference
         [schema]="schema"
-        title="ngxdocs registry GraphQL API"
+        title="Ngxdocs registry GraphQL API"
         description="Operations, arguments, generated queries, variables, and named schema types."
       />
       <h2>Generated nested operation example</h2>

@@ -7,7 +7,6 @@ export {
   type DocsAlgoliaSearchConfig,
   type DocsAnalyticsConfig,
   type DocsBrandConfig,
-  type DocsCommentsConfig,
   type DocsConfig,
   type DocsFontsConfig,
   type DocsFooterBrand,
@@ -15,6 +14,7 @@ export {
   type DocsFooterConfig,
   type DocsFrontmatterConfig,
   type DocsFrontmatterSchema,
+  type DocsSeoFrontmatter,
   type DocsLocale,
   type DocsLocalesConfig,
   type DocsLocalSearchConfig,
@@ -55,6 +55,7 @@ export {
 
 export {
   createDisclosureState,
+  createOgImageElement,
   createNativeFlexSearchIndex,
   createRovingFocusState,
   fetchRepositoryMetadata,
@@ -66,6 +67,8 @@ export {
   type HeadlessDisclosureState,
   type HeadlessRovingFocusState,
   type NativeFlexSearchIndex,
+  type OgImageElement,
+  type OgImageElementChild,
   type OgImageOptions,
   type RepositoryMetadata,
   type SerializedFlexSearchIndex,

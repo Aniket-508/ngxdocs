@@ -1,7 +1,7 @@
 {
   "name": "@ngxdocs/local-md",
   "version": "0.1.0",
-  "description": "Standalone cached local Markdown and MDX content source for ngxdocs.",
+  "description": "Standalone cached local Markdown and MDX content source for Ngxdocs.",
   "license": "MIT",
   "author": "Tarkaworks",
   "repository": {
@@ -16,7 +16,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./client": "./client/src/index.ts",
-    "./dev/react-client": "./dev/react-client/src/index.ts",
+    "./dev/angular-client": "./dev/angular-client/src/index.ts",
     "./dev/vite": "./dev/vite/src/index.ts",
     "./dev/ws": "./dev/ws/src/index.ts",
     "./js/executor": "./js/executor/src/index.ts",

@@ -180,9 +180,9 @@ export function groupOpenApiEndpoints(
     const labels =
       groupBy === "path"
         ? [endpoint.path.split("/").filter(Boolean)[0] || "API"]
-        : endpoint.operation.tags?.length
+        : (endpoint.operation.tags?.length
           ? endpoint.operation.tags
-          : [endpoint.kind === "webhook" ? "Webhooks" : "Other"];
+          : [endpoint.kind === "webhook" ? "Webhooks" : "Other"]);
     for (const label of labels) {
       const current = groups.get(label) ?? [];
       current.push(endpoint);

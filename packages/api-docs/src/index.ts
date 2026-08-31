@@ -207,9 +207,9 @@ export function validateSchemaValue(
     issues.push({ keyword, message, path });
   const types = Array.isArray(resolved.type)
     ? resolved.type
-    : resolved.type
+    : (resolved.type
       ? [resolved.type]
-      : [];
+      : []);
   if (value === undefined) {
     return issues;
   }

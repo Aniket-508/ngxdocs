@@ -1,7 +1,7 @@
 {
   "root": true,
   "title": "Framework",
-  "description": "Get started with ngxdocs",
+  "description": "Get started with Ngxdocs",
   "icon": "book-open",
   "order": 0,
   "pages": [
@@ -15,7 +15,7 @@
     },
     {
       "page": "what-is-ngxdocs",
-      "title": "What is ngxdocs",
+      "title": "What is Ngxdocs",
       "icon": "circle-help"
     },
     {

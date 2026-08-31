@@ -1,11 +1,11 @@
 ---
 title: "Mixedbread"
-description: "Mixedbread for Angular and Analog projects built with ngxdocs."
+description: "Mixedbread for Angular and Analog projects built with Ngxdocs."
 ---
 
 ## Overview
 
-Mixedbread for Angular and Analog projects built with ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
+Mixedbread for Angular and Analog projects built with Ngxdocs. The implementation is designed for Angular dependency injection, signals, server rendering, and Analog routes.
 
 ## Package
 
